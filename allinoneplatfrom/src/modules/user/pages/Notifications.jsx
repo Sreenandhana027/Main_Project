@@ -79,8 +79,8 @@ export default function Notifications() {
   return (
     <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900 pb-20">
       {/* Top Navbar with Logo & Back Button */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs">
-        <div className="max-w-7xl mx-auto px-5 py-3.5 flex items-center justify-between">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs w-full">
+        <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -104,7 +104,7 @@ export default function Notifications() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 pt-10">
+      <main className="w-full px-4 sm:px-8 lg:px-12 pt-10">
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-gray-200">
           <div>

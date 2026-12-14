@@ -17,6 +17,9 @@ const companySchema = new mongoose.Schema({
     role: {
         type: String,
         default: "company"
+    },
+    lastLoginAt: {
+        type: Date
     }
 }, { timestamps: true });
 

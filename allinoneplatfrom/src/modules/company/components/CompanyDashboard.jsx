@@ -27,7 +27,9 @@ import {
   FileText,
   ExternalLink,
   XCircle,
+  LogOut,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import {
   addJobAPI,
   updateJobAPI,
@@ -41,6 +43,7 @@ import { serverURL } from "../../../services/serverURL";
 import { FaUserCircle } from "react-icons/fa";
 import { successToast, errorToast } from "../../../toastHelper";
 import BrandLogo from "../../../components/BrandLogo";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 import TypeableDropdown from "../../../components/TypeableDropdown";
 import MultiSelectTags from "../../../components/MultiSelectTags";
 
@@ -169,6 +172,7 @@ const INITIAL_JOB_DATA = {
 };
 
 export default function CompanyDashboard() {
+  const navigate = useNavigate();
   const [showJobModal, setShowJobModal] = useState(false);
   const [editingJobId, setEditingJobId] = useState(null);
   const [savingJob, setSavingJob] = useState(false);
@@ -179,6 +183,9 @@ export default function CompanyDashboard() {
   const [showApplicants, setShowApplicants] = useState(false);
   const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ show: false, jobId: null });
+  const [editConfirmJob, setEditConfirmJob] = useState(null);
+  const [closeConfirmJob, setCloseConfirmJob] = useState(null);
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [selectedJobFilter, setSelectedJobFilter] = useState("all");
   const [applicantViewMode, setApplicantViewMode] = useState("table"); // "table" | "cards"
   const [applicantSearch, setApplicantSearch] = useState("");
@@ -392,21 +399,26 @@ export default function CompanyDashboard() {
     try {
       const res = await deleteJobAPI(id, reqHeader);
       if (res.status === 200 || res.status === 204) {
-        successToast("Job deleted successfully!");
+        if (!res.data?.message) successToast("Job deleted successfully!");
         fetchJobs();
       } else {
         errorToast("Failed to delete job. Please try again.");
-        console.log("Delete response:", res);
       }
     } catch (err) {
-      if (err.response) {
-        console.log("Backend error:", err.response.data);
-        errorToast(`Error: ${err.response.data.message || "Failed to delete job"}`);
-      } else {
-        console.log("Network error:", err.message);
-        errorToast("Network error. Please try again.");
+      console.log("Delete job error:", err);
+      if (!err?.response) return;
+      if (!err?.response?.data?.message) {
+        errorToast("Failed to delete job");
       }
     }
+  };
+
+  const confirmCompanyLogout = () => {
+    setLogoutConfirm(false);
+    localStorage.removeItem("companyToken");
+    localStorage.removeItem("company");
+    successToast("Logged out successfully");
+    navigate("/role", { replace: true });
   };
 
   const updateStatus = async (id, status) => {
@@ -517,12 +529,19 @@ export default function CompanyDashboard() {
           </nav>
         </div>
 
-        <div className="p-4 bg-slate-950 border-t border-slate-800">
+        <div className="p-4 bg-slate-950 border-t border-slate-800 space-y-2">
           <button
             onClick={openCreateJobModal}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors shadow-sm"
           >
             <Plus size={18} /> Post New Job
+          </button>
+          <button
+            type="button"
+            onClick={() => setLogoutConfirm(true)}
+            className="w-full text-rose-400 hover:bg-rose-500/10 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          >
+            <LogOut size={16} /> Logout
           </button>
         </div>
       </div>
@@ -643,7 +662,7 @@ export default function CompanyDashboard() {
 
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
-                              onClick={() => openEditJobModal(job)}
+                              onClick={() => setEditConfirmJob(job)}
                               className="text-slate-500 hover:text-indigo-600 transition p-1.5 bg-slate-50 hover:bg-indigo-50 rounded-lg border border-slate-200"
                               title="Edit Job"
                             >
@@ -755,7 +774,7 @@ export default function CompanyDashboard() {
                             )}
                             {(jobStatus === "Published" || jobStatus === "Paused") && (
                               <button
-                                onClick={() => handleQuickStatusChange(job, "Closed")}
+                                onClick={() => setCloseConfirmJob(job)}
                                 className="px-2.5 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors"
                               >
                                 Close Job
@@ -770,7 +789,7 @@ export default function CompanyDashboard() {
                               </button>
                             )}
                             <button
-                              onClick={() => openEditJobModal(job)}
+                              onClick={() => setEditConfirmJob(job)}
                               className="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors"
                             >
                               Edit
@@ -1772,6 +1791,50 @@ export default function CompanyDashboard() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(editConfirmJob)}
+        variant="light"
+        tone="primary"
+        icon="edit"
+        title="Edit job posting?"
+        message={`Do you want to open the editor for "${editConfirmJob?.title || "this job"}"?`}
+        confirmText="Yes, Edit"
+        onCancel={() => setEditConfirmJob(null)}
+        onConfirm={() => {
+          const target = editConfirmJob;
+          setEditConfirmJob(null);
+          if (target) openEditJobModal(target);
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(closeConfirmJob)}
+        variant="light"
+        tone="warning"
+        icon="alert"
+        title="Close this job posting?"
+        message={`Candidates will no longer be able to apply to "${closeConfirmJob?.title || "this job"}".`}
+        confirmText="Yes, Close Job"
+        onCancel={() => setCloseConfirmJob(null)}
+        onConfirm={() => {
+          const target = closeConfirmJob;
+          setCloseConfirmJob(null);
+          if (target) handleQuickStatusChange(target, "Closed");
+        }}
+      />
+
+      <ConfirmDialog
+        open={logoutConfirm}
+        variant="light"
+        tone="danger"
+        icon="logout"
+        title="Log out of Company Portal?"
+        message="Are you sure you want to sign out of your employer account?"
+        confirmText="Yes, Logout"
+        onCancel={() => setLogoutConfirm(false)}
+        onConfirm={confirmCompanyLogout}
+      />
     </div>
   );
 }

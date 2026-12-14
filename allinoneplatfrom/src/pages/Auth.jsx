@@ -36,13 +36,24 @@ export default function Auth() {
         try {
             setLoading(true);
             const res = await registerUserAPI(reqBody);
-            if (res.status === 200) { successToast("Registration successful"); setIsLogin(true); setUserData({ username: "", email: "", password: "", profile: "" }); setPreview(""); }
-        } catch (err) { errorToast(err?.response?.data || "Registration failed"); }
+            if (res.status === 200) {
+                if (!res.data?.message) successToast("Registration successful");
+                setIsLogin(true);
+                setUserData({ username: "", email: "", password: "", profile: "" });
+                setPreview("");
+            }
+        } catch (err) {
+            if (!err?.response) return;
+            if (!err?.response?.data?.message && typeof err?.response?.data !== "string") {
+                errorToast("Registration failed");
+            }
+        }
         finally { setLoading(false); }
     };
 
 const handleLogin = async () => {
-    const { email, password } = userData;
+    const email = (userData.email || "").trim();
+    const password = userData.password || "";
     if (!email || !password) { errorToast("Please fill all fields"); return; }
     if (!validateEmail(email)) { errorToast("Please enter a valid email address"); return; }
     try {
@@ -73,9 +84,15 @@ if (response.status === 200) {
         navigate("/home");
     }
 
-    successToast("Login successful");
+    if (!response.data?.message) successToast("Login successful");
 }
-    } catch { errorToast("Login failed. Please check your credentials."); }
+    } catch (err) {
+        if (!err?.response) {
+            // Network errors are already toasted by commanAPI
+        } else if (!err?.response?.data?.message && typeof err?.response?.data !== "string") {
+            errorToast("Login failed. Please check your credentials.");
+        }
+    }
     finally { setLoading(false); }
 };
 

@@ -69,6 +69,8 @@ route.put(
 route.get("/api/get-admin", adminjwtMiddleware, controller.getAdmin);
 
 route.get("/api/getUser", adminjwtMiddleware, controller.getUsers);
+route.get("/api/getCompanies", adminjwtMiddleware, controller.getCompanies);
+route.get("/api/admin/overview", adminjwtMiddleware, controller.getAdminOverview);
 
 
 

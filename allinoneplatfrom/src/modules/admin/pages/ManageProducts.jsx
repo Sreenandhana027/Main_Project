@@ -1,8 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getProductsAPI, addProductAPI, updateProductAPI, deleteProductAPI } from "../../../services/AllAPI";
 import { Plus, Edit, Trash, PackageSearch, Image as ImageIcon, X, ShoppingBag, User, Users, Gem, Footprints, BriefcaseBusiness, FolderOpen, Package } from "lucide-react";
 import ModernDropdown from "../../../components/ModernDropdown";
+import Pagination from "../../../components/Pagination";
+import ConfirmDialog from "../../../components/ConfirmDialog";
+import AdminPageHeader from "../components/AdminPageHeader";
 import toast from "react-hot-toast";
+
+const PRODUCTS_PER_PAGE = 5;
 
 const CATEGORY_OPTIONS = [
   { value: "men", label: "Men" },
@@ -19,6 +24,9 @@ export default function ManageProducts() {
   const [isEditing, setIsEditing] = useState(false);
   const [currentId, setCurrentId] = useState(null);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [editConfirmProduct, setEditConfirmProduct] = useState(null);
 
   const [form, setForm] = useState({
     name: "", price: "", image: "", category: "",
@@ -72,6 +80,13 @@ export default function ManageProducts() {
       ? products
       : grouped[activeCategory] || [];
 
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * PRODUCTS_PER_PAGE;
+    return filteredProducts.slice(start, start + PRODUCTS_PER_PAGE);
+  }, [filteredProducts, safePage]);
+
   const allCategories = ["all", ...Object.keys(grouped)];
 
   const handleOpenModal = (product = null) => {
@@ -103,69 +118,71 @@ export default function ManageProducts() {
     try {
       const payload = { ...form, price: Number(form.price), discount: Number(form.discount) || 0 };
       if (isEditing) {
-        await updateProductAPI(currentId, payload);
-        toast.success("Product updated successfully!");
+        const res = await updateProductAPI(currentId, payload);
+        if (!res?.data?.message) toast.success("Product updated successfully!");
       } else {
-        await addProductAPI(payload);
-        toast.success("Product added successfully!");
+        const res = await addProductAPI(payload);
+        if (!res?.data?.message) toast.success("Product added successfully!");
       }
       handleCloseModal();
       loadProducts();
     } catch (err) {
-      toast.error("Failed to save product.");
+      if (!err?.response) return;
+      if (!err?.response?.data?.message) toast.error("Failed to save product.");
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this product?")) return;
+  const confirmDelete = async () => {
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    if (!id) return;
     try {
-      await deleteProductAPI(id);
-      toast.success("Product deleted successfully!");
+      const res = await deleteProductAPI(id);
+      if (!res?.data?.message) toast.success("Product deleted successfully!");
       loadProducts();
     } catch (err) {
-      toast.error("Failed to delete product.");
+      if (!err?.response) return;
+      if (!err?.response?.data?.message) toast.error("Failed to delete product.");
     }
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pb-20 font-serif">
-
-      {/* HEADER */}
-      <div className="flex justify-between items-center p-6 border-b border-gray-800">
-        <div>
-          <h1 className="text-2xl font-bold tracking-wide flex items-center gap-2">
-            <PackageSearch /> Manage Products
-          </h1>
-          <p className="text-zinc-500 text-sm mt-1">
-            {filteredProducts.length} product{filteredProducts.length !== 1 ? "s" : ""} in{" "}
-            <span className="text-white capitalize">{activeCategory}</span>
-          </p>
-        </div>
-        <button
-          onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 bg-white text-black px-4 py-2 rounded-md font-medium hover:bg-gray-200 transition"
-        >
-          <Plus size={18} /> Add Product
-        </button>
-      </div>
+    <div className="min-h-screen bg-[#0f0f11] text-[#e8e8e8] px-6 md:px-10 py-8 font-sans">
+      <AdminPageHeader
+        eyebrow="SHOPPING INVENTORY"
+        title="Manage Products"
+        subtitle={`${filteredProducts.length} product${filteredProducts.length !== 1 ? "s" : ""} in ${activeCategory}`}
+        actions={
+          <button
+            type="button"
+            onClick={() => handleOpenModal()}
+            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white border border-violet-500/40 px-4 py-2 rounded-lg text-sm font-semibold transition"
+          >
+            <Plus size={16} /> Add Product
+          </button>
+        }
+      />
 
       {/* CATEGORY TABS */}
-      <div className="px-6 pt-5 flex flex-wrap gap-2 border-b border-zinc-800 pb-5">
+      <div className="mb-6 flex flex-wrap gap-2">
         {allCategories.map((cat) => {
           const count = cat === "all" ? products.length : (grouped[cat]?.length || 0);
           const isActive = activeCategory === cat;
           return (
             <button
               key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium transition-all duration-200
+              onClick={() => {
+                setActiveCategory(cat);
+                setCurrentPage(1);
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-semibold transition-all duration-150
                 ${isActive
                   ? categoryColors[cat] || "border-white text-white bg-white/10"
-                  : "border-zinc-700 text-zinc-500 bg-transparent hover:border-zinc-500 hover:text-zinc-300"
+                  : "border-white/10 text-zinc-400 bg-[#131316] hover:border-white/25 hover:text-zinc-200"
                 }`}
             >
               {categoryLabels[cat] || cat}
-              <span className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? "bg-white/20" : "bg-zinc-800"}`}>
+              <span className={`text-xs px-1.5 py-0.5 rounded-md font-mono ${isActive ? "bg-white/20" : "bg-white/5 text-zinc-400"}`}>
                 {count}
               </span>
             </button>
@@ -173,73 +190,101 @@ export default function ManageProducts() {
         })}
       </div>
 
-      {/* PRODUCT GRID */}
-      <div className="p-6">
+      {/* PRODUCT TABLE */}
+      <div>
         {filteredProducts.length === 0 ? (
-          <div className="py-20 text-center text-zinc-500">
-            <PackageSearch size={48} className="mx-auto mb-4 opacity-30" />
-            <p>No products found in this category.</p>
+          <div className="rounded-xl border border-white/10 bg-[#131316] py-20 text-center text-zinc-500">
+            <PackageSearch size={42} className="mx-auto mb-4 opacity-25" />
+            <p className="text-base font-medium text-zinc-300">No products found in this category.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map((p) => (
-              <div
-                key={p._id}
-                className="group relative rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 hover:border-zinc-600 transition duration-300 flex flex-col"
-              >
-                {/* IMAGE */}
-                <div className="relative h-48 bg-zinc-800 flex items-center justify-center overflow-hidden">
-                  {p.image ? (
-                    <img
-                      src={p.image}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <ImageIcon size={40} className="text-zinc-600" />
-                  )}
-                  {p.discount > 0 && (
-                    <div className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">
-                      {p.discount}% OFF
-                    </div>
-                  )}
-                  {/* Category badge on card */}
-                  <div className={`absolute bottom-2 left-2 text-xs px-2 py-0.5 rounded-full border 
-                    ${categoryColors[p.category] || "border-zinc-600 text-zinc-400 bg-black/60"}`}>
-                    {categoryLabels[p.category] || p.category}
-                  </div>
-                </div>
-
-                {/* INFO */}
-                <div className="p-4 flex-1 flex flex-col">
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-semibold text-lg line-clamp-1">{p.name}</h4>
-                    <p className="text-lg font-bold">₹{p.price}</p>
-                  </div>
-                  {p.offers && (
-                    <p className="text-xs text-green-400 mb-2 truncate">🎁 {p.offers}</p>
-                  )}
-                  <p className="text-sm text-zinc-500 line-clamp-2 flex-1">{p.description}</p>
-
-                  {/* ACTIONS */}
-                  <div className="mt-4 pt-4 border-t border-zinc-800 flex gap-2">
-                    <button
-                      onClick={() => handleOpenModal(p)}
-                      className="flex-1 flex justify-center items-center gap-2 bg-zinc-800 hover:bg-zinc-700 py-2 rounded text-sm transition"
-                    >
-                      <Edit size={14} /> Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(p._id)}
-                      className="flex-1 flex justify-center items-center gap-2 bg-red-900/40 text-red-500 hover:bg-red-900/60 py-2 rounded text-sm transition"
-                    >
-                      <Trash size={14} /> Delete
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="rounded-xl border border-white/10 bg-[#131316] overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr className="bg-[#1a1a1f] border-b border-white/10 text-zinc-400 uppercase text-[11px] font-semibold tracking-widest">
+                  <th className="px-5 py-3.5 text-left w-14">#</th>
+                  <th className="px-5 py-3.5 text-left">Product</th>
+                  <th className="px-5 py-3.5 text-left">Category</th>
+                  <th className="px-5 py-3.5 text-left">Price</th>
+                  <th className="px-5 py-3.5 text-left">Offers / Discount</th>
+                  <th className="px-5 py-3.5 text-right w-28">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {paginatedProducts.map((p, index) => (
+                  <tr key={p._id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="px-5 py-4 text-zinc-500 font-mono text-xs">
+                      {(safePage - 1) * PRODUCTS_PER_PAGE + index + 1}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-lg bg-[#1a1a1f] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                          {p.image ? (
+                            <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <ImageIcon size={18} className="text-zinc-500" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-white truncate max-w-[220px]">{p.name}</p>
+                          {p.description && (
+                            <p className="text-xs text-zinc-500 truncate max-w-[260px] mt-0.5">{p.description}</p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md border font-medium ${categoryColors[p.category] || "border-zinc-700 text-zinc-300 bg-white/5"}`}>
+                        {categoryLabels[p.category] || p.category}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 font-semibold text-white whitespace-nowrap">
+                      ₹{p.price}
+                    </td>
+                    <td className="px-5 py-4 text-xs">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {p.discount > 0 && (
+                          <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/20 font-semibold">
+                            {p.discount}% OFF
+                          </span>
+                        )}
+                        {p.offers && (
+                          <span className="text-emerald-400 truncate max-w-[160px]">{p.offers}</span>
+                        )}
+                        {!p.discount && !p.offers && <span className="text-zinc-500">—</span>}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => setEditConfirmProduct(p)}
+                          className="p-1.5 text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-md transition"
+                          title="Edit"
+                        >
+                          <Edit size={13} />
+                        </button>
+                        <button
+                          onClick={() => setDeleteTargetId(p._id)}
+                          className="p-1.5 text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-md transition"
+                          title="Delete"
+                        >
+                          <Trash size={13} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        )}
+        {filteredProducts.length > 0 && (
+          <Pagination
+            currentPage={safePage}
+            totalItems={filteredProducts.length}
+            itemsPerPage={PRODUCTS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
         )}
       </div>
 
@@ -337,7 +382,7 @@ export default function ManageProducts() {
               </button>
               <button
                 onClick={handleSave}
-                className="px-6 py-2 rounded-md font-medium bg-white text-black hover:bg-gray-200 transition"
+                className="px-6 py-2 rounded-md font-semibold bg-violet-600 hover:bg-violet-500 text-white border border-violet-500/40 transition"
               >
                 {isEditing ? "Update Product" : "Save Product"}
               </button>
@@ -345,6 +390,34 @@ export default function ManageProducts() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        variant="dark"
+        tone="danger"
+        icon="trash"
+        title="Delete product?"
+        message="Are you sure you want to remove this product from inventory?"
+        confirmText="Yes, Delete"
+        onCancel={() => setDeleteTargetId(null)}
+        onConfirm={confirmDelete}
+      />
+
+      <ConfirmDialog
+        open={Boolean(editConfirmProduct)}
+        variant="dark"
+        tone="primary"
+        icon="edit"
+        title="Edit product details?"
+        message={`Do you want to edit "${editConfirmProduct?.name || "this product"}"?`}
+        confirmText="Yes, Edit"
+        onCancel={() => setEditConfirmProduct(null)}
+        onConfirm={() => {
+          const target = editConfirmProduct;
+          setEditConfirmProduct(null);
+          if (target) handleOpenModal(target);
+        }}
+      />
     </div>
   );
 }

@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Briefcase, Plus, Trash2, MapPin, Clock, DollarSign, Building2, X } from "lucide-react";
 import { adminAddJobAPI, adminDeleteJobAPI, getAllJobsAPI } from "../../../services/AllAPI";
 import { errorToast, successToast } from "../../../toastHelper";
+import Pagination from "../../../components/Pagination";
+import ConfirmDialog from "../../../components/ConfirmDialog";
+import { navigateBack } from "../../../utils/navigationHistory";
+
+const JOBS_PER_PAGE = 5;
 
 const EMPTY_JOB = {
   companyName: "",
@@ -16,10 +21,13 @@ const EMPTY_JOB = {
 };
 
 export default function ManageVacancies() {
+  const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [jobData, setJobData] = useState(EMPTY_JOB);
 
   const token = localStorage.getItem("adminToken");
@@ -45,6 +53,13 @@ export default function ManageVacancies() {
   useEffect(() => {
     fetchJobs();
   }, []);
+
+  const totalPages = Math.max(1, Math.ceil(jobs.length / JOBS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedJobs = useMemo(() => {
+    const start = (safePage - 1) * JOBS_PER_PAGE;
+    return jobs.slice(start, start + JOBS_PER_PAGE);
+  }, [jobs, safePage]);
 
   const handleAddJob = async (e) => {
     e.preventDefault();
@@ -78,7 +93,10 @@ export default function ManageVacancies() {
     }
   };
 
-  const handleDeleteJob = async (id) => {
+  const confirmDeleteJob = async () => {
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    if (!id) return;
     if (!token) {
       errorToast("Admin session required.");
       return;
@@ -86,6 +104,7 @@ export default function ManageVacancies() {
     try {
       const res = await adminDeleteJobAPI(id, reqHeader);
       if (res.status === 200) {
+        if (!res.data?.message) successToast("Job deleted successfully");
         fetchJobs();
       }
     } catch (err) {
@@ -99,16 +118,19 @@ export default function ManageVacancies() {
         {/* Header */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <Link
-              to="/adminDash"
+            <button
+              type="button"
+              onClick={() => navigateBack(navigate, "/adminDash")}
+              aria-label="Back to Admin Dashboard"
               style={{
                 width: 38, height: 38, borderRadius: 10,
                 background: "#1a1a1f", border: "1px solid rgba(255,255,255,0.08)",
                 display: "flex", alignItems: "center", justifyContent: "center", color: "#e8e8e8",
+                cursor: "pointer",
               }}
             >
               <ArrowLeft size={17} />
-            </Link>
+            </button>
             <div>
               <h1 style={{ fontSize: 24, fontWeight: 700, color: "#fff" }}>Manage Jobs</h1>
               <p style={{ fontSize: 13, color: "rgba(255,255,255,0.45)" }}>
@@ -213,8 +235,9 @@ export default function ManageVacancies() {
             <p style={{ fontSize: 16, fontWeight: 600 }}>No jobs posted yet</p>
           </div>
         ) : (
+          <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
-            {jobs.map((job) => (
+            {paginatedJobs.map((job) => (
               <div
                 key={job._id}
                 style={{
@@ -231,7 +254,7 @@ export default function ManageVacancies() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleDeleteJob(job._id)}
+                    onClick={() => setDeleteTargetId(job._id)}
                     title="Delete job"
                     style={{
                       background: "rgba(239,68,68,0.12)", color: "#f87171",
@@ -250,8 +273,27 @@ export default function ManageVacancies() {
               </div>
             ))}
           </div>
+          <Pagination
+            currentPage={safePage}
+            totalItems={jobs.length}
+            itemsPerPage={JOBS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
+          </>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        variant="dark"
+        tone="danger"
+        icon="trash"
+        title="Delete job posting?"
+        message="This will permanently delete the job listing."
+        confirmText="Yes, Delete"
+        onCancel={() => setDeleteTargetId(null)}
+        onConfirm={confirmDeleteJob}
+      />
     </div>
   );
 }

@@ -68,7 +68,10 @@ export default function LoginCompany() {
     try {
       setLoading(true);
       const res = await companyRegisterAPI({ companyName: userData.companyName, email: userData.email, password: userData.password });
-      if (res.status === 200) { successToast("Company registered!"); setIsLogin(true); }
+      if (res.status === 200) {
+        if (!res.data?.message) successToast("Company registered!");
+        setIsLogin(true);
+      }
     } catch (err) {
       const msg = err?.response?.data;
       if (typeof msg === "string" && msg.toLowerCase().includes("exist")) setFieldErrors({ email: "Email already registered" });
@@ -89,7 +92,7 @@ export default function LoginCompany() {
       if (response.status === 200) {
         localStorage.setItem("companyToken", response.data.token);
         localStorage.setItem("company", JSON.stringify(response.data.existingCompany));
-        successToast("Welcome back!");
+        if (!response.data?.message) successToast("Welcome back!");
         const role = response.data.existingCompany.role;
         if (role === "admin") navigate("/adminpre");
         else if (role === "user") navigate("/home");

@@ -8,6 +8,8 @@ import {
   Award,
   Laptop,
   RotateCcw,
+  Building2,
+  ArrowRight,
 } from "lucide-react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -134,236 +136,274 @@ export default function CompanyVacancies() {
   };
 
   return (
-
-    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900">
+    <div className="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col">
 
       {/* ─── Header ──────────────────────────────────────────────── */}
       <CompanyHeader />
 
-      {/* ─── Hero + Search ───────────────────────────────────────── */}
-      <div className="relative pt-16 pb-24 md:pb-32 px-5 sm:px-6 lg:px-8 bg-linear-to-b from-gray-50 to-white">
-        <div className="relative max-w-5xl mx-auto text-center">
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight">
-            Find Your <span className="bg-linear-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Next Role</span>
-          </h2>
+      {/* ─── Compact Editorial Top Bar + Filters ─────────────────── */}
+      <section className="bg-white border-b border-gray-200 w-full">
+        <div className="w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-7">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">
+                Open <span className="text-teal-700">vacancies</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                Browse active positions with full role specs, required skills, and transparent compensation.
+              </p>
+            </div>
 
-          <p className="mt-5 text-lg sm:text-xl text-gray-700 max-w-3xl mx-auto">
-            Discover positions that match your skills and ambitions
-          </p>
-
-          {/* Clean search bar */}
-          <div className="mt-12 max-w-4xl mx-auto">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-md">
-              <div className="grid md:grid-cols-2 gap-5">
-                {/* Job title / keyword */}
-                <div className="relative">
-                  <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
-                  <input
-                    type="text"
-                    placeholder="Job title, skills, company..."
-                    value={searchKey}
-                    onChange={(e) => setSearchKey(e.target.value)}
-                    className="w-full border border-gray-300 rounded-xl pl-12 pr-5 py-4 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200"
-                  />
-                </div>
-
-                {/* Location */}
-                <div className="relative">
-                  <MapPin className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-500" size={20} />
-                  <input
-                    type="text"
-                    placeholder="Location or Remote"
-                    value={locationKey}
-                    onChange={(e) => setLocationKey(e.target.value)}
-                    className="w-full border border-gray-300 rounded-xl pl-12 pr-5 py-4 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200"
-                  />
-                </div>
-              </div>
-
-              {/* Quick Dropdown Filters */}
-              <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
-                <TypeableDropdown
-                  options={filterOptions.departments}
-                  value={departmentFilter}
-                  onChange={setDepartmentFilter}
-                  placeholder="Department"
-                />
-                <TypeableDropdown
-                  options={filterOptions.types}
-                  value={typeFilter}
-                  onChange={setTypeFilter}
-                  placeholder="Job Type"
-                />
-                <TypeableDropdown
-                  options={filterOptions.workModes}
-                  value={workModeFilter}
-                  onChange={setWorkModeFilter}
-                  placeholder="Work Mode"
-                />
-                <TypeableDropdown
-                  options={filterOptions.experiences}
-                  value={experienceFilter}
-                  onChange={setExperienceFilter}
-                  placeholder="Experience"
-                />
-              </div>
-
-              {hasActiveFilters && (
-                <div className="mt-3 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 px-3 py-1.5 rounded-lg hover:bg-teal-50 transition-colors"
-                  >
-                    <RotateCcw size={13} /> Clear Filters
-                  </button>
-                </div>
-              )}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">
+                {filteredJobs.length} Role{filteredJobs.length !== 1 ? "s" : ""} Available
+              </span>
+              <Link
+                to="/my-application"
+                className="px-3.5 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 shadow-2xs transition-colors"
+              >
+                Applied jobs
+              </Link>
             </div>
           </div>
+
+          {/* Filter Strip */}
+          <div className="bg-[#f8fafc] border border-gray-200 rounded-xl p-3 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+              <div className="md:col-span-6 relative">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                <input
+                  type="text"
+                  placeholder="Search by title, skills, company, or department..."
+                  value={searchKey}
+                  onChange={(e) => setSearchKey(e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-teal-600 outline-none transition-colors"
+                />
+              </div>
+
+              <div className="md:col-span-6 relative">
+                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                <input
+                  type="text"
+                  placeholder="Location or work mode (e.g. Kochi, Remote)..."
+                  value={locationKey}
+                  onChange={(e) => setLocationKey(e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-teal-600 outline-none transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <TypeableDropdown
+                options={filterOptions.departments}
+                value={departmentFilter}
+                onChange={setDepartmentFilter}
+                placeholder="Department"
+              />
+              <TypeableDropdown
+                options={filterOptions.types}
+                value={typeFilter}
+                onChange={setTypeFilter}
+                placeholder="Job Type"
+              />
+              <TypeableDropdown
+                options={filterOptions.workModes}
+                value={workModeFilter}
+                onChange={setWorkModeFilter}
+                placeholder="Work Mode"
+              />
+              <TypeableDropdown
+                options={filterOptions.experiences}
+                value={experienceFilter}
+                onChange={setExperienceFilter}
+                placeholder="Experience"
+              />
+            </div>
+
+            {hasActiveFilters && (
+              <div className="flex items-center justify-between pt-1">
+                <p className="text-xs text-gray-500">
+                  Showing <strong className="text-gray-800">{filteredJobs.length}</strong> matching job{filteredJobs.length !== 1 ? "s" : ""}
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 px-2.5 py-1 rounded-md hover:bg-teal-50 transition-colors"
+                >
+                  <RotateCcw size={12} /> Clear Filters
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* ─── Job Cards ───────────────────────────────────────────── */}
-      <main className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pb-20 md:pb-28">
-        <h3 className="text-3xl md:text-4xl font-bold mb-10 md:mb-14 text-gray-900">
-          Available Positions
-        </h3>
-
+      {/* ─── Job Cards Grid ──────────────────────────────────────── */}
+      <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 py-7 sm:py-8">
         {filteredJobs.length === 0 ? (
-          <div className="text-center py-24 text-gray-600">
-            <Briefcase className="w-20 h-20 mx-auto mb-6 opacity-50" strokeWidth={1.2} />
-            <p className="text-2xl font-medium mb-3">No matching jobs found</p>
-            <p className="text-lg">Try adjusting your search terms</p>
+          <div className="bg-white border border-gray-200 rounded-xl p-14 text-center text-gray-500 shadow-2xs">
+            <Briefcase className="w-12 h-12 mx-auto mb-3 text-gray-300" strokeWidth={1.4} />
+            <p className="text-lg font-semibold text-gray-900">No matching vacancies found</p>
+            <p className="text-sm text-gray-500 mt-1 mb-5">
+              Try clearing your filters or searching with different keywords.
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
+              >
+                Reset all filters
+              </button>
+            )}
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredJobs.map((job) => {
               const isApplied = appliedJobIds.has(String(job._id));
               return (
-              <div
-                key={job._id}
-                className={`bg-white border rounded-2xl p-6 md:p-7 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group flex flex-col ${
-                  isApplied
-                    ? "border-emerald-200 hover:border-emerald-300"
-                    : "border-gray-200 hover:border-teal-200"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <h4 className="text-xl md:text-2xl font-bold text-gray-900 group-hover:text-teal-700 transition line-clamp-2">
-                    {job.title}
-                  </h4>
-                  {isApplied && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                      <CheckCircle2 size={13} />
-                      Applied
+                <div
+                  key={job._id}
+                  className={`bg-white border rounded-xl p-5 sm:p-6 shadow-2xs hover:shadow-sm transition-all flex flex-col ${
+                    isApplied
+                      ? "border-emerald-200 hover:border-emerald-300"
+                      : "border-gray-200 hover:border-teal-400"
+                  }`}
+                >
+                  {/* Top Title + Status Pill */}
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="text-lg font-semibold text-gray-900 leading-snug line-clamp-2">
+                      {job.title}
+                    </h2>
+                    {isApplied ? (
+                      <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                        <CheckCircle2 size={12} />
+                        Applied
+                      </span>
+                    ) : (
+                      job.type && (
+                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200 text-[11px] font-medium">
+                          {job.type}
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  {/* Company + Location + Mode */}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+                    <span className="inline-flex items-center gap-1 font-semibold text-gray-800">
+                      <Building2 size={13} className="text-teal-700" />
+                      {job.companyName || "Hiring Partner"}
                     </span>
-                  )}
-                </div>
+                    {job.department && (
+                      <>
+                        <span>·</span>
+                        <span>{job.department}</span>
+                      </>
+                    )}
+                    <span>·</span>
+                    <span>{job.location}</span>
+                    {job.workMode && (
+                      <>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1 text-indigo-700 font-medium">
+                          <Laptop size={12} /> {job.workMode}
+                        </span>
+                      </>
+                    )}
+                  </div>
 
-                <div className="mt-2 flex items-center gap-2 text-gray-500 text-sm">
-                  <Briefcase size={14} className="text-gray-400" />
-                  <span className="font-medium text-gray-700">
-                    {job.companyName || "Unknown Company"}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-gray-600 text-sm">
-                  <Briefcase size={15} className="text-teal-600/80 shrink-0" />
-                  <span>{job.department}</span>
-                  <span>•</span>
-                  <span>{job.location}</span>
-                  {job.workMode && (
-                    <>
-                      <span>•</span>
-                      <span className="inline-flex items-center gap-1 text-indigo-700 font-medium">
-                        <Laptop size={13} />
-                        {job.workMode}
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <span className="px-3 py-1 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full border border-teal-100">
-                    {job.salary}{job.salaryType ? ` · ${job.salaryType}` : ""}
-                  </span>
-                  <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full border border-gray-200">
-                    {job.type}
-                  </span>
-                  {job.vacancies >= 1 && (
-                    <span className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-full border border-indigo-100">
-                      {job.vacancies} {job.vacancies === 1 ? "Vacancy" : "Vacancies"}
+                  {/* Compensation + Vacancies */}
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    <span className="px-2.5 py-1 bg-teal-50 text-teal-800 text-xs font-semibold rounded-lg border border-teal-100">
+                      {job.salary}{job.salaryType ? ` · ${job.salaryType}` : ""}
                     </span>
-                  )}
-                </div>
-
-                <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs text-gray-600">
-                  {job.experience && (
-                    <div className="flex items-center gap-1.5">
-                      <Award size={13} className="text-gray-400 shrink-0" />
-                      <span className="truncate">{job.experience}</span>
-                    </div>
-                  )}
-                  {job.qualification && (
-                    <div className="flex items-center gap-1.5">
-                      <GraduationCap size={13} className="text-gray-400 shrink-0" />
-                      <span className="truncate">{job.qualification}</span>
-                    </div>
-                  )}
-                  {job.applicationDeadline && (
-                    <div className="col-span-2 flex items-center gap-1.5 text-gray-500">
-                      <Calendar size={13} className="text-teal-600 shrink-0" />
-                      <span>
-                        Deadline: <strong className="text-gray-700">{String(job.applicationDeadline).slice(0, 10)}</strong>
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {Array.isArray(job.skills) && job.skills.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-4">
-                    {job.skills.slice(0, 4).map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-2.5 py-0.5 bg-slate-100 text-slate-700 text-xs font-medium rounded-md"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                    {job.skills.length > 4 && (
-                      <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-md">
-                        +{job.skills.length - 4}
+                    {job.vacancies >= 1 && (
+                      <span className="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-lg border border-indigo-100">
+                        {job.vacancies} {job.vacancies === 1 ? "Vacancy" : "Vacancies"}
                       </span>
                     )}
                   </div>
-                )}
 
-                <Link to={`/jobdetails/${job._id}`} className="mt-auto">
-                  <button
-                    className={`mt-7 w-full py-3.5 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
-                      isApplied
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                        : "bg-linear-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-md hover:shadow-lg"
-                    }`}
-                  >
-                    {isApplied ? (
-                      <>
-                        <CheckCircle2 size={17} />
-                        Already Applied · View Details
-                      </>
-                    ) : (
-                      "View & Apply →"
+                  {/* Specs Grid */}
+                  <div className="mt-3.5 grid grid-cols-2 gap-2 text-xs text-gray-600">
+                    {job.experience && (
+                      <div className="flex items-center gap-1.5">
+                        <Award size={13} className="text-gray-400 shrink-0" />
+                        <span className="truncate">{job.experience}</span>
+                      </div>
                     )}
-                  </button>
-                </Link>
-              </div>
+                    {job.qualification && (
+                      <div className="flex items-center gap-1.5">
+                        <GraduationCap size={13} className="text-gray-400 shrink-0" />
+                        <span className="truncate">{job.qualification}</span>
+                      </div>
+                    )}
+                    {job.applicationDeadline && (
+                      <div className="col-span-2 flex items-center gap-1.5 text-gray-500">
+                        <Calendar size={13} className="text-teal-700 shrink-0" />
+                        <span>
+                          Deadline: <strong className="text-gray-700">{String(job.applicationDeadline).slice(0, 10)}</strong>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Skills Pills */}
+                  {Array.isArray(job.skills) && job.skills.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-4">
+                      {job.skills.slice(0, 4).map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] font-medium rounded-md"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                      {job.skills.length > 4 && (
+                        <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-[11px] font-medium rounded-md">
+                          +{job.skills.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Footer CTA */}
+                  <div className="mt-auto pt-4 mt-5 border-t border-gray-100 flex items-center justify-between gap-3">
+                    <span className="text-[11px] font-medium text-gray-400">
+                      {job.type || "Full Time"}
+                    </span>
+                    <Link
+                      to={`/jobdetails/${job._id}`}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                        isApplied
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                          : "bg-teal-700 hover:bg-teal-800 text-white"
+                      }`}
+                    >
+                      {isApplied ? "Already Applied · View" : "View & Apply"}
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </div>
               );
             })}
           </div>
         )}
       </main>
 
+      {/* Clean Minimal Footer */}
+      <footer className="bg-white border-t border-gray-200 mt-auto w-full">
+        <div className="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+          <p>PrepVault Career Portal · Verified openings updated in real time</p>
+          <div className="flex items-center gap-5">
+            <span className="text-gray-700 font-medium">Vacancies</span>
+            <Link to="/my-application" className="hover:text-gray-700">
+              Applied jobs
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

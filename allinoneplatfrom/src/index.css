@@ -151,3 +151,19 @@ a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(99, 102, 241, 0.8);
 }
+
+/* Dark theme autofill & input safeguards for Admin Panel */
+.admin-dark-shell {
+  color-scheme: dark;
+}
+
+.admin-dark-shell input:-webkit-autofill,
+.admin-dark-shell input:-webkit-autofill:hover,
+.admin-dark-shell input:-webkit-autofill:focus,
+.admin-dark-shell textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
+  -webkit-text-fill-color: #f4f4f5 !important;
+  caret-color: #f4f4f5 !important;
+  border-color: rgba(139, 92, 246, 0.45) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}

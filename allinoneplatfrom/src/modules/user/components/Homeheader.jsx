@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import { GetUserProfileAPI } from "../../../services/AllAPI";
 import BrandLogo from "../../../components/BrandLogo";
+import ConfirmDialog from "../../../components/ConfirmDialog";
 import { fetchUserNotifications } from "../../../services/notificationService";
+import { successToast } from "../../../toastHelper";
 
 const Homeheader = () => {
     const navigate = useNavigate();
@@ -25,6 +27,7 @@ const Homeheader = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [userData, setUserData] = useState(null);
     const [unreadNotifs, setUnreadNotifs] = useState(0);
+    const [logoutConfirm, setLogoutConfirm] = useState(false);
 
     const fetchUserData = async () => {
         const token = localStorage.getItem("userToken");
@@ -94,10 +97,16 @@ const Homeheader = () => {
     }, [isLoggedIn, location.pathname]);
 
     const handleLogout = () => {
+        setLogoutConfirm(true);
+    };
+
+    const confirmLogout = () => {
+        setLogoutConfirm(false);
         localStorage.removeItem("userToken");
         localStorage.removeItem("user");
         setIsLoggedIn(false);
         setUserData(null);
+        successToast("Logged out successfully");
         navigate("/");
     };
 
@@ -313,6 +322,18 @@ const Homeheader = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            <ConfirmDialog
+                open={logoutConfirm}
+                variant="light"
+                tone="danger"
+                icon="logout"
+                title="Log out?"
+                message="Are you sure you want to sign out of your PrepVault account?"
+                confirmText="Yes, Logout"
+                onCancel={() => setLogoutConfirm(false)}
+                onConfirm={confirmLogout}
+            />
         </header>
     );
 };

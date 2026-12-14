@@ -84,6 +84,24 @@ export const GetUserAdminAPI = async (reqHeader) => {
     );
 };
 
+export const GetCompaniesAdminAPI = async (reqHeader) => {
+    return await commanAPI(
+        "GET",
+        `${serverURL}/api/getCompanies`,
+        "",
+        reqHeader
+    );
+};
+
+export const GetAdminOverviewAPI = async (reqHeader) => {
+    return await commanAPI(
+        "GET",
+        `${serverURL}/api/admin/overview`,
+        "",
+        reqHeader
+    );
+};
+
 
 /* ================= JOB MODULE ================= */
 

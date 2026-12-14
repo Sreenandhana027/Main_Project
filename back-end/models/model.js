@@ -25,6 +25,9 @@ const userSchema=mongoose.Schema({
    role:{
    type:String,
    default:"user"
-}
-})
+},
+    lastLoginAt: {
+        type: Date
+    }
+}, { timestamps: true })
 module.exports=mongoose.model('User',userSchema)

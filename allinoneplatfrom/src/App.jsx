@@ -4,6 +4,7 @@ import './App.css';
 import { Toaster } from "react-hot-toast";
 import Preloader from './components/Preloader';
 import AdminPreloader from './modules/admin/components/AdminPreloader.jsx';
+import { AdminLayout } from './modules/admin/components/AdminSidebar.jsx';
 import { CartProvider } from './modules/user/pages/shopping/context/CartContext.jsx';
 import { WishlistProvider } from "./modules/user/pages/shopping/context/WishlistContext.jsx";
 import { HistoryTracker } from './utils/navigationHistory.js';
@@ -57,6 +58,7 @@ const AboutPage = lazy(() => import('./modules/user/components/About.jsx'));
 const ManageProducts = lazy(() => import('./modules/admin/pages/ManageProducts.jsx'));
 const ManageAptitudeQuestions = lazy(() => import('./modules/admin/pages/ManageAptitudeQuestions.jsx'));
 const ManageVacancies = lazy(() => import('./modules/admin/pages/ManageVacancies.jsx'));
+const ManageCompanies = lazy(() => import('./modules/admin/pages/ManageCompanies.jsx'));
 const NewArrivalDetails = lazy(() => import('./modules/user/pages/shopping/NewArrivalDetails.jsx'));
 const Notifications = lazy(() => import('./modules/user/pages/Notifications.jsx'));
 
@@ -122,15 +124,18 @@ function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/about" element={<AboutPage />} />
 
-              <Route path='/adminpre' element={adminLoading ? <AdminPreloader /> : <AdminDashboard />} />
-              <Route path='/adminDash' element={<AdminDashboard />} />
-              <Route path='/settings' element={<Settings />} />
               <Route path='/companyDash' element={<CompanyDashboard />} />
-              <Route path='/managevdo' element={<Managevideos />} />
-              <Route path='/userslist' element={<AdminUserDahsBoard />} />
-              <Route path='/manageprdct' element={<ManageProducts />} />
-              <Route path='/manage-aptitude' element={<ManageAptitudeQuestions />} />
-              <Route path='/manage-jobs' element={<ManageVacancies />} />
+              <Route path='/adminpre' element={adminLoading ? <AdminPreloader /> : <AdminLayout><AdminDashboard /></AdminLayout>} />
+              <Route element={<AdminLayout />}>
+                <Route path='/adminDash' element={<AdminDashboard />} />
+                <Route path='/settings' element={<Settings />} />
+                <Route path='/managevdo' element={<Managevideos />} />
+                <Route path='/userslist' element={<AdminUserDahsBoard />} />
+                <Route path='/manageprdct' element={<ManageProducts />} />
+                <Route path='/manage-aptitude' element={<ManageAptitudeQuestions />} />
+                <Route path='/manage-jobs' element={<ManageVacancies />} />
+                <Route path='/manage-companies' element={<ManageCompanies />} />
+              </Route>
               <Route path='/notifications' element={<Notifications />} />
 
               {/* Shopping Routes */}

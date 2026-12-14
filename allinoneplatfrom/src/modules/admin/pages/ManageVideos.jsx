@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getVideosAPI, addVideoAPI, deleteVideoAPI } from "../../../services/AllAPI";
-import { LiaFileVideoSolid } from "react-icons/lia";
-import { RiVideoUploadLine } from "react-icons/ri";
+import { Plus, Trash } from "lucide-react";
+import Pagination from "../../../components/Pagination";
+import ConfirmDialog from "../../../components/ConfirmDialog";
+import AdminPageHeader from "../components/AdminPageHeader";
 import toast from "react-hot-toast";
 
-export default function ManageVideos() {
+const VIDEOS_PER_PAGE = 5;
 
+export default function ManageVideos() {
   const [videos, setVideos] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
 
   const [form, setForm] = useState({
     title: "",
@@ -18,12 +23,19 @@ export default function ManageVideos() {
 
   const loadVideos = async () => {
     const res = await getVideosAPI();
-    setVideos(res.data);
+    setVideos(res.data || []);
   };
 
   useEffect(() => {
     loadVideos();
   }, []);
+
+  const totalPages = Math.max(1, Math.ceil(videos.length / VIDEOS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedVideos = useMemo(() => {
+    const start = (safePage - 1) * VIDEOS_PER_PAGE;
+    return videos.slice(start, start + VIDEOS_PER_PAGE);
+  }, [videos, safePage]);
 
   const addVideo = async () => {
     if (!form.title || !form.youtubeId) {
@@ -32,8 +44,8 @@ export default function ManageVideos() {
     }
 
     try {
-      await addVideoAPI(form);
-      toast.success("Video added successfully!");
+      const res = await addVideoAPI(form);
+      if (!res?.data?.message) toast.success("Video added successfully!");
       setForm({
         title: "",
         channel: "",
@@ -43,141 +55,170 @@ export default function ManageVideos() {
       });
       loadVideos();
     } catch (err) {
-      toast.error("Failed to add video");
+      if (!err?.response?.data?.message) toast.error("Failed to add video");
     }
   };
 
-  const deleteVideo = async (id) => {
-    const confirmDelete = window.confirm("Delete this video?");
-    if (!confirmDelete) return;
+  const confirmDeleteVideo = async () => {
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    if (!id) return;
 
     try {
-      await deleteVideoAPI(id);
-      toast.success("Video deleted successfully!");
+      const res = await deleteVideoAPI(id);
+      if (!res?.data?.message) toast.success("Video deleted successfully!");
       loadVideos();
     } catch (err) {
-      toast.error("Failed to delete video");
+      if (!err?.response?.data?.message) toast.error("Failed to delete video");
     }
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pb-20">
+    <div className="min-h-screen bg-[#0f0f11] text-[#e8e8e8] px-6 md:px-10 py-8 font-sans">
+      <AdminPageHeader
+        eyebrow="LEARNING CONTENT"
+        title="Manage Videos"
+        subtitle={`${videos.length} video${videos.length !== 1 ? "s" : ""} uploaded`}
+      />
 
-      {/* HEADER */}
-      <div className="flex justify-between items-center p-6 border-b border-gray-800">
-        <h1 className="text-2xl font-bold tracking-wide">
-          <LiaFileVideoSolid />Manage Videos
-        </h1>
-      </div>
+      {/* UPLOAD PANEL */}
+      <div className="rounded-xl border border-white/10 bg-[#131316] p-5 sm:p-6 mb-7">
+        <h2 className="text-sm font-semibold text-zinc-200 mb-4">
+          Upload New Video
+        </h2>
 
-      <div className="p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input
+            placeholder="Title *"
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            className="bg-[#09090b] border border-zinc-700 hover:border-zinc-500 focus:border-violet-500 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+          <input
+            placeholder="Channel"
+            value={form.channel}
+            onChange={(e) => setForm({ ...form, channel: e.target.value })}
+            className="bg-[#09090b] border border-zinc-700 hover:border-zinc-500 focus:border-violet-500 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+          <input
+            placeholder="Views"
+            value={form.views}
+            onChange={(e) => setForm({ ...form, views: e.target.value })}
+            className="bg-[#09090b] border border-zinc-700 hover:border-zinc-500 focus:border-violet-500 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+          <input
+            placeholder="Duration (e.g. 42 min)"
+            value={form.time}
+            onChange={(e) => setForm({ ...form, time: e.target.value })}
+            className="bg-[#09090b] border border-zinc-700 hover:border-zinc-500 focus:border-violet-500 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+          <input
+            placeholder="YouTube ID *"
+            value={form.youtubeId}
+            onChange={(e) => setForm({ ...form, youtubeId: e.target.value })}
+            className="bg-[#09090b] border border-zinc-700 hover:border-zinc-500 focus:border-violet-500 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+        </div>
 
-        {/* UPLOAD PANEL */}
-        <div className="bg-zinc-900 rounded-2xl p-6 mb-10">
-          <h3 className="text-lg font-semibold mb-4"><RiVideoUploadLine />
+        {form.youtubeId && (
+          <img
+            src={`https://img.youtube.com/vi/${form.youtubeId}/hqdefault.jpg`}
+            alt="YouTube preview"
+            className="mt-4 w-56 rounded-lg border border-white/10"
+          />
+        )}
 
-            Upload New Video
-          </h3>
-
-          <div className="grid md:grid-cols-5 gap-3">
-
-            <input
-              placeholder="Title"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="p-3 rounded bg-black border border-gray-700"
-            />
-
-            <input
-              placeholder="Channel"
-              value={form.channel}
-              onChange={(e) => setForm({ ...form, channel: e.target.value })}
-              className="p-3 rounded bg-black border border-gray-700"
-            />
-
-            <input
-              placeholder="Views"
-              value={form.views}
-              onChange={(e) => setForm({ ...form, views: e.target.value })}
-              className="p-3 rounded bg-black border border-gray-700"
-            />
-
-            <input
-              placeholder="Time"
-              value={form.time}
-              onChange={(e) => setForm({ ...form, time: e.target.value })}
-              className="p-3 rounded bg-black border border-gray-700"
-            />
-
-            <input
-              placeholder="Youtube ID"
-              value={form.youtubeId}
-              onChange={(e) => setForm({ ...form, youtubeId: e.target.value })}
-              className="p-3 rounded bg-black border border-gray-700"
-            />
-
-          </div>
-
-          {form.youtubeId && (
-            <img
-              src={`https://img.youtube.com/vi/${form.youtubeId}/hqdefault.jpg`}
-              className="mt-4 w-72 rounded-xl"
-            />
-          )}
-
+        <div className="mt-4 flex justify-end">
           <button
+            type="button"
             onClick={addVideo}
-            className="mt-6 bg-red-600 px-6 py-3 rounded-xl font-semibold hover:bg-red-700"
+            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white border border-violet-500/40 px-4 py-2 rounded-lg text-sm font-semibold transition"
           >
-            Add Video
+            <Plus size={16} /> Add Video
           </button>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-
-          {videos.map((v) => (
-            <div
-              key={v._id}
-              className="group relative rounded-xl overflow-hidden bg-zinc-900 hover:scale-105 transition duration-300"
-            >
-
-              <img
-                src={`https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg`}
-                className="w-full h-48 object-cover"
-              />
-
-              {/* HOVER OVERLAY */}
-              <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 flex flex-col justify-end p-4 transition">
-
-                <h4 className="font-semibold text-lg">
-                  {v.title}
-                </h4>
-
-                <p className="text-xs text-gray-300">
-                  {v.channel}
-                </p>
-
-                <p className="text-xs text-gray-400 mb-3">
-                  {v.views} • {v.time}
-                </p>
-
-                <button
-                  onClick={() => deleteVideo(v._id)}
-                  className="bg-red-600 py-2 rounded-lg text-sm"
-                >
-                  Delete
-                </button>
-
-              </div>
-
-            </div>
-          ))}
-
-        </div>
-
       </div>
 
+      {/* VIDEO TABLE */}
+      {videos.length === 0 ? (
+        <div className="rounded-xl border border-white/10 bg-[#131316] py-16 text-center text-zinc-500 text-sm">
+          No videos uploaded yet.
+        </div>
+      ) : (
+        <div className="rounded-xl border border-white/10 bg-[#131316] overflow-x-auto">
+          <table className="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr className="bg-[#1a1a1f] border-b border-white/10 text-zinc-400 uppercase text-[11px] font-semibold tracking-widest">
+                <th className="px-5 py-3.5 text-left w-14">#</th>
+                <th className="px-5 py-3.5 text-left">Video</th>
+                <th className="px-5 py-3.5 text-left">Channel</th>
+                <th className="px-5 py-3.5 text-left">Stats</th>
+                <th className="px-5 py-3.5 text-left">YouTube ID</th>
+                <th className="px-5 py-3.5 text-right w-24">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {paginatedVideos.map((v, index) => (
+                <tr key={v._id} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="px-5 py-4 text-zinc-500 font-mono text-xs">
+                    {(safePage - 1) * VIDEOS_PER_PAGE + index + 1}
+                  </td>
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={`https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg`}
+                        alt={v.title}
+                        className="w-16 h-10 rounded-md object-cover border border-white/10 shrink-0"
+                      />
+                      <span className="font-medium text-white truncate max-w-[240px]">
+                        {v.title}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-5 py-4 text-zinc-300">
+                    {v.channel || "—"}
+                  </td>
+                  <td className="px-5 py-4 text-xs text-zinc-400 whitespace-nowrap">
+                    {[v.views, v.time].filter(Boolean).join(" • ") || "—"}
+                  </td>
+                  <td className="px-5 py-4 font-mono text-xs text-zinc-400">
+                    {v.youtubeId}
+                  </td>
+                  <td className="px-5 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTargetId(v._id)}
+                      className="p-1.5 text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-md transition"
+                      title="Delete video"
+                    >
+                      <Trash size={13} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Pagination
+        currentPage={safePage}
+        totalItems={videos.length}
+        itemsPerPage={VIDEOS_PER_PAGE}
+        onPageChange={setCurrentPage}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        variant="dark"
+        tone="danger"
+        icon="trash"
+        title="Delete video?"
+        message="This video will be permanently removed from the learning catalog."
+        confirmText="Yes, Delete"
+        onCancel={() => setDeleteTargetId(null)}
+        onConfirm={confirmDeleteVideo}
+      />
     </div>
   );
-
 }

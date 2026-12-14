@@ -151,7 +151,7 @@ const JobDetails = () => {
             <CompanyHeader />
 
             {/* Breadcrumb / Back */}
-            <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 pb-6">
+            <div className="w-full px-4 sm:px-8 lg:px-12 pt-8 pb-6">
                 <button
                     type="button"
                     onClick={() => navigateBack(navigate, "/jobs")}
@@ -162,7 +162,7 @@ const JobDetails = () => {
                 </button>
             </div>
 
-            <main className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pb-20 grid lg:grid-cols-3 gap-8">
+            <main className="w-full px-4 sm:px-8 lg:px-12 pb-20 grid lg:grid-cols-3 gap-8">
                 {/* LEFT COLUMN: Main Job Info */}
                 <div className="lg:col-span-2">
                     <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">

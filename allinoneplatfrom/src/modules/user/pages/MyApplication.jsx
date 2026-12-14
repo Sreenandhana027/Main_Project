@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     FileText,
     Mail,
@@ -6,9 +6,9 @@ import {
     Link2,
     ArrowLeft,
     Briefcase,
-    Clock,
-    XCircle,
-    CheckCircle2
+    X,
+    ExternalLink,
+    Calendar,
 } from "lucide-react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getMyApplicationsAPI } from "../../../services/AllAPI";
@@ -26,11 +26,22 @@ function sortApplicationsNewestFirst(list) {
     });
 }
 
+function formatAppliedDate(dateStr) {
+    if (!dateStr) return "Recently";
+    return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    });
+}
+
 export default function MyApplication() {
     const navigate = useNavigate();
     const [applications, setApplications] = useState([]);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState("all"); // "all" | "review" | "selected" | "rejected"
+    const [letterModalApp, setLetterModalApp] = useState(null);
 
     useEffect(() => {
         const fetchApplications = async () => {
@@ -65,79 +76,88 @@ export default function MyApplication() {
         fetchApplications();
     }, [navigate]);
 
-    const getStatusStyle = (status) => {
-        switch (status?.toLowerCase()) {
-            case "selected":
-                return "bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200";
-            case "rejected":
-                return "bg-rose-50 text-rose-700 font-semibold border border-rose-200";
-            default:
-                return "bg-teal-50 text-teal-700 font-semibold border border-teal-200";
+    const { reviewList, selectedList, rejectedList } = useMemo(() => {
+        const review = [];
+        const selected = [];
+        const rejected = [];
+        for (const app of applications) {
+            const st = (app.status || "").toLowerCase();
+            if (st === "selected") selected.push(app);
+            else if (st === "rejected") rejected.push(app);
+            else review.push(app);
         }
-    };
+        return { reviewList: review, selectedList: selected, rejectedList: rejected };
+    }, [applications]);
 
-    const getStatusLabel = (status) => {
-        switch (status?.toLowerCase()) {
-            case "selected":
-                return "Selected";
-            case "rejected":
-                return "Rejected";
-            default:
-                return "Application Sent";
+    const visibleApplications = useMemo(() => {
+        if (activeTab === "review") return reviewList;
+        if (activeTab === "selected") return selectedList;
+        if (activeTab === "rejected") return rejectedList;
+        return applications;
+    }, [activeTab, applications, reviewList, selectedList, rejectedList]);
+
+    const getStatusMeta = (app) => {
+        const st = (app.status || "").toLowerCase();
+        const company = app.jobId?.companyName || app.companyName || "Recruiting";
+        if (st === "selected") {
+            return {
+                label: "Selected",
+                pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                dotClass: "bg-emerald-500",
+                note: `Congratulations — ${company} selected your application for the next step`,
+                bars: ["bg-teal-700", "bg-teal-700", "bg-emerald-600", "bg-emerald-600"],
+            };
         }
-    };
-
-    const steps = ["Applied", "In Process", "Result"];
-
-    const getStepReached = (status) => {
-        switch (status?.toLowerCase()) {
-            case "selected":
-            case "rejected":
-                return 3;
-            default:
-                return 1;
+        if (st === "rejected") {
+            return {
+                label: "Not selected",
+                pillClass: "bg-rose-50 text-rose-700 border-rose-200",
+                dotClass: "bg-rose-500",
+                note: `Decision finalized by ${company} recruiting team`,
+                bars: ["bg-teal-700", "bg-teal-700", "bg-gray-200", "bg-rose-500"],
+            };
         }
+        return {
+            label: "Under review",
+            pillClass: "bg-amber-50 text-amber-800 border-amber-200",
+            dotClass: "bg-amber-500",
+            note: "Hiring team is reviewing your application letter and resume",
+            bars: ["bg-teal-700", "bg-amber-600", "bg-gray-200", "bg-gray-200"],
+        };
     };
 
     const TopNavbar = () => (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs">
-            <div className="max-w-7xl mx-auto px-5 py-3.5 flex items-center justify-between">
+        <header className="bg-white border-b border-gray-200 sticky top-0 z-40 w-full">
+            <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
                         onClick={() => navigateBack(navigate, "/jobs")}
                         aria-label="Go back"
-                        className="p-2 rounded-xl border border-gray-200 text-gray-700 hover:border-teal-300 hover:text-teal-700 hover:bg-teal-50/60 transition-colors"
+                        className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:border-teal-300 hover:text-teal-700 hover:bg-gray-50 transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4" />
                     </button>
                     <Link to="/jobs" className="focus:outline-none">
                         <BrandLogo
-                            size={34}
-                            textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
-                            accentClassName="text-teal-600"
+                            size={30}
+                            textClassName="text-lg sm:text-xl font-bold tracking-tight text-gray-900"
+                            accentClassName="text-teal-700"
                         />
                     </Link>
                 </div>
-
-                <Link
-                    to="/jobs"
-                    className="text-sm font-semibold text-teal-700 hover:text-teal-800 px-3.5 py-2 rounded-xl hover:bg-teal-50 transition-colors"
-                >
-                    Browse Jobs
-                </Link>
             </div>
         </header>
     );
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 flex flex-col">
+            <div className="min-h-screen bg-[#f8fafc] flex flex-col">
                 <TopNavbar />
                 <div className="flex-1 flex items-center justify-center">
                     <div className="flex items-center gap-3 text-gray-600">
-                        <AiOutlineLoading3Quarters className="animate-spin text-xl text-teal-600" />
-                        <span className="font-medium">Loading your applications...</span>
+                        <AiOutlineLoading3Quarters className="animate-spin text-xl text-teal-700" />
+                        <span className="text-sm font-medium">Loading your applications...</span>
                     </div>
                 </div>
             </div>
@@ -146,14 +166,14 @@ export default function MyApplication() {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 flex flex-col">
+            <div className="min-h-screen bg-[#f8fafc] flex flex-col">
                 <TopNavbar />
                 <div className="flex-1 flex items-center justify-center px-4">
-                    <div className="bg-white border border-red-200 rounded-2xl px-8 py-10 text-center max-w-md shadow-sm">
-                        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span className="text-red-600 text-xl font-bold">!</span>
+                    <div className="bg-white border border-red-200 rounded-xl px-8 py-10 text-center max-w-md shadow-xs">
+                        <div className="w-11 h-11 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600 font-bold">
+                            !
                         </div>
-                        <p className="text-red-600 font-medium">{error}</p>
+                        <p className="text-red-600 text-sm font-medium">{error}</p>
                     </div>
                 </div>
             </div>
@@ -162,21 +182,21 @@ export default function MyApplication() {
 
     if (applications.length === 0) {
         return (
-            <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 flex flex-col">
+            <div className="min-h-screen bg-[#f8fafc] flex flex-col">
                 <TopNavbar />
                 <div className="flex-1 flex items-center justify-center px-4">
-                    <div className="bg-white border border-gray-200 rounded-2xl px-8 py-14 text-center max-w-md shadow-sm">
-                        <Briefcase size={42} className="mx-auto mb-4 text-teal-600/60" strokeWidth={1.5} />
-                        <p className="text-gray-900 font-bold text-xl">No applications yet</p>
-                        <p className="text-gray-600 text-sm mt-2 mb-6">
-                            Start applying to jobs to track your application progress here.
+                    <div className="bg-white border border-gray-200 rounded-xl px-8 py-14 text-center max-w-md shadow-2xs">
+                        <Briefcase size={38} className="mx-auto mb-4 text-teal-700/60" strokeWidth={1.5} />
+                        <h2 className="text-gray-900 font-semibold text-xl">No applied jobs yet</h2>
+                        <p className="text-gray-500 text-sm mt-2 mb-6">
+                            Explore open roles and submit an application to track your stages here.
                         </p>
                         <button
                             type="button"
                             onClick={() => navigate("/jobs")}
-                            className="px-6 py-3 rounded-xl bg-linear-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-semibold text-sm shadow-md transition-all"
+                            className="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm transition-colors"
                         >
-                            Explore Jobs →
+                            Browse vacancies
                         </button>
                     </div>
                 </div>
@@ -184,193 +204,157 @@ export default function MyApplication() {
         );
     }
 
+    const stages = ["Applied", "In review", "Interview", "Decision"];
+
     return (
-        <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900 pb-20">
+        <div className="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col">
             <TopNavbar />
 
-            <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-10">
-                {/* Page Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-gray-200">
+            <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
+                {/* Page Header Row */}
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                     <div>
-                        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
-                            My <span className="bg-linear-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Applications</span>
+                        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">
+                            Applied jobs
                         </h1>
-                        <p className="text-sm sm:text-base text-gray-600 mt-1.5">
-                            Showing {applications.length} application{applications.length !== 1 ? "s" : ""} · Latest applied first
+                        <p className="text-sm text-gray-500 mt-1">
+                            Track your application stages, review submitted letters, and prepare for upcoming interviews.
                         </p>
+                    </div>
+
+                    <Link
+                        to="/jobs"
+                        className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs sm:text-sm font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 shadow-2xs transition-colors shrink-0 w-fit"
+                    >
+                        Browse vacancies
+                    </Link>
+                </div>
+
+                {/* 3-Column Metric Stat Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
+                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-2xs">
+                        <p className="text-2xl font-bold text-gray-900">{applications.length}</p>
+                        <p className="text-xs text-gray-500 mt-1">Active applications</p>
+                    </div>
+                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-2xs">
+                        <p className="text-2xl font-bold text-gray-900">{selectedList.length}</p>
+                        <p className="text-xs text-gray-500 mt-1">Selected</p>
+                    </div>
+                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-2xs">
+                        <p className="text-2xl font-bold text-gray-900">{reviewList.length}</p>
+                        <p className="text-xs text-gray-500 mt-1">Under review</p>
                     </div>
                 </div>
 
-                {/* Application Cards */}
-                <div className="space-y-5">
-                    {applications.map((app) => {
-                        const stepReached = getStepReached(app.status);
-                        const resumeFile = Array.isArray(app.resume) ? app.resume[0] : app.resume;
+                {/* Filter Underline Tabs */}
+                <div className="flex flex-wrap items-center gap-6 border-b border-gray-200 mb-6 text-xs sm:text-sm">
+                    {[
+                        { key: "all", label: `All applications (${applications.length})` },
+                        { key: "selected", label: `Selected (${selectedList.length})` },
+                        { key: "review", label: `Under review (${reviewList.length})` },
+                        ...(rejectedList.length > 0
+                            ? [{ key: "rejected", label: `Not selected (${rejectedList.length})` }]
+                            : []),
+                    ].map((tab) => {
+                        const isActive = activeTab === tab.key;
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                onClick={() => setActiveTab(tab.key)}
+                                className={`pb-3 -mb-px font-medium transition-colors border-b-2 ${
+                                    isActive
+                                        ? "border-teal-700 text-gray-900 font-semibold"
+                                        : "border-transparent text-gray-500 hover:text-gray-800"
+                                }`}
+                            >
+                                {tab.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Application Cards List */}
+                <div className="space-y-4">
+                    {visibleApplications.map((app) => {
+                        const meta = getStatusMeta(app);
+                        const shortCode = `APP-${String(app._id || "").slice(-4).toUpperCase()}`;
+                        const company = app.jobId?.companyName || app.companyName || "Company";
+                        const loc = app.location || app.jobId?.location || "Remote";
+                        const modeOrType = [app.jobId?.workMode, app.jobId?.type].filter(Boolean).join(" · ");
 
                         return (
                             <div
                                 key={app._id}
-                                className="bg-white rounded-2xl border border-gray-200 hover:border-teal-200 shadow-sm hover:shadow-md transition-all overflow-hidden"
+                                className="bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-2xs hover:border-gray-300 transition-colors"
                             >
-                                {/* Card Header */}
-                                <div className="p-5 sm:p-6 border-b border-gray-100">
-                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                                        <div className="flex gap-4 items-start">
-                                            <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
-                                                <Briefcase size={22} className="text-teal-600" strokeWidth={1.7} />
-                                            </div>
-                                            <div>
-                                                <h2 className="font-bold text-gray-900 text-lg sm:text-xl leading-snug">
-                                                    {app.jobId?.title || "Job Title"}
-                                                </h2>
-                                                <p className="text-sm font-medium text-teal-700 mt-0.5">
-                                                    {app.jobId?.companyName || app.companyName || "Company"}
-                                                </p>
-                                                <div className="flex flex-wrap gap-x-5 gap-y-2 mt-3">
-                                                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
-                                                        <MapPin size={13} className="text-teal-600" />
-                                                        {app.location || app.jobId?.location || "Location not specified"}
-                                                    </span>
-                                                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
-                                                        <Clock size={13} className="text-teal-600" />
-                                                        {app.createdAt
-                                                            ? `Applied ${new Date(app.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
-                                                            : "Recently applied"}
-                                                    </span>
-                                                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
-                                                        <Mail size={13} className="text-teal-600" />
-                                                        {app.usermail}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="shrink-0">
-                                            <span className={`inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full ${getStatusStyle(app.status)}`}>
-                                                <CheckCircle2 size={13} />
-                                                {getStatusLabel(app.status)}
+                                {/* Top Meta Row */}
+                                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2.5">
+                                            <h2 className="text-base sm:text-lg font-semibold text-gray-900">
+                                                {app.jobId?.title || "Job Role"}
+                                            </h2>
+                                            <span
+                                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.pillClass}`}
+                                            >
+                                                <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
+                                                {meta.label}
                                             </span>
                                         </div>
+
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            {company} · {loc}
+                                            {modeOrType ? ` · ${modeOrType}` : ""}
+                                        </p>
+                                    </div>
+
+                                    <div className="sm:text-right shrink-0">
+                                        <p className="text-[11px] font-mono text-gray-400">{shortCode}</p>
+                                        <p className="text-xs text-gray-500 mt-0.5">
+                                            Applied {formatAppliedDate(app.createdAt)}
+                                        </p>
                                     </div>
                                 </div>
 
-                                {/* Progress Tracker */}
-                                <div className="bg-gray-50/70 px-6 py-5 flex items-center justify-between border-b border-gray-100 relative">
-                                    <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gray-200 -translate-y-1/2 -mt-2" />
-                                    {steps.map((step, i) => {
-                                        const isReached = i < stepReached;
-                                        const isLast = i === steps.length - 1;
-                                        const isRejected = app.status?.toLowerCase() === "rejected" && isLast;
-                                        const isSelected = app.status?.toLowerCase() === "selected" && isLast;
-
-                                        return (
-                                            <div key={step} className="relative z-10 flex flex-col items-center flex-1">
-                                                <div
-                                                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 border-4 ${
-                                                        isSelected
-                                                            ? "bg-emerald-600 border-emerald-100"
-                                                            : isRejected
-                                                            ? "bg-rose-600 border-rose-100"
-                                                            : isReached
-                                                            ? "bg-teal-600 border-teal-100"
-                                                            : "bg-white border-gray-200"
-                                                    }`}
-                                                >
-                                                    {isRejected ? (
-                                                        <XCircle size={14} className="text-white" />
-                                                    ) : isReached ? (
-                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4">
-                                                            <polyline points="20 6 9 17 4 12" />
-                                                        </svg>
-                                                    ) : (
-                                                        <div className="w-2 h-2 rounded-full bg-gray-300" />
-                                                    )}
-                                                </div>
-                                                <p
-                                                    className={`text-[11px] font-semibold uppercase tracking-wide mt-2 ${
-                                                        isSelected
-                                                            ? "text-emerald-700"
-                                                            : isRejected
-                                                            ? "text-rose-700"
-                                                            : isReached
-                                                            ? "text-teal-700"
-                                                            : "text-gray-400"
-                                                    }`}
-                                                >
-                                                    {step === "Result" ? (isRejected ? "Rejected" : isSelected ? "Selected" : "Result") : step}
-                                                </p>
-                                            </div>
-                                        );
-                                    })}
+                                {/* 4-Segment Progress Bar */}
+                                <div className="grid grid-cols-4 gap-2.5 mt-5">
+                                    {stages.map((stage, idx) => (
+                                        <div key={stage}>
+                                            <div className={`h-1.5 w-full rounded-full ${meta.bars[idx]}`} />
+                                            <p
+                                                className={`mt-1.5 text-[11px] font-medium ${
+                                                    meta.bars[idx] !== "bg-gray-200"
+                                                        ? "text-gray-800 font-semibold"
+                                                        : "text-gray-400"
+                                                }`}
+                                            >
+                                                {stage}
+                                            </p>
+                                        </div>
+                                    ))}
                                 </div>
 
-                                {/* Card Footer */}
-                                <div className="px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                                    <div className="flex gap-2 flex-wrap">
-                                        {app.jobId?.department && (
-                                            <span className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full border border-gray-200 font-medium">
-                                                {app.jobId.department}
-                                            </span>
-                                        )}
-                                        {app.jobId?.type && (
-                                            <span className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full border border-gray-200 font-medium">
-                                                {app.jobId.type}
-                                            </span>
-                                        )}
-                                        {app.jobId?.workMode && (
-                                            <span className="text-xs bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-100 font-medium">
-                                                {app.jobId.workMode}
-                                            </span>
-                                        )}
-                                        {app.jobId?.experience && (
-                                            <span className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full border border-gray-200 font-medium">
-                                                {app.jobId.experience}
-                                            </span>
-                                        )}
-                                        {app.jobId?.qualification && (
-                                            <span className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full border border-gray-200 font-medium">
-                                                {app.jobId.qualification}
-                                            </span>
-                                        )}
-                                        {app.jobId?.salary && (
-                                            <span className="text-xs bg-teal-50 text-teal-700 px-3 py-1 rounded-full border border-teal-100 font-medium">
-                                                {app.jobId.salary}{app.jobId.salaryType ? ` · ${app.jobId.salaryType}` : ""}
-                                            </span>
-                                        )}
-                                        {app.jobId?.vacancies > 1 && (
-                                            <span className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full border border-gray-200 font-medium">
-                                                {app.jobId.vacancies} Vacancies
-                                            </span>
-                                        )}
-                                    </div>
+                                {/* Bottom Actions Row */}
+                                <div className="mt-5 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <p className="text-xs text-gray-500">{meta.note}</p>
 
-                                    <div className="flex items-center gap-4">
-                                        {resumeFile && (
-                                            <a
-                                                href={`${serverURL}/uploads/resumes/${resumeFile}`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="text-xs text-teal-700 font-semibold inline-flex items-center gap-1 hover:underline"
-                                            >
-                                                <FileText size={13} /> View Resume
-                                            </a>
-                                        )}
-                                        {app.portfolio && (
-                                            <a
-                                                href={app.portfolio}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="text-xs text-teal-700 font-semibold inline-flex items-center gap-1 hover:underline"
-                                            >
-                                                <Link2 size={13} /> Portfolio
-                                            </a>
-                                        )}
+                                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => setLetterModalApp(app)}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                                        >
+                                            <FileText size={13} className="text-gray-500" />
+                                            View application letter
+                                        </button>
+
                                         {app.jobId?._id && (
                                             <Link
                                                 to={`/jobdetails/${app.jobId._id}`}
-                                                className="text-xs font-semibold text-gray-700 hover:text-teal-700 transition-colors"
+                                                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 transition-colors"
                                             >
-                                                Job Details →
+                                                View role
                                             </Link>
                                         )}
                                     </div>
@@ -378,8 +362,150 @@ export default function MyApplication() {
                             </div>
                         );
                     })}
+
+                    {visibleApplications.length === 0 && (
+                        <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-500">
+                            No applications in this status tab.
+                        </div>
+                    )}
                 </div>
-            </div>
+            </main>
+
+            {/* Subtle Bottom Footer */}
+            <footer className="bg-white border-t border-gray-200 mt-12 w-full">
+                <div className="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+                    <p>PrepVault Career Portal · Transparent updates on every application</p>
+                    <div className="flex items-center gap-4">
+                        <Link to="/jobs" className="hover:text-gray-700">
+                            Vacancies
+                        </Link>
+                        <span className="text-gray-700 font-medium">Applied jobs</span>
+                    </div>
+                </div>
+            </footer>
+
+            {/* Application Letter & Attachments Modal */}
+            {letterModalApp && (() => {
+                const resumeList = Array.isArray(letterModalApp.resume)
+                    ? letterModalApp.resume
+                    : letterModalApp.resume
+                    ? [letterModalApp.resume]
+                    : [];
+                return (
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+                        <div className="bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+                            <div className="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
+                                <div>
+                                    <p className="text-[11px] font-mono text-gray-400">
+                                        APP-{String(letterModalApp._id || "").slice(-4).toUpperCase()}
+                                    </p>
+                                    <h3 className="text-lg font-semibold text-gray-900">
+                                        {letterModalApp.jobId?.title || "Submitted Application"}
+                                    </h3>
+                                    <p className="text-xs text-gray-500">
+                                        {letterModalApp.jobId?.companyName || letterModalApp.companyName || "Company"}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setLetterModalApp(null)}
+                                    className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <div className="p-6 overflow-y-auto space-y-5 text-sm">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                                        <p className="text-gray-400 uppercase font-semibold tracking-wider text-[10px]">
+                                            Applicant Email
+                                        </p>
+                                        <p className="text-gray-800 font-medium mt-1 flex items-center gap-1.5">
+                                            <Mail size={12} className="text-teal-700" />
+                                            {letterModalApp.usermail}
+                                        </p>
+                                    </div>
+                                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                                        <p className="text-gray-400 uppercase font-semibold tracking-wider text-[10px]">
+                                            Location &amp; Date
+                                        </p>
+                                        <p className="text-gray-800 font-medium mt-1 flex items-center gap-1.5">
+                                            <MapPin size={12} className="text-teal-700" />
+                                            {letterModalApp.location || letterModalApp.jobId?.location || "Remote"}
+                                        </p>
+                                        <p className="text-gray-500 mt-0.5 flex items-center gap-1.5">
+                                            <Calendar size={12} />
+                                            {formatAppliedDate(letterModalApp.createdAt)}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
+                                        Application / Cover Letter
+                                    </p>
+                                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                                        {letterModalApp.coverletter?.trim()
+                                            ? letterModalApp.coverletter
+                                            : "No cover letter message was included with this application."}
+                                    </div>
+                                </div>
+
+                                {(resumeList.length > 0 || letterModalApp.portfolio) && (
+                                    <div>
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
+                                            Submitted Files &amp; Links
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {resumeList.map((file, idx) => (
+                                                <a
+                                                    key={`${file}-${idx}`}
+                                                    href={`${serverURL}/uploads/resumes/${file}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold hover:bg-teal-100 transition-colors"
+                                                >
+                                                    <FileText size={14} />
+                                                    {resumeList.length > 1 ? `Resume ${idx + 1}` : "View Submitted Resume"}
+                                                </a>
+                                            ))}
+                                            {letterModalApp.portfolio && (
+                                                <a
+                                                    href={letterModalApp.portfolio}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-colors"
+                                                >
+                                                    <Link2 size={14} /> Portfolio <ExternalLink size={12} />
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-2">
+                                {letterModalApp.jobId?._id && (
+                                    <Link
+                                        to={`/jobdetails/${letterModalApp.jobId._id}`}
+                                        className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
+                                    >
+                                        View Role Details
+                                    </Link>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => setLetterModalApp(null)}
+                                    className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
         </div>
     );
 }

@@ -1,5 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
+import ConfirmDialog from "../../../components/ConfirmDialog";
+import Pagination from "../../../components/Pagination";
+import AdminPageHeader from "../components/AdminPageHeader";
 import {
   getAptitudeQuestionsAPI,
   addAptitudeQuestionAPI,
@@ -10,6 +13,8 @@ import {
   Plus, Edit, Trash, X, Brain,
   Calculator, MessageSquare, Lightbulb, CheckCircle2, Circle
 } from "lucide-react";
+
+const QUESTIONS_PER_PAGE = 5;
 
 const CATEGORIES = [
   { key: "all",     label: "All",               icon: Brain },
@@ -37,11 +42,14 @@ const EMPTY_FORM = {
 export default function ManageAptitudeQuestions() {
   const [allQuestions, setAllQuestions]     = useState([]);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [currentPage, setCurrentPage]       = useState(1);
   const [isModalOpen, setIsModalOpen]       = useState(false);
   const [isEditing, setIsEditing]           = useState(false);
   const [currentId, setCurrentId]           = useState(null);
   const [form, setForm]                     = useState(EMPTY_FORM);
   const [loading, setLoading]               = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [editConfirmQ, setEditConfirmQ]     = useState(null);
 
   const loadQuestions = async () => {
     setLoading(true);
@@ -63,6 +71,13 @@ export default function ManageAptitudeQuestions() {
       ? allQuestions
       : allQuestions.filter(q => q.category === activeCategory)
   ), [allQuestions, activeCategory]);
+
+  const totalPages = Math.max(1, Math.ceil(questions.length / QUESTIONS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedQuestions = useMemo(() => {
+    const start = (safePage - 1) * QUESTIONS_PER_PAGE;
+    return questions.slice(start, start + QUESTIONS_PER_PAGE);
+  }, [questions, safePage]);
 
   const getCount = (cat) =>
     cat === "all" ? allQuestions.length : allQuestions.filter(q => q.category === cat).length;
@@ -103,68 +118,69 @@ export default function ManageAptitudeQuestions() {
     if (!options.includes(answer)) { toast.error("Correct answer must match one of the options."); return; }
     try {
       if (isEditing) {
-        await updateAptitudeQuestionAPI(currentId, form);
-        toast.success("Question updated successfully.");
+        const res = await updateAptitudeQuestionAPI(currentId, form);
+        if (!res?.data?.message) toast.success("Question updated successfully.");
       } else {
-        await addAptitudeQuestionAPI(form);
-        toast.success("Question added successfully.");
+        const res = await addAptitudeQuestionAPI(form);
+        if (!res?.data?.message) toast.success("Question added successfully.");
       }
       handleCloseModal();
       loadQuestions();
     } catch (err) {
-      toast.error("Failed to save question.");
+      if (!err?.response) return;
+      if (!err?.response?.data?.message) toast.error("Failed to save question.");
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this question?")) return;
+  const confirmDelete = async () => {
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
+    if (!id) return;
     try {
-      await deleteAptitudeQuestionAPI(id);
-      toast.success("Question deleted.");
+      const res = await deleteAptitudeQuestionAPI(id);
+      if (!res?.data?.message) toast.success("Question deleted.");
       loadQuestions();
     } catch (err) {
-      toast.error("Failed to delete question.");
+      if (!err?.response) return;
+      if (!err?.response?.data?.message) toast.error("Failed to delete question.");
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white pb-20">
-
-      {/* HEADER */}
-      <div className="px-8 py-6 border-b border-zinc-800/60 flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2.5 text-white">
-            <Brain size={22} className="text-zinc-400" />
-            Manage Aptitude Questions
-          </h1>
-          <p className="text-zinc-500 text-sm mt-1">
-            <span className="text-zinc-300 font-medium">{questions.length}</span> question{questions.length !== 1 ? "s" : ""} in{" "}
-            <span className="text-zinc-300 capitalize">{activeCategory === "all" ? "All Categories" : activeCategory}</span>
-          </p>
-        </div>
-        <button
-          onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 bg-white text-black px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-zinc-100 transition"
-        >
-          <Plus size={16} /> Add Question
-        </button>
-      </div>
+    <div className="min-h-screen bg-[#0f0f11] text-[#e8e8e8] px-6 md:px-10 py-8 font-sans">
+      <AdminPageHeader
+        eyebrow="APTITUDE EVALUATION"
+        title="Manage Aptitude Questions"
+        subtitle={`${questions.length} question${questions.length !== 1 ? "s" : ""} in ${activeCategory === "all" ? "All Categories" : activeCategory}`}
+        actions={
+          <button
+            type="button"
+            onClick={() => handleOpenModal()}
+            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white border border-violet-500/40 px-4 py-2 rounded-lg text-sm font-semibold transition"
+          >
+            <Plus size={16} /> Add Question
+          </button>
+        }
+      />
 
       {/* CATEGORY TABS */}
-      <div className="px-8 py-4 border-b border-zinc-800/60 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         {CATEGORIES.map(({ key, label, icon: Icon }) => {
           const isActive = activeCategory === key;
           const colors = CATEGORY_COLORS[key] || CATEGORY_COLORS.all;
           return (
             <button
               key={key}
-              onClick={() => setActiveCategory(key)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-all duration-150
-                ${isActive ? colors.tab : "border-zinc-800 text-zinc-500 hover:border-zinc-600 hover:text-zinc-300 bg-transparent"}`}
+              onClick={() => {
+                setActiveCategory(key);
+                setCurrentPage(1);
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-semibold transition-all duration-150
+                ${isActive ? colors.tab : "border-white/10 text-zinc-400 hover:border-white/25 hover:text-zinc-200 bg-[#131316]"}`}
             >
               <Icon size={14} />
               {label}
-              <span className={`text-xs px-2 py-0.5 rounded-md font-mono ${isActive ? "bg-white/15" : "bg-zinc-800 text-zinc-500"}`}>
+              <span className={`text-xs px-2 py-0.5 rounded-md font-mono ${isActive ? "bg-white/15" : "bg-white/5 text-zinc-400"}`}>
                 {getCount(key)}
               </span>
             </button>
@@ -173,39 +189,42 @@ export default function ManageAptitudeQuestions() {
       </div>
 
       {/* TABLE */}
-      <div className="px-8 py-6">
+      <div>
         {loading ? (
-          <div className="py-24 text-center text-zinc-600">
-            <div className="w-8 h-8 border-2 border-zinc-700 border-t-zinc-400 rounded-full animate-spin mx-auto mb-3" />
+          <div className="rounded-xl border border-white/10 bg-[#131316] py-20 text-center text-zinc-500">
+            <div className="w-8 h-8 border-2 border-zinc-700 border-t-zinc-300 rounded-full animate-spin mx-auto mb-3" />
             Loading questions...
           </div>
         ) : questions.length === 0 ? (
-          <div className="py-24 text-center text-zinc-600">
-            <Brain size={40} className="mx-auto mb-4 opacity-20" />
-            <p className="text-base">No questions found.</p>
-            <p className="text-sm mt-1">Click "Add Question" to get started.</p>
+          <div className="rounded-xl border border-white/10 bg-[#131316] py-20 text-center text-zinc-500">
+            <Brain size={40} className="mx-auto mb-4 opacity-25" />
+            <p className="text-base font-medium text-zinc-300">No questions found.</p>
+            <p className="text-sm mt-1">Click &ldquo;Add Question&rdquo; to get started.</p>
           </div>
         ) : (
-          <div className="rounded-xl border border-zinc-800 overflow-hidden">
-            <table className="w-full text-sm">
+          <>
+          <div className="rounded-xl border border-white/10 bg-[#131316] overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
               <thead>
-                <tr className="bg-zinc-900 border-b border-zinc-800">
-                  <th className="px-5 py-3.5 text-left text-xs text-zinc-500 font-semibold uppercase tracking-widest w-10">#</th>
-                  <th className="px-5 py-3.5 text-left text-xs text-zinc-500 font-semibold uppercase tracking-widest">Question</th>
-                  <th className="px-5 py-3.5 text-left text-xs text-zinc-500 font-semibold uppercase tracking-widest w-56">Options</th>
-                  <th className="px-5 py-3.5 text-left text-xs text-zinc-500 font-semibold uppercase tracking-widest w-36">Answer</th>
-                  <th className="px-5 py-3.5 text-left text-xs text-zinc-500 font-semibold uppercase tracking-widest w-28">Category</th>
-                  <th className="px-5 py-3.5 text-center text-xs text-zinc-500 font-semibold uppercase tracking-widest w-24">Actions</th>
+                <tr className="bg-[#1a1a1f] border-b border-white/10 text-zinc-400 uppercase text-[11px] font-semibold tracking-widest">
+                  <th className="px-5 py-3.5 text-left w-14">#</th>
+                  <th className="px-5 py-3.5 text-left">Question</th>
+                  <th className="px-5 py-3.5 text-left w-56">Options</th>
+                  <th className="px-5 py-3.5 text-left w-36">Answer</th>
+                  <th className="px-5 py-3.5 text-left w-28">Category</th>
+                  <th className="px-5 py-3.5 text-right w-28">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60">
-                {questions.map((q, index) => {
+              <tbody className="divide-y divide-white/5">
+                {paginatedQuestions.map((q, index) => {
                   const colors = CATEGORY_COLORS[q.category];
                   return (
-                    <tr key={q._id} className="bg-[#0a0a0a] hover:bg-zinc-900/50 transition-colors">
+                    <tr key={q._id} className="hover:bg-white/[0.03] transition-colors">
 
                       {/* INDEX */}
-                      <td className="px-5 py-4 text-zinc-600 font-mono text-xs">{index + 1}</td>
+                      <td className="px-5 py-4 text-zinc-500 font-mono text-xs">
+                        {(safePage - 1) * QUESTIONS_PER_PAGE + index + 1}
+                      </td>
 
                       {/* QUESTION */}
                       <td className="px-5 py-4">
@@ -243,16 +262,18 @@ export default function ManageAptitudeQuestions() {
 
                       {/* ACTIONS */}
                       <td className="px-5 py-4">
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-end gap-2">
                           <button
-                            onClick={() => handleOpenModal(q)}
-                            className="p-1.5 text-zinc-400 hover:text-white bg-zinc-800 hover:bg-zinc-700 rounded-md transition"
+                            onClick={() => setEditConfirmQ(q)}
+                            className="p-1.5 text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-md transition"
+                            title="Edit"
                           >
                             <Edit size={13} />
                           </button>
                           <button
-                            onClick={() => handleDelete(q._id)}
-                            className="p-1.5 text-red-500 hover:text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-md transition"
+                            onClick={() => setDeleteTargetId(q._id)}
+                            className="p-1.5 text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-md transition"
+                            title="Delete"
                           >
                             <Trash size={13} />
                           </button>
@@ -265,6 +286,13 @@ export default function ManageAptitudeQuestions() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={safePage}
+            totalItems={questions.length}
+            itemsPerPage={QUESTIONS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
+          </>
         )}
       </div>
 
@@ -392,7 +420,7 @@ export default function ManageAptitudeQuestions() {
               </button>
               <button
                 onClick={handleSave}
-                className="px-5 py-2 rounded-lg text-sm font-semibold bg-white text-black hover:bg-zinc-100 transition"
+                className="px-5 py-2 rounded-lg text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white border border-violet-500/40 transition"
               >
                 {isEditing ? "Update Question" : "Save Question"}
               </button>
@@ -401,6 +429,34 @@ export default function ManageAptitudeQuestions() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        variant="dark"
+        tone="danger"
+        icon="trash"
+        title="Delete aptitude question?"
+        message="This question will be permanently removed from the aptitude bank."
+        confirmText="Yes, Delete"
+        onCancel={() => setDeleteTargetId(null)}
+        onConfirm={confirmDelete}
+      />
+
+      <ConfirmDialog
+        open={Boolean(editConfirmQ)}
+        variant="dark"
+        tone="primary"
+        icon="edit"
+        title="Edit aptitude question?"
+        message="Do you want to edit this question?"
+        confirmText="Yes, Edit"
+        onCancel={() => setEditConfirmQ(null)}
+        onConfirm={() => {
+          const target = editConfirmQ;
+          setEditConfirmQ(null);
+          if (target) handleOpenModal(target);
+        }}
+      />
     </div>
   );
 }
