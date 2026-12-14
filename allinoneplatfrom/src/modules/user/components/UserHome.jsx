@@ -1,77 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Homeheader from "./Homeheader";
 import { useNavigate } from "react-router-dom";
 import Footer from "../../../components/Footer";
 
-// Simple inline preloader — no extra file needed
-function HomePreloader() {
-  return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "#fff",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 9999,
-      }}
-    >
-      {/* Spinning ring */}
-      <div
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: "50%",
-          border: "4px solid #e5e7eb",
-          borderTop: "4px solid #000",
-          animation: "spin 0.9s linear infinite",
-        }}
-      />
-      <p
-        style={{
-          marginTop: 24,
-          fontWeight: 700,
-          fontSize: 20,
-          letterSpacing: 2,
-          color: "#111",
-        }}
-      >
-        PrepVault
-      </p>
-      <p style={{ marginTop: 6, fontSize: 13, color: "#6b7280" }}>
-        Loading your experience...
-      </p>
-
-      {/* Keyframe injected inline */}
-      <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
-    </div>
-  );
-}
-
 function UserHome() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Show preloader for 2 seconds
-    const timer = setTimeout(() => {
-      setLoading(false);
-
-      if (localStorage.getItem("userToken")) {
-        navigate("/home");
-      }
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (loading) return <HomePreloader />;
 
   const handleStart = () => {
     if (localStorage.getItem("userToken")) {
@@ -113,8 +46,10 @@ function UserHome() {
 
             <div className="group flex flex-col items-center">
               <img
-                src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d"
+                src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=800&q=75"
                 alt="Team work"
+                loading="lazy"
+                decoding="async"
                 className="rounded-xl grayscale group-hover:grayscale-0 transition-all duration-300 w-full h-64 object-cover"
               />
               <p className="mt-4 text-center text-gray-700">
@@ -124,8 +59,10 @@ function UserHome() {
 
             <div className="group flex flex-col items-center transform lg:-translate-y-10">
               <img
-                src="https://images.unsplash.com/photo-1521790361543-f645cf042ec4"
+                src="https://images.unsplash.com/photo-1521790361543-f645cf042ec4?auto=format&fit=crop&w=800&q=75"
                 alt="Business Analytics"
+                loading="lazy"
+                decoding="async"
                 className="rounded-xl grayscale group-hover:grayscale-0 transition-all duration-300 w-full h-64 object-cover shadow-xl"
               />
               <p className="mt-4 text-center text-gray-700">
@@ -135,8 +72,10 @@ function UserHome() {
 
             <div className="group flex flex-col items-center transform lg:translate-y-5">
               <img
-                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c"
+                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=75"
                 alt="Career Growth"
+                loading="lazy"
+                decoding="async"
                 className="rounded-xl grayscale group-hover:grayscale-0 transition-all duration-300 w-full h-64 object-cover"
               />
               <p className="mt-4 text-center text-gray-700">

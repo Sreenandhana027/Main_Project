@@ -42,11 +42,14 @@ export default function VideoMain() {
 
       {/* --- PREMIUM HERO SECTION --- */}
       <div className="relative pt-32 pb-20 px-6 overflow-hidden bg-white border-b border-slate-200">
-        {/* Animated Background Mesh */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-sky-100 blur-[120px] rounded-full animate-pulse capitalize" />
-          <div className="absolute bottom-[10%] right-[-10%] w-[30%] h-[30%] bg-blue-50 blur-[100px] rounded-full" />
-        </div>
+        {/* Lightweight Background Mesh (no heavy CSS blur + animate-pulse) */}
+        <div
+          className="absolute inset-0 -z-10 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 10% 10%, rgba(224, 242, 254, 0.8), transparent 42%), radial-gradient(circle at 90% 85%, rgba(239, 246, 255, 0.7), transparent 40%)",
+          }}
+        />
 
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div

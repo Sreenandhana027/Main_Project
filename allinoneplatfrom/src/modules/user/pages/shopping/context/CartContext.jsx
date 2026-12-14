@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
 const CartContext = createContext();
@@ -6,74 +6,72 @@ const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
-
-    //  Load from localStorage
     const [cart, setCart] = useState(() => {
-        const storedCart = localStorage.getItem("cart");
-        return storedCart ? JSON.parse(storedCart) : [];
+        try {
+            const storedCart = localStorage.getItem("cart");
+            return storedCart ? JSON.parse(storedCart) : [];
+        } catch {
+            return [];
+        }
     });
 
-    //  Save to localStorage
+    const cartRef = useRef(cart);
+    cartRef.current = cart;
+
     useEffect(() => {
         localStorage.setItem("cart", JSON.stringify(cart));
     }, [cart]);
 
-    //  ADD TO CART (WITH TOAST)
-    const addToCart = (product) => {
+    const addToCart = useCallback((product) => {
+        const exists = cartRef.current.some((item) => item._id === product._id);
 
-        const exists = cart.find(item => item._id === product._id);
+        setCart((prev) => {
+            const already = prev.some((item) => item._id === product._id);
+            if (already) {
+                return prev.map((item) =>
+                    item._id === product._id ? { ...item, qty: item.qty + 1 } : item
+                );
+            }
+            return [...prev, { ...product, qty: 1 }];
+        });
 
         if (exists) {
-            setCart(
-                cart.map(item =>
-                    item._id === product._id
-                        ? { ...item, qty: item.qty + 1 }
-                        : item
-                )
-            );
-
-            toast.success(`${product.name} quantity updated `);
+            toast.success(`${product.name} quantity updated`, { id: `cart-${product._id}` });
         } else {
-            setCart([...cart, { ...product, qty: 1 }]);
-
-            toast.success(`${product.name} added to cart `);
+            toast.success(`${product.name} added to cart`, { id: `cart-${product._id}` });
         }
-    };
+    }, []);
 
-    // REMOVE FROM CART
-    const removeFromCart = (id) => {
-        setCart(cart.filter(item => item._id !== id));
+    const removeFromCart = useCallback((id) => {
+        setCart((prev) => prev.filter((item) => item._id !== id));
+        toast.error("Item removed from cart", { id: `cart-remove-${id}` });
+    }, []);
 
-        toast.error("Item removed from cart ");
-    };
-
-    //  UPDATE QUANTITY
-    const updateQty = (id, type) => {
-        setCart(
-            cart.map(item =>
+    const updateQty = useCallback((id, type) => {
+        setCart((prev) =>
+            prev.map((item) =>
                 item._id === id
                     ? {
                         ...item,
-                        qty:
-                            type === "inc"
-                                ? item.qty + 1
-                                : Math.max(1, item.qty - 1)
+                        qty: type === "inc" ? item.qty + 1 : Math.max(1, item.qty - 1),
                     }
                     : item
             )
         );
-    };
+    }, []);
 
-    // TOTAL PRICE
-    const total = cart.reduce(
-        (sum, item) => sum + item.price * item.qty,
-        0
+    const total = useMemo(
+        () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
+        [cart]
+    );
+
+    const value = useMemo(
+        () => ({ cart, addToCart, removeFromCart, updateQty, total }),
+        [cart, addToCart, removeFromCart, updateQty, total]
     );
 
     return (
-        <CartContext.Provider
-            value={{ cart, addToCart, removeFromCart, updateQty, total }}
-        >
+        <CartContext.Provider value={value}>
             {children}
         </CartContext.Provider>
     );

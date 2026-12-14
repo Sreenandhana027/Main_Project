@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
     Brain,
     ClipboardCheck,
@@ -84,17 +84,9 @@ const tips = [
 function UserHome() {
     const navigate = useNavigate();
     const isLoggedIn = !!localStorage.getItem("userToken");
-    const containerRef = useRef(null);
-
-    const { scrollYProgress } = useScroll({
-        target: containerRef,
-        offset: ["start start", "end end"]
-    });
-
-    const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
 
     useEffect(() => {
-        if (isLoggedIn) navigate("/main");
+        if (isLoggedIn) navigate("/main", { replace: true });
     }, []);
 
     const handleStart = () => {
@@ -102,19 +94,19 @@ function UserHome() {
     };
 
     return (
-        <div className="bg-slate-50 min-h-screen font-sans selection:bg-indigo-100 selection:text-indigo-900" ref={containerRef}>
+        <div className="bg-slate-50 min-h-screen font-sans selection:bg-indigo-100 selection:text-indigo-900">
             <Homeheader />
 
             {/* ── HERO SECTION ── */}
             <section className="relative h-screen flex items-center justify-center overflow-hidden bg-grain">
-                {/* Decorative Elements */}
-                <motion.div
-                    style={{ y: backgroundY }}
-                    className="absolute inset-0 z-0 opacity-20 pointer-events-none"
-                >
-                    <div className="absolute top-20 left-20 w-96 h-96 bg-indigo-300 rounded-full blur-[120px]" />
-                    <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-300 rounded-full blur-[120px]" />
-                </motion.div>
+                {/* Lightweight radial glow (no expensive CSS blur filter + scroll transform) */}
+                <div
+                    className="absolute inset-0 z-0 pointer-events-none"
+                    style={{
+                        background:
+                            "radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.14), transparent 40%), radial-gradient(circle at 82% 78%, rgba(168, 85, 247, 0.14), transparent 40%)",
+                    }}
+                />
 
                 {/* Floating Icons */}
                 <motion.div
@@ -282,14 +274,20 @@ function UserHome() {
             <section className="py-20 px-6 bg-slate-50">
                 <div className="max-w-5xl mx-auto">
                     <motion.div
-                        whileInView={{ scale: [0.95, 1], opacity: [0, 1] }}
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5 }}
                         className="relative p-12 md:p-20 rounded-[3rem] bg-slate-900 overflow-hidden text-center"
                     >
-                        {/* Background blobs */}
-                        <div className="absolute top-0 left-0 w-full h-full">
-                            <div className="absolute -top-20 -left-20 w-80 h-80 bg-indigo-600 rounded-full blur-[100px] opacity-20" />
-                            <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-purple-600 rounded-full blur-[100px] opacity-20" />
-                        </div>
+                        {/* Background glow */}
+                        <div
+                            className="absolute inset-0 pointer-events-none"
+                            style={{
+                                background:
+                                    "radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.25), transparent 45%), radial-gradient(circle at 100% 100%, rgba(147, 51, 234, 0.25), transparent 45%)",
+                            }}
+                        />
 
                         <div className="relative z-10">
                             <h2 className="text-4xl md:text-6xl font-black text-white mb-8 tracking-tight">
@@ -328,7 +326,8 @@ function UserHome() {
                                 key={i}
                                 initial={{ opacity: 0, x: -20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
-                                transition={{ delay: i * 0.2 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.15 }}
                                 className="relative p-10 rounded-3xl bg-slate-50 border border-slate-100 hover:border-indigo-200 transition-all group"
                             >
                                 <div className="text-5xl font-black text-slate-200 group-hover:text-indigo-100 transition-colors absolute top-6 right-8">{item.step}</div>
@@ -337,36 +336,6 @@ function UserHome() {
                                 </div>
                                 <h4 className="text-2xl font-bold text-slate-900 mb-4">{item.title}</h4>
                                 <p className="text-slate-500 leading-relaxed">{item.desc}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ── HOW IT WORKS SECTION ── */}
-            <section className="py-32 px-6 bg-white overflow-hidden">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center mb-20">
-                        <span className="text-indigo-600 font-bold tracking-widest uppercase text-sm mb-4 block">Process</span>
-                        <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-6">How it Works</h2>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-                        {[
-                            { step: "01", title: "Select Role", desc: "Choose your target industry and goal.", icon: <Search className="w-6 h-6 text-indigo-500" /> },
-                            { step: "02", title: "Practice", desc: "Engage with AI-driven mock interviews.", icon: <Brain className="w-6 h-6 text-purple-500" /> },
-                            { step: "03", title: "Get Hired", desc: "Land your dream job with confidence.", icon: <Trophy className="w-6 h-6 text-emerald-500" /> },
-                        ].map((item, i) => (
-                            <motion.div
-                                key={i}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: i * 0.1 }}
-                                className="p-10 rounded-3xl bg-slate-50 text-center"
-                            >
-                                <div className="text-5xl font-black text-slate-200 mb-6">{item.step}</div>
-                                <h4 className="text-2xl font-bold mb-4">{item.title}</h4>
-                                <p className="text-slate-500">{item.desc}</p>
                             </motion.div>
                         ))}
                     </div>

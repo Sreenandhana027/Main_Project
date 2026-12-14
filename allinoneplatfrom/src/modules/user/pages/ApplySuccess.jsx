@@ -1,5 +1,6 @@
 import { CheckCircle, FileText, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { navigateBack } from "../../../utils/navigationHistory";
 
 export default function ApplySuccess() {
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ export default function ApplySuccess() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <button
-                onClick={() => navigate("/jobs")}
+                onClick={() => navigateBack(navigate, "/jobs")}
                 className="flex items-center justify-center gap-2 bg-white border-2 border-teal-600 text-teal-600 hover:bg-teal-50 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-md hover:scale-[1.02]"
               >
                 Browse More Jobs
@@ -60,7 +61,7 @@ export default function ApplySuccess() {
               </button>
 
               <button
-                onClick={() => navigate("/main")}
+                onClick={() => navigateBack(navigate, "/main")}
                 className="flex items-center justify-center gap-2 bg-gray-100 text-gray-800 hover:bg-gray-200 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-md hover:scale-[1.02]"
               >
                 Return to Home

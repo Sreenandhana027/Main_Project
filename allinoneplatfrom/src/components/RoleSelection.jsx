@@ -9,9 +9,14 @@ function RoleSelection() {
   return (
     <div className="min-h-screen relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#e8f4fd] via-[#f0e8fd] to-[#fde8f0] font-sans selection:bg-indigo-500/30">
       
-      {/* Decorative blobs matching Auth.jsx */}
-      <div className="absolute top-[-100px] left-[-100px] w-[400px] h-[400px] rounded-full bg-indigo-500/10 blur-[60px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-[-80px] right-[-80px] w-[300px] h-[300px] rounded-full bg-pink-500/10 blur-[50px] pointer-events-none animate-pulse" style={{ animationDelay: "2s" }} />
+      {/* Decorative gradient glow matching Auth.jsx (no expensive blur/animate-pulse) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 12% 12%, rgba(99, 102, 241, 0.14), transparent 40%), radial-gradient(circle at 88% 88%, rgba(236, 72, 153, 0.14), transparent 38%)",
+        }}
+      />
 
       <div className="relative z-10 flex flex-col items-center px-6 text-center max-w-4xl w-full">
         

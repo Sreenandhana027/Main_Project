@@ -1,11 +1,13 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useCart } from "../shopping/context/CartContext";
 import { useEffect, useState } from "react";
 import { getProductsAPI } from "../../../../services/AllAPI";
-import toast from "react-hot-toast";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 export default function Products() {
   const { category } = useParams();
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,6 +35,17 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-white px-6 py-12">
+      <div className="max-w-7xl mx-auto mb-6">
+        <button
+          type="button"
+          onClick={() => navigateBack(navigate, "/shopping")}
+          aria-label="Go back"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gray-200 text-sm font-medium text-gray-700 hover:border-black hover:text-black transition-colors"
+        >
+          <ArrowLeft size={16} />
+          Back
+        </button>
+      </div>
       <h1 className="text-4xl font-bold uppercase tracking-widest text-center mb-12">
         {categoryTitle}
       </h1>
@@ -61,7 +74,6 @@ function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
-    toast.success(`${product.name} added to your bag!`);
   };
 
   // Calculate discounted price

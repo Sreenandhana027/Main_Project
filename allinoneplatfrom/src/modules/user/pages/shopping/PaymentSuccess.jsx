@@ -1,9 +1,22 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { navigateBack } from '../../../../utils/navigationHistory';
 
 function PaymentSuccess() {
+  const navigate = useNavigate();
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-green-50">
+    <div className="flex items-center justify-center min-h-screen bg-green-50 relative">
+      <button
+        type="button"
+        onClick={() => navigateBack(navigate, "/shopping")}
+        aria-label="Go back"
+        className="absolute top-6 left-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-green-200 text-sm font-medium text-green-700 hover:bg-green-100 transition-colors shadow-sm"
+      >
+        <ArrowLeft size={16} />
+        Back
+      </button>
       <div className="bg-white p-8 rounded-xl shadow-lg text-center max-w-md">
         <img
           src="https://www.lappymaker.com/images/greentick-unscreen.gif"

@@ -73,6 +73,8 @@ function UserSettings() {
             const result = await GetUserProfileAPI(reqHeader);
             if (result.status === 200) {
                 setUserDetails(result.data);
+                localStorage.setItem("user", JSON.stringify(result.data));
+                window.dispatchEvent(new Event("storage"));
                 if (result.data.profile) {
                     // ✅ FIX: Use getProfileImage() — handles both Google URL and local file
                     setPreview(getProfileImage(result.data.profile));

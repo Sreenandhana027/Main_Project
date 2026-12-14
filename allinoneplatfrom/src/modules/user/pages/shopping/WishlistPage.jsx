@@ -1,9 +1,10 @@
 import { useWishlist } from "../shopping/context/WishlistContext";
 import { useCart } from "../shopping/context/CartContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect } from "react";
-import { ShoppingCart, Trash2, ArrowRight, BookmarkX, ExternalLink } from "lucide-react";
+import { ShoppingCart, Trash2, ArrowRight, ArrowLeft, BookmarkX, ExternalLink } from "lucide-react";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 /**
  * Shares the PrepVault design tokens used across Home / Cart / Category / New Arrivals:
@@ -33,6 +34,7 @@ const cardVariant = {
 };
 
 export default function WishlistPage() {
+  const navigate = useNavigate();
   const { wishlist, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
 
@@ -79,6 +81,15 @@ export default function WishlistPage() {
           className="flex items-end justify-between border-b border-[#E7E2D6] pb-6 mb-14"
         >
           <div>
+            <button
+              type="button"
+              onClick={() => navigateBack(navigate, "/shopping")}
+              aria-label="Go back"
+              className="inline-flex items-center gap-2 text-sm text-[#6B7480] hover:text-[#AD8A54] transition-colors mb-4"
+            >
+              <ArrowLeft size={16} />
+              Back
+            </button>
             <p className="text-xs tracking-[0.3em] uppercase text-[#AD8A54] mb-3">Saved For Later</p>
             <h1 className="font-display italic text-4xl">Wishlist</h1>
           </div>
@@ -167,7 +178,7 @@ export default function WishlistPage() {
                   </div>
 
                   <div className="p-5">
-                    <Link to={`/product/${item._id}`} className="flex items-start justify-between gap-2 mb-1">
+                    <Link to={`/product/${item._id}`} state={{ from: "/wishlist" }} className="flex items-start justify-between gap-2 mb-1">
                       <p className="font-display italic text-lg leading-snug line-clamp-1">{item.name}</p>
                       <ExternalLink size={13} className="text-[#C9C0AC] group-hover:text-[#AD8A54] transition-colors duration-300 mt-1.5 shrink-0" />
                     </Link>

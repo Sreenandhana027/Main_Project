@@ -1,16 +1,34 @@
-import { Link } from "react-router-dom"
-import { Heart, ShoppingBag, Search, User } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { Heart, ShoppingBag, Search, ArrowLeft } from "lucide-react"
 import { useCart } from "./context/CartContext"
 import { useWishlist } from "./context/WishlistContext"
+import BrandLogo from "../../../../components/BrandLogo"
+import { navigateBack } from "../../../../utils/navigationHistory"
 
 export default function Header() {
+    const navigate = useNavigate()
     const { cart } = useCart()
     const { wishlist } = useWishlist()
 
     return (
         <header className="border-b">
             <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-                <div className="font-semibold tracking-wide">PrepVault</div>
+                <div className="flex items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => navigateBack(navigate, "/shopping")}
+                        aria-label="Go back"
+                        className="p-2 rounded-full border border-[#E7E2D6] hover:border-[#AD8A54] hover:text-[#AD8A54] transition-colors"
+                    >
+                        <ArrowLeft size={16} />
+                    </button>
+                    <Link to="/shopping" className="focus:outline-none">
+                        <BrandLogo
+                            size={30}
+                            textClassName="font-semibold tracking-wide text-[#1E2A38]"
+                        />
+                    </Link>
+                </div>
 
                 <nav className="hidden md:flex gap-8 text-sm">
                     <Link to="/category/men">Men</Link>

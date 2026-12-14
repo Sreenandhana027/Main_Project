@@ -1,9 +1,10 @@
-import { ArrowLeft, Upload } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { AddUserAPI } from "../../../services/AllAPI";
-import { useParams } from "react-router-dom";
+import { ArrowLeft, Upload, CheckCircle2, Briefcase, MapPin, DollarSign, Clock, GraduationCap, Calendar, Laptop, Lock } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { jwtDecode } from "jwt-decode";
+import { AddUserAPI, getMyApplicationsAPI, getSingleJobAPI } from "../../../services/AllAPI";
 import { successToast, errorToast } from "../../../toastHelper";
+import { navigateBack } from "../../../utils/navigationHistory";
 
 export default function ApplyForm() {
   const navigate = useNavigate();
@@ -21,6 +22,60 @@ export default function ApplyForm() {
 
   const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [alreadyApplied, setAlreadyApplied] = useState(false);
+  const [job, setJob] = useState(null);
+
+  // Pre-fill name/email from stored user if available & verify valid user session
+  useEffect(() => {
+    getSingleJobAPI(jobId)
+      .then((res) => {
+        if (res.status === 200 && res.data) {
+          setJob(res.data);
+        }
+      })
+      .catch(() => {});
+
+    const token = localStorage.getItem("userToken");
+    if (!token) return;
+    try {
+      const decoded = jwtDecode(token);
+      const role = (decoded?.role || "").toLowerCase().trim();
+      const isAllowedUserRole = !role || role === "user" || role === "app users";
+      if (!isAllowedUserRole) {
+        localStorage.removeItem("userToken");
+        localStorage.removeItem("user");
+        errorToast(`Signed in as "${decoded?.role}" (${decoded?.userMail || "account"}). Only Job Seeker ("user") accounts can apply.`);
+        return;
+      }
+
+      getMyApplicationsAPI({ Authorization: `Bearer ${token}` })
+        .then((res) => {
+          if (res.status === 200 && res.data?.success && Array.isArray(res.data.data)) {
+            const applied = res.data.data.some(
+              (app) => String(app.jobId?._id || app.jobId) === String(jobId)
+            );
+            setAlreadyApplied(applied);
+          }
+        })
+        .catch(() => {});
+    } catch {
+      localStorage.removeItem("userToken");
+      localStorage.removeItem("user");
+    }
+
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+      if (storedUser) {
+        setFormData((prev) => ({
+          ...prev,
+          name: prev.name || storedUser.username || "",
+          usermail: prev.usermail || storedUser.email || "",
+        }));
+      }
+    } catch {
+      // ignore malformed user JSON
+    }
+  }, [jobId]);
 
   // Handle input change
   const handleChange = (e) => {
@@ -75,20 +130,48 @@ export default function ApplyForm() {
       });
 
       const token = localStorage.getItem("userToken");
+      if (!token) {
+        errorToast("Please sign in as a job seeker to apply.");
+        navigate("/auth");
+        return;
+      }
+
+      try {
+        const decoded = jwtDecode(token);
+        const role = (decoded?.role || "").toLowerCase().trim();
+        const isAllowedUserRole = !role || role === "user" || role === "app users";
+        if (!isAllowedUserRole) {
+          localStorage.removeItem("userToken");
+          localStorage.removeItem("user");
+          errorToast(`Signed in as "${decoded?.role}" (${decoded?.userMail || "account"}). Only Job Seeker ("user") accounts can apply.`);
+          navigate("/auth");
+          return;
+        }
+      } catch {
+        localStorage.removeItem("userToken");
+        localStorage.removeItem("user");
+        errorToast("Invalid session. Please sign in again.");
+        navigate("/auth");
+        return;
+      }
 
       const reqHeader = {
         Authorization: `Bearer ${token}`
       };
       const response = await AddUserAPI(data, reqHeader);
 
-      successToast(response.data.message || "Application submitted successfully");
-      navigate("/apply/success");
+      if (!response?.data?.message) {
+        successToast("Application submitted successfully");
+      }
+      navigate("/apply/success", { replace: true });
     } catch (error) {
       console.error(error);
-      const errMsg = error.response?.data?.message || error.response?.data || "Something went wrong. Please try again.";
-      errorToast(typeof errMsg === "object" ? JSON.stringify(errMsg) : errMsg);
-      
-      if (error.response?.status === 401) {
+      // commanAPI already displays the error toast for both API errors and network errors
+      if (!error.response && error.message && !error.isAxiosError) {
+        errorToast(error.message);
+      }
+
+      if (error.response?.status === 401 || error.response?.status === 403) {
         localStorage.removeItem("userToken");
         localStorage.removeItem("user");
         navigate("/auth");
@@ -98,6 +181,72 @@ export default function ApplyForm() {
     }
   };
 
+  if (alreadyApplied) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-emerald-200 p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4 text-emerald-600">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Already Applied</h2>
+          <p className="text-gray-600 text-sm mb-6">
+            You have already submitted an application for this position.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/my-application")}
+              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-xl font-semibold transition"
+            >
+              My Applications
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/jobs")}
+              className="flex-1 border border-gray-300 hover:bg-gray-50 text-gray-700 py-3 rounded-xl font-semibold transition"
+            >
+              Back to Jobs
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (job && (job.status === "Closed" || job.status === "Paused" || job.status === "Draft")) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center px-4">
+        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-rose-200 p-8 text-center">
+          <div className="w-16 h-16 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto mb-5 text-rose-600">
+            <Lock size={32} />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900">
+            {job.status === "Paused" ? "Hiring Temporarily Paused" : "Applications Closed"}
+          </h2>
+          <p className="text-gray-600 mt-2 text-sm">
+            {job.title ? `"${job.title}"` : "This role"} is currently not accepting new applications.
+          </p>
+          <div className="mt-7 flex gap-3">
+            <button
+              type="button"
+              onClick={() => navigateBack(navigate, `/jobdetails/${jobId}`)}
+              className="flex-1 border border-gray-300 hover:bg-gray-50 text-gray-700 py-3 rounded-xl font-semibold transition"
+            >
+              View Job
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/jobs")}
+              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-xl font-semibold transition"
+            >
+              Browse Jobs
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-start justify-center px-4 sm:px-6 lg:px-8 py-8 md:py-12">
 
@@ -106,15 +255,89 @@ export default function ApplyForm() {
         {/* HEADER */}
         <div className="flex items-center gap-4 px-6 py-5 md:py-6 border-b border-gray-200 bg-white">
           <button
-            onClick={() => navigate(-1)}
+            type="button"
+            onClick={() => navigateBack(navigate, `/jobdetails/${jobId}`)}
             className="p-2 rounded-full hover:bg-gray-100 transition"
           >
             <ArrowLeft className="w-6 h-6 text-gray-700" />
           </button>
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900">
-            Apply for This Role
-          </h1>
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-gray-900">
+              Apply for {job?.title || "This Role"}
+            </h1>
+            {job?.companyName && (
+              <p className="text-sm text-teal-700 font-medium">{job.companyName}</p>
+            )}
+          </div>
         </div>
+
+        {/* ROLE DETAILS SNAPSHOT */}
+        {job && (
+          <div className="bg-slate-50 border-b border-gray-200 px-6 md:px-10 py-5">
+            <div className="flex flex-wrap gap-2.5 text-xs text-gray-700">
+              {job.department && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  <Briefcase size={13} className="text-teal-600" /> {job.department}
+                </span>
+              )}
+              {job.location && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  <MapPin size={13} className="text-teal-600" /> {job.location}
+                </span>
+              )}
+              {job.workMode && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 px-3 py-1 rounded-full font-medium">
+                  <Laptop size={13} /> {job.workMode}
+                </span>
+              )}
+              {job.type && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  <Clock size={13} className="text-teal-600" /> {job.type}
+                </span>
+              )}
+              {job.salary && (
+                <span className="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1 rounded-full font-semibold">
+                  <DollarSign size={13} /> {job.salary}{job.salaryType ? ` (${job.salaryType})` : ""}
+                </span>
+              )}
+              {job.experience && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  Exp: {job.experience}
+                </span>
+              )}
+              {job.qualification && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  <GraduationCap size={13} className="text-teal-600" /> {job.qualification}
+                </span>
+              )}
+              {job.vacancies >= 1 && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  {job.vacancies} {job.vacancies === 1 ? "Vacancy" : "Vacancies"}
+                </span>
+              )}
+              {job.applicationDeadline && (
+                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                  <Calendar size={13} className="text-teal-600" /> Deadline: {String(job.applicationDeadline).slice(0, 10)}
+                </span>
+              )}
+            </div>
+            {Array.isArray(job.skills) && job.skills.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mr-1">
+                  Skills:
+                </span>
+                {job.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-xs font-medium text-gray-700"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* FORM */}
         <form

@@ -39,10 +39,27 @@ const commanAPI = async (httpMethod, url, reqBody, reqHeader = {}) => {
         return response;
 
     } catch (error) {
-        if (error.response?.data?.message) {
-            toast.error(error.response.data.message);
-        } else {
+        if (!error.response) {
             toast.error("Network error! Server not reachable");
+        } else {
+            const rawData = error.response.data;
+            let errMsg = "Something went wrong. Please try again.";
+            if (rawData?.message) {
+                errMsg = rawData.message;
+            } else if (typeof rawData === "string" && rawData.trim()) {
+                const preMatch = rawData.match(/<pre>([\s\S]*?)<\/pre>/i);
+                if (preMatch?.[1]) {
+                    const cleaned = preMatch[1].trim();
+                    errMsg = cleaned.startsWith("Cannot ")
+                        ? `${cleaned} — backend route not deployed on this server yet.`
+                        : cleaned;
+                } else if (!rawData.trim().startsWith("<")) {
+                    errMsg = rawData.trim();
+                } else {
+                    errMsg = `Request failed (${error.response.status}). Backend server needs to be updated/redeployed.`;
+                }
+            }
+            toast.error(errMsg);
         }
         throw error;
     }

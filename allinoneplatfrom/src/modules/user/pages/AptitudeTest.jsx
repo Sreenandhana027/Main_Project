@@ -48,11 +48,23 @@ function AptitudeTest() {
   const activeCat = CATEGORIES.find(c => c.key === category);
 
   useEffect(() => {
-    if (loading || !currentQuestion) return;
-    if (timeLeft <= 0) { handleNext(); return; }
-    const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+    if (loading || !currentQuestion || showResult) return;
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 1) {
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft, loading]);
+  }, [loading, currentQuestion?._id, showResult]);
+
+  useEffect(() => {
+    if (!loading && currentQuestion && !showResult && timeLeft === 0) {
+      handleNext();
+    }
+  }, [timeLeft]);
 
   useEffect(() => { setTimeLeft(45); }, [currentIndex, category]);
 

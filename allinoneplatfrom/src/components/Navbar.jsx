@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
 
 function Navbar() {
   const location = useLocation();
@@ -73,18 +74,11 @@ function Navbar() {
         }}>
 
           {/* Logo */}
-          <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "baseline", gap: 1 }}>
-            <span style={{
-              fontFamily: "'Playfair Display', serif",
-              fontStyle: "italic",
-              fontWeight: 900,
-              fontSize: "1.45rem",
-              color: "#0d0d10",
-              letterSpacing: "-0.02em",
-              lineHeight: 1,
-            }}>
-              PrepVault
-            </span>
+          <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
+            <BrandLogo
+              size={30}
+              textClassName="font-black text-[1.45rem] italic text-[#0d0d10] tracking-tight"
+            />
             <span style={{
               fontFamily: "'DM Sans', sans-serif",
               fontWeight: 700,

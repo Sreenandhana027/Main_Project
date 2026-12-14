@@ -9,6 +9,7 @@ const jobController = require("../Controller/jobController");
 const productController = require("../Controller/productController");
 const cartController = require("../Controller/cartController");
 const aptitudeController = require("../Controller/aptitudeController");
+const notificationController = require("../Controller/notificationController");
 
 // Middlewares
 const jwtmiddleware = require("../middleware/jwtmiddleware");
@@ -80,6 +81,31 @@ route.post(
   jwtmiddleware,
   jobController.addJob
 );
+
+route.put(
+  "/api/company/update-job/:id",
+  jwtmiddleware,
+  jobController.updateCompanyJob
+);
+
+route.post(
+  "/api/admin/add-job",
+  adminjwtMiddleware,
+  jobController.adminAddJob
+);
+
+route.delete(
+  "/api/admin/delete-job/:id",
+  adminjwtMiddleware,
+  jobController.deleteJob
+);
+
+/* ======================================================
+   NOTIFICATIONS
+====================================================== */
+route.get("/api/notifications", jwtmiddleware, notificationController.getNotifications);
+route.put("/api/notifications/read/:id", jwtmiddleware, notificationController.markNotificationRead);
+route.put("/api/notifications/read-all", jwtmiddleware, notificationController.markAllNotificationsRead);
 
 route.get(
   "/api/company/get-jobs",

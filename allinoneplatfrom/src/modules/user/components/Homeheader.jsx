@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Menu,
     X,
-    ChevronDown,
-    Sparkles,
+    Bell,
     LogOut,
-    User,
     LayoutDashboard,
     Briefcase,
     Layers,
@@ -15,8 +13,9 @@ import {
     ShieldCheck,
     Settings
 } from "lucide-react";
-import { serverURL } from "../../../services/serverURL";
 import { GetUserProfileAPI } from "../../../services/AllAPI";
+import BrandLogo from "../../../components/BrandLogo";
+import { fetchUserNotifications } from "../../../services/notificationService";
 
 const Homeheader = () => {
     const navigate = useNavigate();
@@ -25,15 +24,7 @@ const Homeheader = () => {
     const [scrolled, setScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [userData, setUserData] = useState(null);
-
-    // ✅ FIX: Helper to handle both Google URLs and local uploaded files
-    const getProfileImage = (profile) => {
-        if (!profile) return null;
-        if (profile.startsWith("http://") || profile.startsWith("https://")) {
-            return profile; // Google photo URL — use directly
-        }
-        return `${serverURL}/uploads/${profile}`; // local uploaded file
-    };
+    const [unreadNotifs, setUnreadNotifs] = useState(0);
 
     const fetchUserData = async () => {
         const token = localStorage.getItem("userToken");
@@ -43,6 +34,7 @@ const Homeheader = () => {
             const result = await GetUserProfileAPI(reqHeader);
             if (result.status === 200) {
                 setUserData(result.data);
+                localStorage.setItem("user", JSON.stringify(result.data));
             }
         } catch (err) {
             console.error("Error fetching user data:", err);
@@ -59,14 +51,22 @@ const Homeheader = () => {
     useEffect(() => {
         const checkLogin = () => {
             const token = localStorage.getItem("userToken");
-            setIsLoggedIn(!!token);
-            if (token) fetchUserData();
+            const loggedIn = !!token;
+            setIsLoggedIn(loggedIn);
+            if (loggedIn) {
+                fetchUserData();
+            } else {
+                setUserData(null);
+            }
         };
         checkLogin();
         window.addEventListener("storage", checkLogin);
 
-        const handleScroll = () => setScrolled(window.scrollY > 20);
-        window.addEventListener("scroll", handleScroll);
+        const handleScroll = () => {
+            const next = window.scrollY > 20;
+            setScrolled((prev) => (prev === next ? prev : next));
+        };
+        window.addEventListener("scroll", handleScroll, { passive: true });
 
         return () => {
             window.removeEventListener("storage", checkLogin);
@@ -75,8 +75,23 @@ const Homeheader = () => {
     }, []);
 
     useEffect(() => {
-        if (isLoggedIn) fetchUserData();
-    }, [isLoggedIn]);
+        if (!isLoggedIn) {
+            setUnreadNotifs(0);
+            return;
+        }
+        let active = true;
+        const loadUnread = () => {
+            fetchUserNotifications().then((list) => {
+                if (active) setUnreadNotifs(list.filter((n) => !n.isRead).length);
+            });
+        };
+        loadUnread();
+        window.addEventListener("pv-notifications-updated", loadUnread);
+        return () => {
+            active = false;
+            window.removeEventListener("pv-notifications-updated", loadUnread);
+        };
+    }, [isLoggedIn, location.pathname]);
 
     const handleLogout = () => {
         localStorage.removeItem("userToken");
@@ -114,43 +129,22 @@ const Homeheader = () => {
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-1000 transition-all duration-500 ${scrolled
-                ? "py-3 bg-slate-950/80 backdrop-blur-xl border-b border-white/5 shadow-2xl shadow-black/20"
-                : "py-6 bg-white/70 backdrop-blur-md border-b border-slate-200/60 shadow-sm"
+            className={`fixed top-0 left-0 right-0 z-1000 transition-colors duration-300 ${scrolled
+                ? "py-3 bg-slate-950/90 backdrop-blur-md border-b border-white/5 shadow-xl shadow-black/20"
+                : "py-6 bg-white/85 backdrop-blur-sm border-b border-slate-200/60 shadow-sm"
                 }`}
         >
             <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
 
                 <div className="flex items-center gap-4">
-                    {/* User Profile Photo */}
-                    {isLoggedIn && (
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="relative group cursor-pointer"
-                            onClick={() => navigate("/Usersettings")}
-                        >
-                            <div className="absolute -inset-1 bg-linear-to-tr from-indigo-500 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-300"></div>
-                            {userData?.profile ? (
-                                // ✅ FIX: Use getProfileImage() instead of hardcoded serverURL/uploads/
-                                <img
-                                    src={getProfileImage(userData.profile)}
-                                    alt="User"
-                                    className="relative w-10 h-10 rounded-full object-cover border-2 border-white/10 shadow-lg"
-                                />
-                            ) : (
-                                <div className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center ${scrolled ? "bg-white/5 border-white/10 text-indigo-400" : "bg-slate-100 border-slate-200 text-indigo-600"}`}>
-                                    <User size={20} />
-                                </div>
-                            )}
-                        </motion.div>
-                    )}
-
-                    {/* Logo */}
-                    <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-                        <span className={`text-2xl font-black tracking-tighter transition-colors duration-300 ${scrolled ? "text-white" : "text-slate-900"}`}>
-                            Prep<span className="text-indigo-500">Vault</span>
-                        </span>
+                    {/* Profile Photo + Brand */}
+                    <Link to={isLoggedIn ? "/Usersettings" : "/"} className="flex items-center gap-3 group focus:outline-none">
+                        <BrandLogo
+                            size={38}
+                            profileUrl={userData?.profile}
+                            textClassName={`text-2xl font-black tracking-tighter transition-colors duration-300 ${scrolled ? "text-white" : "text-slate-900"}`}
+                            accentClassName="text-indigo-500"
+                        />
                     </Link>
                 </div>
 
@@ -174,6 +168,18 @@ const Homeheader = () => {
 
                     {isLoggedIn ? (
                         <div className="flex items-center gap-4">
+                            <button
+                                onClick={() => navigate("/notifications")}
+                                className={`relative w-10 h-10 rounded-full border flex items-center justify-center transition-all ${iconBg}`}
+                                title="Notifications"
+                            >
+                                <Bell className="w-5 h-5" />
+                                {unreadNotifs > 0 && (
+                                    <span className="absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">
+                                        {unreadNotifs > 9 ? "9+" : unreadNotifs}
+                                    </span>
+                                )}
+                            </button>
                             <button
                                 onClick={() => navigate("/home")}
                                 className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${iconBg}`}
@@ -258,6 +264,13 @@ const Homeheader = () => {
 
                             {isLoggedIn ? (
                                 <>
+                                    <button
+                                        onClick={() => { navigate("/notifications"); setIsMobileMenuOpen(false); }}
+                                        className={`flex items-center gap-3 p-3 rounded-2xl border font-bold ${iconBg}`}
+                                    >
+                                        <Bell className="w-5 h-5" />
+                                        Notifications {unreadNotifs > 0 ? `(${unreadNotifs})` : ""}
+                                    </button>
                                     <button
                                         onClick={() => { navigate("/home"); setIsMobileMenuOpen(false); }}
                                         className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${iconBg}`}

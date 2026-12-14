@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import ModernDropdown from "../../../components/ModernDropdown";
+import BrandLogo from "../../../components/BrandLogo";
 
 const SUBJECT_OPTIONS = [
     { value: "interview", label: "Interview coaching" },
@@ -206,7 +207,10 @@ const Contact = () => {
 
             {/* Nav */}
             <nav className="top-bar">
-                <span className="logo">PrepVault</span>
+                <BrandLogo
+                    size={32}
+                    textClassName="logo"
+                />
                 <ul className="nav-links">
                     <li><a href="#">Home</a></li>
                     <li><a href="#">Courses</a></li>

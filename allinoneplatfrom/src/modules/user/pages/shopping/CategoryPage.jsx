@@ -139,7 +139,7 @@ export default function CategoryPage() {
                 >
                   {/* IMAGE */}
                   <div className="relative h-80 overflow-hidden bg-[#F5F2EB] flex-shrink-0">
-                    <Link to={`/product/${item._id}`}>
+                    <Link to={`/product/${item._id}`} state={{ from: `/category/${type}` }}>
                       <img
                         src={item.image}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1200ms] ease-out"

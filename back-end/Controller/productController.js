@@ -8,14 +8,9 @@ exports.getProducts = async (req, res) => {
         let products;
 
         if (category) {
-            products = await Product.find({ category });
-            // console.log(products);
-
-
+            products = await Product.find({ category }).lean();
         } else {
-            products = await Product.find();
-            console.log("producttt : ", products);
-
+            products = await Product.find().lean();
         }
 
         res.status(200).json(products);
@@ -27,7 +22,7 @@ exports.getProducts = async (req, res) => {
 // *get single product
 exports.getSingleProduct = async (req, res) => {
     try {
-        const product = await Product.findById(req.params.id);
+        const product = await Product.findById(req.params.id).lean();
 
         res.status(200).json(product);
     } catch (err) {

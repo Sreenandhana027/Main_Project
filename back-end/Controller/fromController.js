@@ -1,18 +1,28 @@
 const Application = require('../models/forms');
 const Job = require("../models/jobs");
-const Company = require("../models/companymodel")
+const Company = require("../models/companymodel");
+const User = require("../models/model");
 
 // *postman correct
 
 // * add user details in the company form
 exports.applyJob = async (req, res) => {
-  if ((req.user.role || "").toLowerCase().trim() !== "user") {
+  const jwtRole = (req.user?.role || "").toLowerCase().trim();
+  const allowedRoles = ["user", "app users"];
+  if (jwtRole === "company" || jwtRole === "admin") {
     return res.status(403).json({
       message: "Only users can apply for jobs"
     });
   }
-  console.log("Role:", req.user.role);
-  console.log("Email:", req.user.userMail);
+  if (!allowedRoles.includes(jwtRole)) {
+    const existingUser = await User.findOne({ email: req.user?.userMail }).select("role").lean();
+    const dbRole = (existingUser?.role || "").toLowerCase().trim();
+    if (!existingUser || (dbRole && !allowedRoles.includes(dbRole))) {
+      return res.status(403).json({
+        message: "Only users can apply for jobs"
+      });
+    }
+  }
   try {
 
     const { name, location, portfolio, coverletter, jobId } = req.body;
@@ -22,7 +32,13 @@ exports.applyJob = async (req, res) => {
     const job = await Job.findById(jobId);
 
     if (!job) {
-      return res.status(404).json("Job not found");
+      return res.status(404).json({ message: "Job not found" });
+    }
+
+    if (job.status && job.status !== "Published" && job.status !== "Active") {
+      return res.status(400).json({
+        message: `This job is currently ${job.status.toLowerCase()} and no longer accepting applications.`
+      });
     }
 
     const resume = req.files
@@ -35,7 +51,7 @@ exports.applyJob = async (req, res) => {
     });
 
     if (existingApplication) {
-      return res.status(400).json("You already applied for this job");
+      return res.status(400).json({ message: "You already applied for this job" });
     }
 
     const newApplication = new Application({
@@ -58,7 +74,7 @@ exports.applyJob = async (req, res) => {
     });
 
   } catch (err) {
-    res.status(500).json(err.message);
+    res.status(500).json({ message: err.message });
   }
 };
 
@@ -71,7 +87,9 @@ exports.getCompanyApplicants = async (req, res) => {
 
     const applicants = await Application
       .find({ companyEmail })
-      .populate("jobId");
+      .sort({ createdAt: -1 })
+      .populate("jobId")
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -97,7 +115,8 @@ exports.getSingleApplicant = async (req, res) => {
 
     const applicant = await Application
       .findById(id)
-      .populate("jobId");
+      .populate("jobId")
+      .lean();
 
     if (!applicant) {
       return res.status(404).json("Applicant not found");
@@ -119,7 +138,9 @@ exports.getMyApplications = async (req, res) => {
 
     const applications = await Application
       .find({ usermail: email })
-      .populate("jobId");
+      .sort({ createdAt: -1 })
+      .populate("jobId")
+      .lean();
 
     res.status(200).json({
       success: true,
@@ -142,7 +163,7 @@ exports.withdrawApplication = async (req, res) => {
     const { id } = req.params;
     const email = req.user.userMail;
 
-    const application = await forms.findOneAndDelete({
+    const application = await Application.findOneAndDelete({
       _id: id,
       usermail: email
     });

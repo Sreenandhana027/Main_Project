@@ -9,11 +9,14 @@ function Interviewprep() {
 
             {/* Hero Section - Premium Glassmorphic */}
             <section className="relative h-screen flex items-center justify-center overflow-hidden">
-                {/* Background Mesh Gradient */}
-                <div className="absolute inset-0 bg-[#0e1d37]">
-                    <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-500/20 blur-[120px] animate-pulse"></div>
-                    <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/20 blur-[120px] animate-pulse" style={{ animationDelay: '1s' }}></div>
-                </div>
+                {/* Background Mesh Gradient (no heavy CSS blur + animate-pulse) */}
+                <div
+                    className="absolute inset-0 bg-[#0e1d37]"
+                    style={{
+                        backgroundImage:
+                            "radial-gradient(circle at 12% 15%, rgba(99, 102, 241, 0.22), transparent 45%), radial-gradient(circle at 88% 85%, rgba(59, 130, 246, 0.22), transparent 45%)",
+                    }}
+                />
 
                 {/* Hero Content */}
                 <div className="relative z-10 max-w-4xl mx-auto px-6 text-center animate-reveal">

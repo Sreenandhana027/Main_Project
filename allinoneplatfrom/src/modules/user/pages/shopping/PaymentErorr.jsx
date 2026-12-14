@@ -1,9 +1,22 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 function PaymentErorr() {
+  const navigate = useNavigate();
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 via-red-100 to-red-50">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 via-red-100 to-red-50 relative">
+      <button
+        type="button"
+        onClick={() => navigateBack(navigate, "/shopping")}
+        aria-label="Go back"
+        className="absolute top-6 left-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-red-200 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors shadow-sm"
+      >
+        <ArrowLeft size={16} />
+        Back
+      </button>
       <div className="bg-white rounded-3xl shadow-2xl p-10 md:p-16 text-center max-w-lg animate-fadeIn">
         <div className="flex justify-center mb-6">
           <img

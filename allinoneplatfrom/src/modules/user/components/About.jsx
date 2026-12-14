@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Footer from "../../../components/Footer";
+import BrandLogo from "../../../components/BrandLogo";
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
@@ -159,8 +160,11 @@ const go = (route) => {
 };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => {
+      const next = window.scrollY > 40;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -177,10 +181,11 @@ const go = (route) => {
 
           {/* Logo — public, always works */}
           <button onClick={() => go("/home")} className="flex items-center gap-3 bg-transparent border-none cursor-pointer p-0">
-            <div className="w-10 h-10 bg-sky-600 rounded-xl flex items-center justify-center text-white font-black shadow-lg shadow-sky-500/20 text-sm">
-              PV
-            </div>
-            <span className="font-black text-lg tracking-tight text-slate-900">PrepVault</span>
+            <BrandLogo
+              size={36}
+              textClassName="font-black text-lg tracking-tight text-slate-900"
+              accentClassName="text-sky-600"
+            />
           </button>
 
           {/* Nav Links — all protected except About */}
@@ -203,10 +208,13 @@ const go = (route) => {
 
       {/* ── HERO ── */}
       <section className="relative pt-44 pb-28 px-6 overflow-hidden bg-white">
-        <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-[-15%] left-[-5%] w-[50%] h-[50%] bg-sky-100 blur-[140px] rounded-full opacity-60" />
-          <div className="absolute bottom-0 right-[-5%] w-[40%] h-[40%] bg-indigo-50 blur-[100px] rounded-full opacity-40" />
-        </div>
+        <div
+          className="absolute inset-0 -z-10 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle at 12% 10%, rgba(224, 242, 254, 0.7), transparent 45%), radial-gradient(circle at 90% 90%, rgba(238, 242, 255, 0.5), transparent 45%)",
+          }}
+        />
 
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
 
@@ -480,8 +488,13 @@ const go = (route) => {
       {/* ── CTA ── */}
       <section className="mx-6 mb-12">
         <div className="max-w-7xl mx-auto bg-sky-600 rounded-[3rem] p-14 md:p-24 text-center text-white relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-[40%] h-[40%] bg-white/10 blur-[100px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-[30%] h-[30%] bg-sky-400/20 blur-[80px] rounded-full pointer-events-none" />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.14), transparent 40%), radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.25), transparent 40%)",
+            }}
+          />
 
           <div className="relative z-10 max-w-2xl mx-auto">
             <h2 className="text-5xl md:text-6xl font-black tracking-tight leading-none mb-6">

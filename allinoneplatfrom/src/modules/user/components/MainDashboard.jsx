@@ -8,7 +8,7 @@ const services = [
     title: "Resume Builder",
     desc: "Design ATS-friendly resumes with smart templates, skill analysis, and instant preview.",
     route: "https://resume-builder-fronend.onrender.com",
-    img: "https://images.pexels.com/photos/3760072/pexels-photo-3760072.jpeg",
+    img: "https://images.pexels.com/photos/3760072/pexels-photo-3760072.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "AI-Powered",
     accent: "#3B82F6",        // Blue
     icon: (
@@ -21,7 +21,7 @@ const services = [
     title: "Career Shopping",
     desc: "Explore books, premium courses, tools, and resources to boost your career growth.",
     route: "/Dashboard",
-    img: "https://images.pexels.com/photos/298863/pexels-photo-298863.jpeg",
+    img: "https://images.pexels.com/photos/298863/pexels-photo-298863.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "500+ Resources",
     accent: "#F97316",        // Orange
     icon: (
@@ -47,7 +47,7 @@ const services = [
     title: "Job Vacancies",
     desc: "Discover verified job openings, company profiles, and apply with one click.",
     route: "/jobhome",
-    img: "https://images.pexels.com/photos/327540/pexels-photo-327540.jpeg",
+    img: "https://images.pexels.com/photos/327540/pexels-photo-327540.jpeg?auto=compress&cs=tinysrgb&w=800",
     tag: "Live Listings",
     accent: "#8B5CF6",        // Purple
     icon: (
@@ -80,14 +80,26 @@ function useInView(options = {}) {
 function ServiceCard({ item, index, navigate }) {
   const [cardRef, cardVisible] = useInView();
   const [hovered, setHovered] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const rafRef = useRef(null);
 
   const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMousePos({
-      x: ((e.clientX - rect.left) / rect.width - 0.5) * 20,
-      y: ((e.clientY - rect.top) / rect.height - 0.5) * -20,
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const rx = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
+    const ry = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.transform = `perspective(1000px) rotateY(${rx}deg) rotateX(${ry}deg) translateY(-12px) scale(1.03)`;
     });
+  };
+
+  const handleMouseLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    setHovered(false);
+    if (cardRef.current) {
+      cardRef.current.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0px) scale(1)";
+    }
   };
 
   const handleClick = () => {
@@ -103,22 +115,17 @@ function ServiceCard({ item, index, navigate }) {
       ref={cardRef}
       onClick={handleClick}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        setMousePos({ x: 0, y: 0 });
-      }}
+      onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
       style={{
         opacity: cardVisible ? 1 : 0,
         transform: cardVisible
-          ? hovered
-            ? `perspective(1000px) rotateY(${mousePos.x}deg) rotateX(${mousePos.y}deg) translateY(-12px) scale(1.03)`
-            : "perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0px) scale(1)"
+          ? "perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0px) scale(1)"
           : "translateY(60px)",
-        transition: cardVisible
-          ? "opacity 0.7s ease, transform 0.45s cubic-bezier(0.23, 1, 0.32, 1)"
-          : "none",
-        transitionDelay: cardVisible ? `${index * 0.12}s` : "0s",
+        transitionProperty: cardVisible ? "opacity, transform" : "none",
+        transitionDuration: cardVisible ? "0.7s, 0.25s" : "0s",
+        transitionTimingFunction: cardVisible ? "ease, cubic-bezier(0.23, 1, 0.32, 1)" : "ease",
+        transitionDelay: cardVisible && !hovered ? `${index * 0.12}s` : "0s",
         "--accent": item.accent,
       }}
       className="relative cursor-pointer group rounded-3xl overflow-hidden shadow-sm hover:shadow-xl"
@@ -139,6 +146,8 @@ function ServiceCard({ item, index, navigate }) {
           <img
             src={item.img}
             alt={item.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-700"
             style={{
               transform: hovered ? "scale(1.12)" : "scale(1.03)",
@@ -208,17 +217,14 @@ function ServiceCard({ item, index, navigate }) {
 
 function MainDashboard() {
   const navigate = useNavigate();
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    if (document.getElementById("main-dashboard-fonts")) return;
     const link = document.createElement("link");
+    link.id = "main-dashboard-fonts";
     link.rel = "stylesheet";
     link.href = "https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap";
     document.head.appendChild(link);
-
-    setTimeout(() => setMounted(true), 100);
-
-    return () => document.head.removeChild(link);
   }, []);
 
   return (

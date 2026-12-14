@@ -1,6 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 export default function Dashboard() {
+  const navigate = useNavigate();
+
   return (
    <div
   className="min-h-screen flex flex-col justify-center items-center text-white bg-cover bg-center relative overflow-hidden"
@@ -11,6 +15,20 @@ export default function Dashboard() {
 >
       {/* Dark Overlay */}
       <div className="absolute inset-0 bg-black/70"></div>
+
+      {/* Back Button */}
+      <button
+        type="button"
+        onClick={() => navigateBack(navigate, "/main", {
+          allowAnyPrevious: true,
+          excludePrefixes: ["/shopping", "/cart", "/wishlist", "/category", "/product", "/products", "/newarrival", "/shipping", "/checkout", "/payment-", "/orders", "/order-success"],
+        })}
+        aria-label="Go back"
+        className="absolute top-6 left-6 z-20 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-medium transition-colors"
+      >
+        <ArrowLeft size={16} />
+        Back
+      </button>
 
       {/* Content */}
       <div className="relative z-10 text-center px-6">

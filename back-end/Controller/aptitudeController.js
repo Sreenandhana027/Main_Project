@@ -4,7 +4,7 @@ const AptitudeQuestion = require("../models/AptitudeQuestion");
 exports.getQuestions = async (req, res) => {
   try {
     const filter = req.query.category ? { category: req.query.category } : {};
-    const questions = await AptitudeQuestion.find(filter);
+    const questions = await AptitudeQuestion.find(filter).lean();
     res.status(200).json(questions);
   } catch (err) {
     res.status(500).json({ error: err.message });

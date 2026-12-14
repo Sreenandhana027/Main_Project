@@ -33,22 +33,60 @@ const jobSchema = new mongoose.Schema({
   },
 
   experience: {
-    type: String
+    type: String,
+    default: ""
   },
 
   type: {
     type: String,
-    required: true
+    default: ""
+  },
+
+  workMode: {
+    type: String,
+    default: ""
+  },
+
+  vacancies: {
+    type: Number,
+    default: 1,
+    min: 1
+  },
+
+  qualification: {
+    type: String,
+    default: ""
+  },
+
+  salaryType: {
+    type: String,
+    default: "Fixed Salary"
+  },
+
+  skills: {
+    type: [String],
+    default: []
+  },
+
+  benefits: {
+    type: [String],
+    default: []
+  },
+
+  applicationDeadline: {
+    type: String,
+    default: ""
   },
 
   description: {
     type: String,
-    required: true
+    default: ""
   },
 
   status: {
     type: String,
-    default: "Active"
+    enum: ["Draft", "Published", "Closed", "Paused", "Active"],
+    default: "Published"
   }
 
 }, { timestamps: true });

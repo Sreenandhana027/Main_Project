@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Briefcase, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import BrandLogo from '../../../components/BrandLogo';
 
 function MainInterview() {
   const navigate = useNavigate();
@@ -18,12 +19,11 @@ function MainInterview() {
             RETURN TO OVERVIEW
           </button>
 
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-brand-primary rounded-xl flex items-center justify-center">
-              <Briefcase size={20} className="text-white" />
-            </div>
-            <span className="text-brand-dark font-black tracking-tight uppercase">Interview<span className="text-brand-primary">HUB</span></span>
-          </div>
+          <BrandLogo
+            size={32}
+            label="InterviewHUB"
+            textClassName="text-brand-dark font-black tracking-tight uppercase"
+          />
         </div>
       </header>
 
@@ -43,8 +43,10 @@ function MainInterview() {
           <div className="premium-card group animate-reveal overflow-hidden" style={{ animationDelay: '100ms' }}>
             <div className="h-64 relative overflow-hidden">
               <img
-                src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg"
+                src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=800"
                 alt="Aptitude Test"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-linear-to-t from-brand-dark/80 to-transparent"></div>
@@ -71,8 +73,10 @@ function MainInterview() {
           <div className="premium-card group animate-reveal overflow-hidden" style={{ animationDelay: '200ms' }}>
             <div className="h-64 relative overflow-hidden">
               <img
-                src="https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg"
+                src="https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=800"
                 alt="Video Preparation"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-linear-to-t from-brand-dark/80 to-transparent"></div>
@@ -99,8 +103,10 @@ function MainInterview() {
           <div className="premium-card group animate-reveal overflow-hidden" style={{ animationDelay: '300ms' }}>
             <div className="h-64 relative overflow-hidden">
               <img
-                src="https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg"
+                src="https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=800"
                 alt="Interview Tips"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-linear-to-t from-brand-dark/80 to-transparent"></div>

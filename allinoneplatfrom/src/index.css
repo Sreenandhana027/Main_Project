@@ -26,66 +26,18 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   
-  /* Global Premium Pastel Gradient */
-  background: linear-gradient(135deg, #e8f4fd 0%, #f0e8fd 50%, #fde8f0 100%);
-  background-attachment: fixed;
+  /* Global Premium Pastel Gradient (no background-attachment: fixed to prevent scroll repaints) */
+  background:
+    radial-gradient(circle at 8% 8%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 92% 92%, rgba(236, 72, 153, 0.14) 0%, transparent 40%),
+    linear-gradient(135deg, #e8f4fd 0%, #f0e8fd 50%, #fde8f0 100%);
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
 }
 
-/* Custom Cursors - ONLY ON DESKTOP (Screens larger than tablet) */
-@media (pointer: fine) and (min-width: 768px) {
-  body {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='6' fill='%236366f1' stroke='white' stroke-width='2' opacity='0.9'/></svg>") 12 12, auto;
-  }
-
-  a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-pointer {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='8' fill='transparent' stroke='%23ec4899' stroke-width='2'/><circle cx='12' cy='12' r='3' fill='%23ec4899'/></svg>") 12 12, pointer !important;
-  }
-}
-
-/* Force default cursors on mobile to override any custom cursor logic */
-@media (max-width: 767px) {
-  * {
-    cursor: auto !important;
-  }
-}
-
-/* Global Animated Glass Orbs */
-body::before {
-  content: "";
-  position: fixed;
-  top: -100px;
-  left: -100px;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: rgba(99, 102, 241, 0.15); /* Indigo */
-  filter: blur(80px);
-  z-index: -1;
-  animation: floatOrb 10s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  bottom: -100px;
-  right: -100px;
-  width: 400px;
-  height: 400px;
-  border-radius: 50%;
-  background: rgba(236, 72, 153, 0.15); /* Pink */
-  filter: blur(80px);
-  z-index: -1;
-  animation: floatOrb 12s ease-in-out infinite alternate-reverse;
-  pointer-events: none;
-}
-
-@keyframes floatOrb {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(30px, 50px) scale(1.1); }
+a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-pointer {
+  cursor: pointer;
 }
 
 /* Base tailwind layers (simulated) */
@@ -93,28 +45,17 @@ body::after {
   box-sizing: border-box;
 }
 
-/* Make sure inner containers don't block the background with solid white */
-.bg-white {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(12px);
-}
-.bg-slate-50, .bg-gray-50, .bg-zinc-50 {
-  background-color: rgba(248, 250, 252, 0.7) !important;
-  backdrop-filter: blur(12px);
-}
-
-/* Premium Card Utility (Glassmorphism) */
+/* Premium Card Utility (lightweight translucency without costly global backdrop-filter) */
 .premium-card, .card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 1.5rem;
   box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
 }
 
 .premium-card:hover, .card:hover {
-  transform: translateY(-4px) scale(1.01);
+  transform: translateY(-4px);
   box-shadow: 0 15px 40px rgba(99, 102, 241, 0.12);
   border-color: rgba(255, 255, 255, 1);
 }
@@ -124,10 +65,10 @@ body::after {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.7) !important;
-  backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(8px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
 
 /* Premium Button (Gradient + Shimmer) */

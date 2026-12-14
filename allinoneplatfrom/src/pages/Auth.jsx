@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
+import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
 import { loginUserAPI, registerUserAPI, googleLoginUserAPI } from "../services/AllAPI";
 import { successToast, errorToast } from "../toastHelper";
@@ -54,10 +54,16 @@ if (response.status === 200) {
     localStorage.removeItem("userToken");
     localStorage.removeItem("adminToken"); // ← clear old admin token too
 
-    const isAdmin = response.data.existingUser.role === "admin";
+    const role = (response.data.existingUser?.role || "user").toLowerCase().trim();
+
+    if (role === "company") {
+        errorToast("Please sign in through the Company portal.");
+        navigate("/logincompany");
+        return;
+    }
 
     // Save to different keys based on role
-    if (isAdmin) {
+    if (role === "admin") {
         localStorage.setItem("adminToken", response.data.token);
         localStorage.setItem("admin", JSON.stringify(response.data.existingUser));
         navigate("/adminpre");
@@ -79,15 +85,29 @@ if (response.status === 200) {
     try {
         const res = await googleLoginUserAPI({ username: decoded.name, email: decoded.email, password: "googlepsswrd", profile: decoded.picture });
         if (res.status === 200) {
-
-            // ✅ ADD THESE 4 LINES HERE TOO
             localStorage.removeItem("user");
             localStorage.removeItem("userToken");
-            localStorage.setItem("userToken", res.data.token);
-            localStorage.setItem("user", JSON.stringify(res.data.existingUser));
+            localStorage.removeItem("adminToken");
 
-            successToast("Logged in with Google");
-            navigate("/home");
+            const role = (res.data.existingUser?.role || "user").toLowerCase().trim();
+
+            if (role === "company") {
+                errorToast("This Google account is registered as a Company. Please use the Company portal.");
+                navigate("/logincompany");
+                return;
+            }
+
+            if (role === "admin") {
+                localStorage.setItem("adminToken", res.data.token);
+                localStorage.setItem("admin", JSON.stringify(res.data.existingUser));
+                if (!res.data.message) successToast("Logged in as Admin");
+                navigate("/adminpre");
+            } else {
+                localStorage.setItem("userToken", res.data.token);
+                localStorage.setItem("user", JSON.stringify(res.data.existingUser));
+                if (!res.data.message) successToast("Logged in with Google");
+                navigate("/home");
+            }
         }
     } catch { errorToast("Google login failed"); }
 };
@@ -301,10 +321,12 @@ if (response.status === 200) {
 
                         {/* Google */}
                         <div className="g-btn-wrap" style={{ display: "flex", justifyContent: "center" }}>
-                            <GoogleLogin
-                                onSuccess={handleGoogleLogin}
-                                onError={() => errorToast("Google Login Failed")}
-                            />
+                            <GoogleOAuthProvider clientId={import.meta.env.VITE_CLIENTID}>
+                                <GoogleLogin
+                                    onSuccess={handleGoogleLogin}
+                                    onError={() => errorToast("Google Login Failed")}
+                                />
+                            </GoogleOAuthProvider>
                         </div>
                     </div>
 

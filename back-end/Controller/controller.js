@@ -59,11 +59,9 @@ exports.userLogin = async (req, res) => {
     console.log("Inside login function");
 
     const { email, password } = req.body;
-    console.log("BODY RECEIVED:", req.body);
 
     try {
         const existingUser = await User.findOne({ email });
-        console.log("Existing user:", existingUser);
 
         if (!existingUser) {
             return res.status(401).json({ message: "User not found" });
@@ -83,14 +81,16 @@ exports.userLogin = async (req, res) => {
             return res.status(401).json({ message: "Password is incorrect" });
         }
 
+        // Normalize legacy "app users" role to "user"
+        const rawRole = (existingUser.role || "user").toLowerCase().trim();
+        const normalizedRole = rawRole === "app users" ? "user" : rawRole;
+
         // Generate token
         const token = jwt.sign(
-            { userMail: existingUser.email, role: existingUser.role || "user" },
+            { userMail: existingUser.email, role: normalizedRole },
             process.env.jwtKey,
             { expiresIn: "365d" }
         );
-
-        console.log("Token generated:", token);
 
         return res.status(200).json({
             message: "Login successfully",
@@ -119,11 +119,18 @@ exports.GoogleLogin = async (req, res) => {
             // So: update if profile is empty OR is already a Google URL OR is an old local file
             if (profile) {
                 existingUser.profile = profile; // always update with latest Google photo
+            }
+            const rawRole = (existingUser.role || "user").toLowerCase().trim();
+            const normalizedRole = rawRole === "app users" ? "user" : rawRole;
+            if (rawRole === "app users") {
+                existingUser.role = "user";
+            }
+            if (profile || rawRole === "app users") {
                 await existingUser.save();
             }
 
             const token = jwt.sign(
-                { userMail: existingUser.email, role: existingUser.role || "user" },
+                { userMail: existingUser.email, role: normalizedRole },
                 process.env.jwtKey,
                 { expiresIn: "365d" }
             );
@@ -251,7 +258,7 @@ exports.companyLogin = async (req, res) => {
 exports.getCompanyProfile = async (req, res) => {
     try {
         const email = req.user.userMail;
-        const company = await Company.findOne({ email });
+        const company = await Company.findOne({ email }).select("-password").lean();
         
         if (company) {
             res.status(200).json({ success: true, data: company });
@@ -268,7 +275,7 @@ exports.getUserProfile = async (req, res) => {
     try {
         const email = req.user.userMail;
 
-        const user = await User.findOne({ email }).select("-password");
+        const user = await User.findOne({ email }).select("-password").lean();
 
         if (!user) {
             return res.status(404).json({ message: "User not found" });
@@ -368,7 +375,7 @@ exports.updateAdmin = async (req, res) => {
 // *get Update Admin
 exports.getAdmin = async (req, res) => {
     try {
-        const admin = await User.findOne({ email: req.payload });
+        const admin = await User.findOne({ email: req.payload }).select("-password").lean();
         if (!admin) return res.status(404).json("Admin not found");
 
         res.status(200).json(admin);
@@ -421,7 +428,7 @@ exports.buyProduct = async (req, res) => {
 // *admin side
 exports.getUsers = async (req, res) => {
     try {
-        const getUser = await User.find({ role: { $ne: "admin" } });
+        const getUser = await User.find({ role: { $ne: "admin" } }).select("-password").lean();
 
         res.status(200).json(getUser);
 

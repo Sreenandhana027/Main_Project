@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { Heart, Search, ShoppingBag, User, X, Loader2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Heart, Search, ShoppingBag, User, X, Loader2, ArrowLeft } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { useWishlist } from "./context/WishlistContext";
 import { useCart } from "./context/CartContext";
 import { getFilteredNewArrivalsAPI } from "../../../../services/AllAPI";
 import ModernDropdown from "../../../../components/ModernDropdown";
+import BrandLogo from "../../../../components/BrandLogo";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 
 const SORT_OPTIONS = [
@@ -15,6 +17,7 @@ const SORT_OPTIONS = [
 const categories = ["Outerwear", "Knitwear", "Tailoring", "Shirts"];
 
 export default function NewArrivals() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -79,7 +82,22 @@ export default function NewArrivals() {
       {/* HEADER */}
       <header className="border-b border-[#E7E2D6] sticky top-0 z-50 bg-[#FAF8F4]/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-          <Link to="/" className="font-display italic text-2xl tracking-wide">PrepVault</Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigateBack(navigate, "/shopping")}
+              aria-label="Go back"
+              className="p-2 rounded-full border border-[#E7E2D6] text-[#1E2A38] hover:border-[#AD8A54] hover:text-[#AD8A54] transition-colors"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <Link to="/shopping" className="focus:outline-none">
+              <BrandLogo
+                size={30}
+                textClassName="font-display italic text-2xl tracking-wide text-[#1E2A38]"
+              />
+            </Link>
+          </div>
 
           <nav className="hidden md:flex gap-9 text-[13px] tracking-wide uppercase text-[#3E4954]">
             <a href="#" className="hover:text-[#AD8A54] transition-colors duration-300">Collections</a>

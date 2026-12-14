@@ -5,6 +5,7 @@ import { FaRegCalendarCheck } from "react-icons/fa";
 import { HiOutlineShoppingCart } from "react-icons/hi";
 import { HiOutlineUsers } from "react-icons/hi2";
 import { LiaVideoSolid } from "react-icons/lia";
+import { MdWorkOutline } from "react-icons/md";
 import { RiDashboardLine, RiShieldKeyholeLine, RiMenuFoldLine, RiMenuUnfoldLine, RiLogoutBoxRLine } from "react-icons/ri";
 import { GetUserAdminAPI } from "../../../services/AllAPI";
 
@@ -12,6 +13,7 @@ const navLinks = [
   { icon: <RiDashboardLine size={18} />, label: "Dashboard", to: "/admin", active: true },
   { icon: <HiOutlineUsers size={18} />, label: "Users", to: "/userslist" },
   { icon: <FaRegCalendarCheck size={16} />, label: "Aptitude", to: "/manage-aptitude" },
+  { icon: <MdWorkOutline size={18} />, label: "Jobs", to: "/manage-jobs" },
   { icon: <HiOutlineShoppingCart size={18} />, label: "Shopping", to: "/manageprdct" },
   { icon: <LiaVideoSolid size={19} />, label: "Videos", to: "/managevdo" },
   { icon: <RiShieldKeyholeLine size={18} />, label: "Security", to: "/security" },
@@ -20,6 +22,7 @@ const navLinks = [
 
 const modules = [
   { icon: <FaRegCalendarCheck size={20} />, label: "Aptitude", desc: "Candidate scheduling & evaluation", to: "/manage-aptitude", dot: "#a78bfa" },
+  { icon: <MdWorkOutline size={21} />, label: "Jobs", desc: "Post jobs & notify users", to: "/manage-jobs", dot: "#2dd4bf" },
   { icon: <HiOutlineShoppingCart size={21} />, label: "Shopping", desc: "Orders and inventory tracking", to: "/manageprdct", dot: "#34d399" },
   { icon: <HiOutlineUsers size={21} />, label: "Users", desc: "Role and access management", to: "/userslist", dot: "#60a5fa" },
   { icon: <LiaVideoSolid size={23} />, label: "Videos", desc: "Learning content control", to: "/managevdo", dot: "#fb923c" },

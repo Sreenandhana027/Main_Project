@@ -30,7 +30,7 @@ app.use(cors({
 // *middleware
 app.use(express.json())
 app.use(router)
-app.use('/uploads', express.static('./uploads'))
+app.use('/uploads', express.static('./uploads', { maxAge: '7d' }))
 
 const PORT = process.env.PORT || 3000;
 

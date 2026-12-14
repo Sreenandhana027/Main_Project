@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
 import {
   getAptitudeQuestionsAPI,
@@ -35,7 +35,6 @@ const EMPTY_FORM = {
 };
 
 export default function ManageAptitudeQuestions() {
-  const [questions, setQuestions]           = useState([]);
   const [allQuestions, setAllQuestions]     = useState([]);
   const [activeCategory, setActiveCategory] = useState("all");
   const [isModalOpen, setIsModalOpen]       = useState(false);
@@ -47,9 +46,8 @@ export default function ManageAptitudeQuestions() {
   const loadQuestions = async () => {
     setLoading(true);
     try {
-      const cat = activeCategory === "all" ? "" : activeCategory;
-      const res = await getAptitudeQuestionsAPI(cat);
-      if (res.status === 200) setQuestions(res.data);
+      const res = await getAptitudeQuestionsAPI("");
+      if (res.status === 200) setAllQuestions(res.data);
     } catch (err) {
       console.error(err);
       toast.error("Failed to load questions.");
@@ -58,16 +56,13 @@ export default function ManageAptitudeQuestions() {
     }
   };
 
-  useEffect(() => { loadQuestions(); }, [activeCategory]);
+  useEffect(() => { loadQuestions(); }, []);
 
-  useEffect(() => {
-    getAptitudeQuestionsAPI("").then(res => {
-      if (res.status === 200) setAllQuestions(res.data);
-    }).catch(err => {
-      console.error(err);
-      toast.error("Failed to load question counts.");
-    });
-  }, [questions]);
+  const questions = useMemo(() => (
+    activeCategory === "all"
+      ? allQuestions
+      : allQuestions.filter(q => q.category === activeCategory)
+  ), [allQuestions, activeCategory]);
 
   const getCount = (cat) =>
     cat === "all" ? allQuestions.length : allQuestions.filter(q => q.category === cat).length;
@@ -275,7 +270,7 @@ export default function ManageAptitudeQuestions() {
 
       {/* MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
           <div className="bg-zinc-900 w-full max-w-xl rounded-2xl border border-zinc-800 shadow-2xl flex flex-col max-h-[90vh]">
 
             {/* Modal Header */}

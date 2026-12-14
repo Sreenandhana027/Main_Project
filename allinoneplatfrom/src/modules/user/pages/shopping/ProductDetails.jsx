@@ -1,14 +1,16 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Heart, Share2, ArrowLeft, Star, ShoppingCart, Check, Truck, RotateCcw, Shield } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useCart } from "./context/CartContext";
 import { useWishlist } from "./context/WishlistContext";
 import { getSingleProductAPI } from "../../../../services/AllAPI";
 import { motion, AnimatePresence } from "framer-motion";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { addToCart } = useCart();
   const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
 
@@ -432,7 +434,16 @@ export default function ProductDetails() {
 
         {/* TOP BAR */}
         <div className="pd-topbar">
-          <button className="pd-back" onClick={() => navigate(-1)}>
+          <button
+            type="button"
+            className="pd-back"
+            onClick={() => {
+              const target =
+                location.state?.from ||
+                (product?.category ? `/category/${product.category}` : "/shopping");
+              navigateBack(navigate, target);
+            }}
+          >
             <ArrowLeft size={16} /> Back
           </button>
           <div className="pd-topbar-actions">

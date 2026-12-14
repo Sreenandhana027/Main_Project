@@ -1,50 +1,132 @@
-import { Bell, User } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Bell, User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import BrandLogo from "../../../components/BrandLogo";
+import { navigateBack } from "../../../utils/navigationHistory";
+import { fetchUserNotifications } from "../../../services/notificationService";
 
 export default function CompanyHeader() {
-
   const [open, setOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    let active = true;
+    const loadUnread = () => {
+      fetchUserNotifications().then((list) => {
+        if (active) setUnreadCount(list.filter((n) => !n.isRead).length);
+      });
+    };
+    loadUnread();
+    window.addEventListener("pv-notifications-updated", loadUnread);
+    return () => {
+      active = false;
+      window.removeEventListener("pv-notifications-updated", loadUnread);
+    };
+  }, [location.pathname]);
+
+  const handleBack = () => {
+    if (location.pathname.startsWith("/jobdetails")) {
+      navigateBack(navigate, "/jobs");
+    } else if (location.pathname === "/jobs") {
+      navigateBack(navigate, "/jobhome", {
+        allowAnyPrevious: true,
+        excludePrefixes: ["/jobdetails", "/apply", "/my-application", "/userJobs", "/notifications"],
+      });
+    } else {
+      navigateBack(navigate, "/main", {
+        allowAnyPrevious: true,
+        excludePrefixes: ["/jobdetails", "/apply", "/my-application", "/userJobs", "/notifications"],
+      });
+    }
+  };
 
   return (
-    <header className="bg-white border-b sticky top-0 z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs">
+      <div className="max-w-7xl mx-auto px-5 py-3.5 flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label="Go back"
+            className="p-2 rounded-xl border border-gray-200 text-gray-700 hover:border-teal-300 hover:text-teal-700 hover:bg-teal-50/60 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
 
-        <h1 className="text-2xl font-bold">PrepVault</h1>
+          <Link to="/jobs" className="focus:outline-none">
+            <BrandLogo
+              size={34}
+              textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
+              accentClassName="text-teal-600"
+            />
+          </Link>
+        </div>
 
-        <div className="flex items-center gap-5 relative">
-
-          <Bell className="w-6 h-6 text-gray-600 cursor-pointer" />
+        <div className="flex items-center gap-4 sm:gap-5 relative">
+          <button
+            type="button"
+            onClick={() => navigate("/notifications")}
+            aria-label="Notifications"
+            className="relative p-2 rounded-full text-gray-600 hover:text-teal-700 hover:bg-teal-50 transition-colors"
+          >
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 rounded-full bg-teal-600 text-white text-[10px] font-bold flex items-center justify-center">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
 
           {/* PROFILE ICON */}
           <div>
-            <User
+            <button
+              type="button"
               onClick={() => setOpen(!open)}
-              className="w-7 h-7 text-gray-700 cursor-pointer"
-            />
+              aria-label="User menu"
+              className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+            >
+              <User className="w-6 h-6 text-gray-700" />
+            </button>
 
             {open && (
-              <div className="absolute right-0 mt-3 w-40 bg-white border rounded-xl shadow-lg">
-
+              <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-50">
                 <button
-                  onClick={() => navigate("/Usersettings")}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/Usersettings");
+                  }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors"
                 >
                   Settings
                 </button>
 
                 <button
-                  onClick={() => navigate("/userJobs")}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/my-application");
+                  }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors"
                 >
-                  My Jobs
+                  My Applications
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/notifications");
+                  }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors"
+                >
+                  Notifications
+                </button>
               </div>
             )}
           </div>
-
         </div>
       </div>
     </header>

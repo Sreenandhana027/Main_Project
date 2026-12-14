@@ -1,9 +1,11 @@
-import { ShoppingBag, Heart, User, Search, X } from "lucide-react";
+import { ShoppingBag, Heart, User, Search, X, ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "./context/CartContext";
 import { useWishlist } from "./context/WishlistContext";
 import { useEffect, useRef, useState } from "react";
 import { getProductsAPI } from "../../../../services/AllAPI";
+import BrandLogo from "../../../../components/BrandLogo";
+import { navigateBack } from "../../../../utils/navigationHistory";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -234,7 +236,24 @@ export default function ShoppingHome() {
         className="border-b border-[#E7E2D6] sticky top-0 z-50 bg-[#FAF8F4]/95 backdrop-blur-sm"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-          <div className="font-display text-2xl tracking-wide italic">PrepVault</div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigateBack(navigate, "/Dashboard", {
+                allowAnyPrevious: true,
+                excludePrefixes: ["/cart", "/wishlist", "/category", "/product", "/products", "/newarrival", "/shipping", "/checkout", "/payment-", "/orders", "/order-success"],
+              })}
+              aria-label="Go back"
+              className="p-2 rounded-full border border-[#E7E2D6] text-[#1E2A38] hover:border-[#AD8A54] hover:text-[#AD8A54] transition-colors"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <BrandLogo
+              size={30}
+              label="PrepVault"
+              textClassName="font-display text-2xl tracking-wide italic text-[#1E2A38]"
+            />
+          </div>
 
           <nav className="hidden md:flex gap-9 text-[13px] tracking-wide uppercase text-[#3E4954]">
             <Link to="/category/men" className="nav-link pb-1">Men</Link>

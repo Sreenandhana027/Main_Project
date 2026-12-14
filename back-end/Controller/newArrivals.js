@@ -15,7 +15,7 @@ const getProducts = async (req, res) => {
     if (sort === "price-low") sortObj = { price: 1 };
     if (sort === "price-high") sortObj = { price: -1 };
 
-    const products = await NewArrival.find(filter).sort(sortObj);
+    const products = await NewArrival.find(filter).sort(sortObj).lean();
 
     res.status(200).json({
       success: true,
@@ -30,7 +30,7 @@ const getProducts = async (req, res) => {
 // GET single new arrival by ID
 const getProductById = async (req, res) => {
   try {
-    const product = await NewArrival.findById(req.params.id);
+    const product = await NewArrival.findById(req.params.id).lean();
 
     if (!product) {
       return res.status(404).json({ success: false, message: "Product not found" });

@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Truck, Zap, ShieldCheck } from "lucide-react";
 import { paymentAPI } from "../../../../services/AllAPI";
 import { useCart } from "./context/CartContext";
 import toast from "react-hot-toast";
+import { navigateBack } from "../../../../utils/navigationHistory";
 
 export default function Shipping() {
   const navigate = useNavigate();
@@ -97,7 +98,8 @@ export default function Shipping() {
         {/* TOP BAR */}
         <div className="flex items-center justify-between mb-10">
           <button
-            onClick={() => navigate(-1)}
+            type="button"
+            onClick={() => navigateBack(navigate, "/cart")}
             className="flex items-center gap-2 text-[#6B6357] hover:text-[#1C2333] transition-colors text-sm"
           >
             <ArrowLeft className="w-4 h-4" />

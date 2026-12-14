@@ -32,7 +32,7 @@ exports.addVideo = async (req, res) => {
 // GET ALL VIDEOS
 exports.getVideos = async (req, res) => {
     try {
-        const videos = await Video.find();
+        const videos = await Video.find().lean();
         res.status(200).json(videos);
     } catch (err) {
         res.status(500).json(err.message);

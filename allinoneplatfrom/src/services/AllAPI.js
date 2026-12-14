@@ -97,6 +97,16 @@ export const addJobAPI = async (reqBody, reqHeader) => {
     );
 };
 
+// Update Company Job
+export const updateJobAPI = async (id, reqBody, reqHeader) => {
+    return await commanAPI(
+        "PUT",
+        `${serverURL}/api/company/update-job/${id}`,
+        reqBody,
+        reqHeader
+    );
+};
+
 // Company Jobs
 export const getCompanyJobsAPI = async (reqHeader) => {
     return await commanAPI(
@@ -406,5 +416,25 @@ export const deleteAptitudeQuestionAPI = async (id) => {
         `${serverURL}/api/aptitude/${id}`,
         {},
         {}
+    );
+};
+
+/* ================= ADMIN JOB & NOTIFICATIONS ================= */
+
+export const adminAddJobAPI = async (reqBody, reqHeader) => {
+    return await commanAPI(
+        "POST",
+        `${serverURL}/api/admin/add-job`,
+        reqBody,
+        reqHeader
+    );
+};
+
+export const adminDeleteJobAPI = async (id, reqHeader) => {
+    return await commanAPI(
+        "DELETE",
+        `${serverURL}/api/admin/delete-job/${id}`,
+        null,
+        reqHeader
     );
 };

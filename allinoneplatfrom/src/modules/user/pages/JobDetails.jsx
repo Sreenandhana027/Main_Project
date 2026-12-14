@@ -1,192 +1,385 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { jwtDecode } from "jwt-decode";
 import {
-    Briefcase,
     MapPin,
     DollarSign,
     Clock,
     ArrowLeft,
     Building2,
+    Briefcase,
     Calendar,
     ChevronRight,
     ShieldCheck,
-    Send
+    Send,
+    CheckCircle2,
+    GraduationCap,
+    Laptop,
+    Users,
+    Sparkles,
+    Lock
 } from "lucide-react";
-import { getSingleJobAPI } from "../../../services/AllAPI";
+import { getMyApplicationsAPI, getSingleJobAPI } from "../../../services/AllAPI";
+import CompanyHeader from "./CompanyHeader";
+import { navigateBack } from "../../../utils/navigationHistory";
 
 const JobDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const [job, setJob] = useState(null);
-
-    const fetchJob = async () => {
-        try {
-            const res = await getSingleJobAPI(id);
-            if (res.status === 200) {
-                setJob(res.data);
-            }
-        } catch (err) {
-            console.log(err);
-        }
-    };
+    const [loading, setLoading] = useState(true);
+    const [notFound, setNotFound] = useState(false);
+    const [alreadyApplied, setAlreadyApplied] = useState(false);
 
     useEffect(() => {
+        let active = true;
+        setLoading(true);
+        setNotFound(false);
+
+        const fetchJob = async () => {
+            try {
+                const res = await getSingleJobAPI(id);
+                if (!active) return;
+                if (res.status === 200 && res.data && typeof res.data === "object") {
+                    setJob(res.data);
+                } else {
+                    setNotFound(true);
+                }
+            } catch (err) {
+                console.log(err);
+                if (active) setNotFound(true);
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        const checkAlreadyApplied = async () => {
+            const token = localStorage.getItem("userToken");
+            if (!token) return;
+            try {
+                const decoded = jwtDecode(token);
+                const role = (decoded?.role || "user").toLowerCase().trim();
+                const isExpired = decoded?.exp && decoded.exp * 1000 < Date.now();
+                if (isExpired || (role !== "user" && role !== "app users")) return;
+
+                const res = await getMyApplicationsAPI({
+                    Authorization: `Bearer ${token}`,
+                });
+                if (res.status === 200 && res.data?.success && Array.isArray(res.data.data) && active) {
+                    const applied = res.data.data.some(
+                        (app) => String(app.jobId?._id || app.jobId) === String(id)
+                    );
+                    setAlreadyApplied(applied);
+                }
+            } catch (err) {
+                console.log(err);
+            }
+        };
+
         fetchJob();
+        checkAlreadyApplied();
+
+        return () => {
+            active = false;
+        };
     }, [id]);
 
-    if (!job) {
+    if (loading) {
         return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="text-center">
-                    <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                        className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full mx-auto mb-4"
-                    />
-                    <p className="text-lg font-medium text-slate-600">Loading career opportunity...</p>
+            <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 flex flex-col">
+                <CompanyHeader />
+                <div className="flex-1 flex items-center justify-center px-4">
+                    <div className="text-center">
+                        <div className="w-12 h-12 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                        <p className="text-base font-medium text-gray-600">Loading career opportunity...</p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (notFound || !job) {
+        return (
+            <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 flex flex-col">
+                <CompanyHeader />
+                <div className="flex-1 flex items-center justify-center px-4">
+                    <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
+                        <Briefcase size={36} className="mx-auto text-gray-400 mb-3" />
+                        <h2 className="text-xl font-bold text-gray-900">Job Not Found</h2>
+                        <p className="text-sm text-gray-600 mt-2">
+                            This job posting could not be loaded or may have been removed.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/jobs")}
+                            className="mt-6 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-colors"
+                        >
+                            Browse Open Jobs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (job.status === "Draft") {
+        return (
+            <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 flex flex-col">
+                <CompanyHeader />
+                <div className="flex-1 flex items-center justify-center px-4">
+                    <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
+                        <Lock size={36} className="mx-auto text-amber-500 mb-3" />
+                        <h2 className="text-xl font-bold text-gray-900">Job Not Published</h2>
+                        <p className="text-sm text-gray-600 mt-2">
+                            This job listing is currently in draft mode and not open for public view.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/jobs")}
+                            className="mt-6 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-colors"
+                        >
+                            Browse Open Jobs
+                        </button>
+                    </div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-50 via-slate-50 to-white text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+        <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900">
+            <CompanyHeader />
 
-            {/* Header / Breadcrumb */}
-            <div className="max-w-7xl mx-auto px-6 pt-24 pb-8">
-                <motion.button
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-slate-500 hover:text-indigo-600 font-bold text-sm transition-all group"
+            {/* Breadcrumb / Back */}
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-8 pb-6">
+                <button
+                    type="button"
+                    onClick={() => navigateBack(navigate, "/jobs")}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 hover:border-teal-300 hover:text-teal-700 font-semibold text-sm shadow-xs transition-all group"
                 >
-                    <ArrowLeft size={18} className="transition-transform group-hover:-translate-x-1" />
-                    BACK TO EXPLORE
-                </motion.button>
+                    <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
+                    Back to Vacancies
+                </button>
             </div>
 
-            <main className="max-w-7xl mx-auto px-6 pb-24 grid lg:grid-cols-3 gap-10">
-
+            <main className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pb-20 grid lg:grid-cols-3 gap-8">
                 {/* LEFT COLUMN: Main Job Info */}
-                <div className="lg:col-span-2 space-y-8">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-white/70 backdrop-blur-xl border border-white/40 rounded-3xl p-8 md:p-12 shadow-2xl shadow-indigo-500/5 relative overflow-hidden"
-                    >
-                        {/* Decorative Background Element */}
-                        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
-
-                        <div className="relative z-10">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-                                <div>
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <span className="px-3 py-1 bg-indigo-500/10 text-indigo-600 text-[10px] font-black uppercase tracking-widest rounded-full border border-indigo-500/10">
-                                            {job.type}
-                                        </span>
-                                        <span className="flex items-center gap-1 text-slate-400 text-xs font-bold">
-                                            <Calendar size={12} />
-                                            Posted recently
-                                        </span>
-                                    </div>
-                                    <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                                        {job.title}
-                                    </h1>
-                                    <p className="text-xl text-slate-500 mt-2 font-medium flex items-center gap-2">
-                                        <Building2 size={20} className="text-indigo-400" />
-                                        {job.department}
-                                    </p>
-                                </div>
-
-                                {/* <div className="hidden md:block w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl rotate-3 shadow-lg shadow-indigo-500/20 flex items-center justify-center">
-                                    <Briefcase size={36} className="text-white" />
-                                </div> */}
+                <div className="lg:col-span-2">
+                    <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <span className="px-3.5 py-1 bg-teal-50 text-teal-700 text-xs font-semibold rounded-full border border-teal-100">
+                                    {job.type}
+                                </span>
+                                {job.workMode && (
+                                    <span className="px-3.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full border border-indigo-100 inline-flex items-center gap-1.5">
+                                        <Laptop size={12} />
+                                        {job.workMode}
+                                    </span>
+                                )}
+                                <span className="inline-flex items-center gap-1.5 text-gray-500 text-xs font-medium">
+                                    <Calendar size={13} className="text-teal-600" />
+                                    {job.applicationDeadline
+                                        ? `Apply before ${String(job.applicationDeadline).slice(0, 10)}`
+                                        : "Posted recently"}
+                                </span>
                             </div>
 
-                            <div className="space-y-8">
-                                <section>
-                                    <div className="flex items-center gap-3 mb-6">
-                                        <div className="w-8 h-8 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600">
-                                            <ShieldCheck size={20} />
-                                        </div>
-                                        <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">Role Description</h2>
-                                    </div>
-                                    <div className="bg-slate-50/50 rounded-2xl p-6 border border-slate-100">
-                                        <p className="text-slate-600 leading-relaxed whitespace-pre-wrap font-medium">
-                                            {job.description}
-                                        </p>
-                                    </div>
-                                </section>
-                            </div>
+                            {alreadyApplied && (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                                    <CheckCircle2 size={14} />
+                                    Applied
+                                </span>
+                            )}
                         </div>
-                    </motion.div>
+
+                        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                            {job.title}
+                        </h1>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-600 pb-8 border-b border-gray-200">
+                            {job.companyName && (
+                                <span className="inline-flex items-center gap-2 font-semibold text-gray-800">
+                                    <Briefcase size={16} className="text-teal-600" />
+                                    {job.companyName}
+                                </span>
+                            )}
+                            <span className="inline-flex items-center gap-2 font-medium text-gray-700">
+                                <Building2 size={16} className="text-teal-600" />
+                                {job.department}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 text-gray-600">
+                                <MapPin size={15} className="text-gray-400" />
+                                {job.location}
+                            </span>
+                        </div>
+
+                        {/* Role Description */}
+                        <section className="mt-8">
+                            <div className="flex items-center gap-2.5 mb-4">
+                                <div className="w-8 h-8 bg-teal-50 border border-teal-100 rounded-lg flex items-center justify-center text-teal-600">
+                                    <ShieldCheck size={18} />
+                                </div>
+                                <h2 className="text-lg font-bold text-gray-900">
+                                    Role Description
+                                </h2>
+                            </div>
+                            <div className="bg-gray-50 rounded-xl p-5 sm:p-6 border border-gray-200">
+                                <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-[15px]">
+                                    {job.description}
+                                </p>
+                            </div>
+                        </section>
+
+                        {Array.isArray(job.skills) && job.skills.length > 0 && (
+                            <section className="mt-7">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3">
+                                    Required Skills
+                                </h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {job.skills.map((skill) => (
+                                        <span
+                                            key={skill}
+                                            className="px-3.5 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-semibold"
+                                        >
+                                            {skill}
+                                        </span>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        {Array.isArray(job.benefits) && job.benefits.length > 0 && (
+                            <section className="mt-7">
+                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-1.5">
+                                    <Sparkles size={14} className="text-teal-600" />
+                                    Benefits & Perks
+                                </h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {job.benefits.map((benefit) => (
+                                        <span
+                                            key={benefit}
+                                            className="px-3.5 py-1.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-semibold"
+                                        >
+                                            {benefit}
+                                        </span>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                    </div>
                 </div>
 
-                {/* RIGHT COLUMN: Sidebar Info */}
+                {/* RIGHT COLUMN: Job Insights */}
                 <div className="lg:col-span-1">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.1 }}
-                        className="bg-slate-900 rounded-[2.5rem] p-8 md:p-10 text-white shadow-2xl sticky top-24 overflow-hidden"
-                    >
-                        {/* Mesh decoration for the dark card */}
-                        <div className="absolute top-0 left-0 w-full h-full opacity-30 pointer-events-none">
-                            <div className="absolute -top-24 -left-24 w-64 h-64 bg-indigo-500 rounded-full blur-[80px]"></div>
-                        </div>
+                    <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm lg:sticky lg:top-24">
+                        <h3 className="text-xl font-bold text-gray-900 mb-6">Job Insights</h3>
 
-                        <div className="relative z-10">
-                            <h3 className="text-2xl font-black mb-8 tracking-tight">Job Insights</h3>
-
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
-                                    <div className="w-10 h-10 bg-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-300">
-                                        <MapPin size={20} />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Location</p>
-                                        <p className="font-bold text-sm tracking-tight">{job.location}</p>
-                                    </div>
+                        <div className="space-y-3.5">
+                            <div className="flex items-center gap-3.5 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                                <div className="w-10 h-10 bg-teal-50 border border-teal-100 rounded-xl flex items-center justify-center text-teal-600 shrink-0">
+                                    <MapPin size={18} />
                                 </div>
-
-                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
-                                    <div className="w-10 h-10 bg-purple-500/20 rounded-xl flex items-center justify-center text-purple-300">
-                                        <DollarSign size={20} />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Compensation</p>
-                                        <p className="font-bold text-sm tracking-tight">{job.salary}</p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
-                                    <div className="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-300">
-                                        <Clock size={20} />
-                                    </div>
-                                    <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Experience</p>
-                                        <p className="font-bold text-sm tracking-tight">{job.experience || "Entry Level"}</p>
-                                    </div>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Location & Mode</p>
+                                    <p className="font-semibold text-sm text-gray-900 truncate">
+                                        {job.location}{job.workMode ? ` · ${job.workMode}` : ""}
+                                    </p>
                                 </div>
                             </div>
 
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
+                            <div className="flex items-center gap-3.5 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                                <div className="w-10 h-10 bg-teal-50 border border-teal-100 rounded-xl flex items-center justify-center text-teal-600 shrink-0">
+                                    <DollarSign size={18} />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                                        Compensation {job.salaryType ? `(${job.salaryType})` : ""}
+                                    </p>
+                                    <p className="font-semibold text-sm text-gray-900 truncate">{job.salary}</p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3.5 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                                <div className="w-10 h-10 bg-teal-50 border border-teal-100 rounded-xl flex items-center justify-center text-teal-600 shrink-0">
+                                    <Clock size={18} />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Experience</p>
+                                    <p className="font-semibold text-sm text-gray-900 truncate">{job.experience || "Entry Level"}</p>
+                                </div>
+                            </div>
+
+                            {job.qualification && (
+                                <div className="flex items-center gap-3.5 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                                    <div className="w-10 h-10 bg-teal-50 border border-teal-100 rounded-xl flex items-center justify-center text-teal-600 shrink-0">
+                                        <GraduationCap size={18} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Education</p>
+                                        <p className="font-semibold text-sm text-gray-900 truncate">{job.qualification}</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {job.vacancies > 0 && (
+                                <div className="flex items-center gap-3.5 p-4 rounded-xl bg-gray-50 border border-gray-200">
+                                    <div className="w-10 h-10 bg-teal-50 border border-teal-100 rounded-xl flex items-center justify-center text-teal-600 shrink-0">
+                                        <Users size={18} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Vacancies</p>
+                                        <p className="font-semibold text-sm text-gray-900 truncate">
+                                            {job.vacancies} {job.vacancies === 1 ? "Opening" : "Openings"}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {job.status === "Closed" || job.status === "Paused" || job.status === "Draft" ? (
+                            <button
+                                type="button"
+                                disabled
+                                className="mt-8 w-full py-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cursor-not-allowed"
+                            >
+                                <Lock size={18} />
+                                {job.status === "Paused" ? "Hiring Paused" : "Applications Closed"}
+                            </button>
+                        ) : alreadyApplied ? (
+                            <div className="mt-8 space-y-3">
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="w-full py-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cursor-not-allowed"
+                                >
+                                    <CheckCircle2 size={18} />
+                                    Already Applied
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => navigate("/my-application")}
+                                    className="w-full py-2.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:bg-teal-50 rounded-xl transition-colors"
+                                >
+                                    View My Applications →
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
                                 onClick={() => navigate(`/apply/${job._id}`)}
-                                className="w-full mt-10 py-5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all"
+                                className="mt-8 w-full py-3.5 bg-linear-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all"
                             >
                                 Apply Now
                                 <ChevronRight size={18} />
-                            </motion.button>
+                            </button>
+                        )}
 
-                            <p className="text-center mt-6 text-slate-500 text-xs font-bold flex items-center justify-center gap-2">
-                                <Send size={12} />
-                                Responds within 48 hours
-                            </p>
-                        </div>
-                    </motion.div>
+                        <p className="text-center mt-5 text-gray-500 text-xs font-medium flex items-center justify-center gap-1.5">
+                            <Send size={12} className="text-teal-600" />
+                            Responds within 48 hours
+                        </p>
+                    </div>
                 </div>
             </main>
         </div>
