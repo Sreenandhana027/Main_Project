@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Homeheader from "../modules/user/components/Homeheader";
 import Footer from "../modules/user/pages/shopping/Footer";
+import { ExpandableText, MobileListToggle, useMobileVisibleItems } from "./ExpandableContent";
 
 const features = [
     {
@@ -85,6 +86,24 @@ function UserHome() {
     const navigate = useNavigate();
     const isLoggedIn = !!localStorage.getItem("userToken");
 
+    const {
+        visibleItems: visibleFeatures,
+        hasMore: hasMoreFeatures,
+        isExpandedAll: isAllFeaturesVisible,
+        remainingCount: remainingFeaturesCount,
+        showMore: showMoreFeatures,
+        showLess: showLessFeatures,
+    } = useMobileVisibleItems(features, 3, 3);
+
+    const {
+        visibleItems: visibleTips,
+        hasMore: hasMoreTips,
+        isExpandedAll: isAllTipsVisible,
+        remainingCount: remainingTipsCount,
+        showMore: showMoreTips,
+        showLess: showLessTips,
+    } = useMobileVisibleItems(tips, 4, 6);
+
     useEffect(() => {
         if (isLoggedIn) navigate("/main", { replace: true });
     }, []);
@@ -98,7 +117,7 @@ function UserHome() {
             <Homeheader />
 
             {/* ── HERO SECTION ── */}
-            <section className="relative h-screen flex items-center justify-center overflow-hidden bg-grain">
+            <section className="relative min-h-[85vh] sm:h-screen py-24 sm:py-0 flex items-center justify-center overflow-hidden bg-grain">
                 {/* Lightweight radial glow (no expensive CSS blur filter + scroll transform) */}
                 <div
                     className="absolute inset-0 z-0 pointer-events-none"
@@ -134,11 +153,11 @@ function UserHome() {
                             <Sparkles className="w-3.5 h-3.5" />
                             Next-Gen Career Platform
                         </span>
-                        <h1 className="text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-[1.1] mb-8">
+                        <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-[1.1] mb-6 sm:mb-8">
                             Master Your <br />
                             <span className="text-gradient">Career Path</span>
                         </h1>
-                        <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-10">
+                        <p className="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-8 sm:mb-10">
                             The all-in-one ecosystem for job seekers to practice, prepare, and land their dream role with AI-powered insights.
                         </p>
 
@@ -171,8 +190,8 @@ function UserHome() {
             </section>
 
             {/* ── STATS SECTION ── */}
-            <section className="py-24 px-6 border-y border-slate-200 bg-white relative z-20">
-                <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+            <section className="py-14 sm:py-24 px-4 sm:px-6 border-y border-slate-200 bg-white relative z-20">
+                <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-12 text-center">
                     {[
                         { label: "Fail Rate w/o Prep", value: "73%", sub: "High stakes" },
                         { label: "Higher Offer Rate", value: "3.2×", sub: "Proven success" },
@@ -195,34 +214,41 @@ function UserHome() {
             </section>
 
             {/* ── PARALLAX FEATURES SECTION ── */}
-            <section className="relative py-32 px-6 overflow-hidden bg-slate-900">
+            <section className="relative py-16 sm:py-32 px-4 sm:px-6 overflow-hidden bg-slate-900">
                 <div className="max-w-7xl mx-auto relative z-10">
-                    <div className="text-center mb-24">
-                        <h2 className="text-4xl md:text-6xl font-black text-white mb-6">Built for Excellence</h2>
-                        <p className="text-indigo-200/60 max-w-2xl mx-auto text-lg">
+                    <div className="text-center mb-12 sm:mb-24">
+                        <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-white mb-4 sm:mb-6">Built for Excellence</h2>
+                        <p className="text-indigo-200/60 max-w-2xl mx-auto text-sm sm:text-lg">
                             Advanced tools designed by industry experts to give you the edge in today's competitive market.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {features.map((f, i) => (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                        {visibleFeatures.map((f, i) => (
                             <motion.div
                                 key={f.idx}
                                 initial={{ opacity: 0, y: 40 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: "-100px" }}
                                 transition={{ duration: 0.6, delay: i * 0.1 }}
-                                className="group relative p-8 rounded-3xl bg-white/5 border border-white/10 hover:bg-white/8 transition-all overflow-hidden"
+                                className="group relative p-6 sm:p-8 rounded-3xl bg-white/5 border border-white/10 hover:bg-white/8 transition-all overflow-hidden"
                             >
                                 <div className={`absolute top-0 right-0 w-32 h-32 bg-linear-to-br ${f.color} opacity-0 group-hover:opacity-20 blur-2xl transition-opacity`} />
 
-                                <div className="mb-6 inline-flex p-4 rounded-2xl bg-white/5 border border-white/10 group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                                <div className="mb-5 sm:mb-6 inline-flex p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 group-hover:scale-110 group-hover:rotate-3 transition-transform">
                                     {f.icon}
                                 </div>
 
-                                <span className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-4">Feature {f.idx}</span>
-                                <h3 className="text-2xl font-bold text-white mb-4">{f.title}</h3>
-                                <p className="text-white/60 text-sm leading-relaxed mb-8">{f.desc}</p>
+                                <span className="block text-[10px] font-mono text-white/40 uppercase tracking-widest mb-3 sm:mb-4">Feature {f.idx}</span>
+                                <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">{f.title}</h3>
+                                <div className="mb-6 sm:mb-8">
+                                    <ExpandableText
+                                        text={f.desc}
+                                        previewChars={95}
+                                        className="text-white/60 text-sm leading-relaxed"
+                                        buttonClassName="text-indigo-300 hover:text-white"
+                                    />
+                                </div>
 
                                 <div className="flex items-center justify-between mt-auto">
                                     <span className="text-[10px] font-bold text-indigo-400 border border-indigo-400/30 px-3 py-1 rounded-full uppercase tracking-tighter">
@@ -235,38 +261,57 @@ function UserHome() {
                             </motion.div>
                         ))}
                     </div>
+                    <MobileListToggle
+                        hasMore={hasMoreFeatures}
+                        isExpandedAll={isAllFeaturesVisible}
+                        remainingCount={remainingFeaturesCount}
+                        onShowMore={showMoreFeatures}
+                        onShowLess={showLessFeatures}
+                        moreLabel="Show more features"
+                        lessLabel="Show fewer features"
+                        className="mt-8 flex justify-center md:hidden"
+                    />
                 </div>
             </section>
 
             {/* ── PLAYBOOK (TIPS) SECTION ── */}
-            <section className="py-32 px-6 bg-white relative overflow-hidden">
+            <section className="py-16 sm:py-32 px-4 sm:px-6 bg-white relative overflow-hidden">
                 <div className="max-w-7xl mx-auto">
-                    <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-8">
+                    <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 sm:mb-16 gap-4 sm:gap-8">
                         <div className="max-w-xl">
-                            <span className="block text-indigo-600 font-bold tracking-widest uppercase text-sm mb-4">Expert Insights</span>
-                            <h2 className="text-5xl md:text-7xl font-black text-slate-900 leading-none">The Playbook.</h2>
+                            <span className="block text-indigo-600 font-bold tracking-widest uppercase text-xs sm:text-sm mb-3 sm:mb-4">Expert Insights</span>
+                            <h2 className="text-4xl sm:text-5xl md:text-7xl font-black text-slate-900 leading-none">The Playbook.</h2>
                         </div>
-                        <p className="text-slate-500 text-lg md:text-right max-w-sm">
+                        <p className="text-slate-500 text-sm sm:text-lg md:text-right max-w-sm">
                             Master the subtle habits that separate the top 1% of candidates from the rest.
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-px bg-slate-100 rounded-3xl overflow-hidden border border-slate-100">
-                        {tips.map((tip, i) => (
+                        {visibleTips.map((tip) => (
                             <motion.div
                                 key={tip.num}
                                 whileHover={{ backgroundColor: "rgba(248, 250, 252, 1)" }}
-                                className="bg-white p-8 min-h-60 flex flex-col group"
+                                className="bg-white p-6 sm:p-8 sm:min-h-60 flex flex-col group"
                             >
-                                <span className="text-xs font-mono text-slate-300 group-hover:text-indigo-400 transition-colors mb-6">{tip.num}</span>
-                                <h4 className="text-lg font-bold text-slate-900 mb-3">{tip.title}</h4>
+                                <span className="text-xs font-mono text-slate-300 group-hover:text-indigo-400 transition-colors mb-4 sm:mb-6">{tip.num}</span>
+                                <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-2 sm:mb-3">{tip.title}</h4>
                                 <p className="text-sm text-slate-500 leading-relaxed">{tip.body}</p>
-                                <div className="mt-auto pt-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="mt-auto pt-4 sm:pt-6 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block">
                                     <Target className="w-4 h-4 text-indigo-500" />
                                 </div>
                             </motion.div>
                         ))}
                     </div>
+                    <MobileListToggle
+                        hasMore={hasMoreTips}
+                        isExpandedAll={isAllTipsVisible}
+                        remainingCount={remainingTipsCount}
+                        onShowMore={showMoreTips}
+                        onShowLess={showLessTips}
+                        moreLabel="Show more playbook tips"
+                        lessLabel="Show fewer tips"
+                    />
                 </div>
             </section>
 

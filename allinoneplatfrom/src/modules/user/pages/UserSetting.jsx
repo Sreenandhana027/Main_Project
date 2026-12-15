@@ -20,6 +20,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import BrandLogo from "../../../components/BrandLogo";
 import ConfirmDialog from "../../../components/ConfirmDialog";
+import Footer from "../../../components/Footer";
 import { navigateBack } from "../../../utils/navigationHistory";
 
 const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
@@ -544,6 +545,8 @@ function UserSettings() {
                     </div>
                 )}
             </main>
+
+            <Footer />
 
             <ConfirmDialog
                 open={confirmSave}

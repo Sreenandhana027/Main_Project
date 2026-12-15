@@ -22,27 +22,27 @@ function UserHome() {
         <div className="min-h-screen text-black flex mt-16 flex-col">
 
           {/* Hero Section */}
-          <section className="flex flex-col items-center text-center mt-20 px-6">
-            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4">
+          <section className="flex flex-col items-center text-center mt-10 sm:mt-20 px-4 sm:px-6">
+            <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-4">
               Welcome to{" "}
               <span className="text-gradient drop-shadow-sm">PrepVault</span>
             </h1>
 
-            <p className="mt-4 text-xl max-w-2xl text-gray-600 leading-relaxed font-medium">
+            <p className="mt-3 sm:mt-4 text-base sm:text-xl max-w-2xl text-gray-600 leading-relaxed font-medium">
               A modern platform that connects job seekers, companies, and
               institutions. Discover opportunities, grow faster, and manage smarter.
             </p>
 
             <button
               onClick={handleStart}
-              className="btn-premium mt-10 text-lg shadow-xl shadow-indigo-500/20"
+              className="btn-premium mt-8 sm:mt-10 text-base sm:text-lg shadow-xl shadow-indigo-500/20"
             >
               Start Your Path
             </button>
           </section>
 
           {/* Feature Images Section */}
-          <section className="mt-24 px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <section className="mt-14 sm:mt-24 px-4 sm:px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10">
 
             <div className="group flex flex-col items-center">
               <img
@@ -86,16 +86,16 @@ function UserHome() {
           </section>
 
           {/* Summary Section */}
-          <section className="mt-24 px-10 mb-20">
-            <div className="premium-card max-w-4xl mx-auto p-12 text-center">
-              <h2 className="text-4xl font-extrabold text-gray-900 mb-6">Why <span className="text-gradient">PrepVault</span>?</h2>
+          <section className="mt-14 sm:mt-24 px-4 sm:px-10 mb-14 sm:mb-20">
+            <div className="premium-card max-w-4xl mx-auto p-6 sm:p-12 text-center">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-5 sm:mb-6">Why <span className="text-gradient">PrepVault</span>?</h2>
 
-              <div className="text-center mx-auto text-gray-700 text-lg leading-relaxed font-medium">
+              <div className="text-center mx-auto text-gray-700 text-sm sm:text-lg leading-relaxed font-medium">
                 PrepVault brings together everything needed for a smooth hiring experience.
                 Our platform delivers powerful tools for every user role:
                 <br /><br />
 
-                <div className="flex flex-col gap-4 items-start text-left mx-auto w-fit bg-white/50 p-8 rounded-3xl border border-white/60 shadow-sm">
+                <div className="flex flex-col gap-3.5 sm:gap-4 items-start text-left mx-auto w-full sm:w-fit bg-white/50 p-4 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/60 shadow-sm">
                   <div className="flex items-center gap-4">
                     <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">✓</div>
                     <span className="text-gray-800">A clean and intuitive dashboard for jobseekers</span>

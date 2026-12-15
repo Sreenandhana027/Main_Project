@@ -9,6 +9,7 @@ import {
 import { motion } from "framer-motion";
 import Footer from "../../../components/Footer";
 import BrandLogo from "../../../components/BrandLogo";
+import { ExpandableText, MobileListToggle, useMobileVisibleItems } from "../../../components/ExpandableContent";
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
@@ -140,6 +141,33 @@ export default function AboutPage() {
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
 
+  const {
+    visibleItems: visibleModules,
+    hasMore: hasMoreModules,
+    isExpandedAll: isAllModulesVisible,
+    remainingCount: remainingModulesCount,
+    showMore: showMoreModules,
+    showLess: showLessModules,
+  } = useMobileVisibleItems(modules, 4, 4);
+
+  const {
+    visibleItems: visibleValues,
+    hasMore: hasMoreValues,
+    isExpandedAll: isAllValuesVisible,
+    remainingCount: remainingValuesCount,
+    showMore: showMoreValues,
+    showLess: showLessValues,
+  } = useMobileVisibleItems(values, 2, 2);
+
+  const {
+    visibleItems: visibleTimeline,
+    hasMore: hasMoreTimeline,
+    isExpandedAll: isAllTimelineVisible,
+    remainingCount: remainingTimelineCount,
+    showMore: showMoreTimeline,
+    showLess: showLessTimeline,
+  } = useMobileVisibleItems(timeline, 3, 2);
+
   //  Single login check used everywhere
   const isLoggedIn = !!(
     localStorage.getItem("userToken") ||
@@ -207,7 +235,7 @@ const go = (route) => {
       </nav>
 
       {/* ── HERO ── */}
-      <section className="relative pt-44 pb-28 px-6 overflow-hidden bg-white">
+      <section className="relative pt-28 sm:pt-44 pb-16 sm:pb-28 px-4 sm:px-6 overflow-hidden bg-white">
         <div
           className="absolute inset-0 -z-10 pointer-events-none"
           style={{
@@ -225,16 +253,20 @@ const go = (route) => {
               India's All-in-One Interview Prep Platform
             </div>
 
-            <h1 className="text-6xl md:text-7xl font-black tracking-tighter leading-[0.92] mb-8 text-slate-900">
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tighter leading-[0.95] sm:leading-[0.92] mb-6 sm:mb-8 text-slate-900">
               Prepare.<br />
               <span className="text-sky-600">Apply.</span><br />
               Get Hired.
             </h1>
 
-            <p className="text-slate-500 text-lg max-w-lg leading-relaxed mb-10">
-              PrepVault is the only platform that combines mock interview videos, aptitude tests,
-              a question bank, resume builder, costume guide, and an interview store — all in one place.
-            </p>
+            <div className="mb-8 sm:mb-10">
+              <ExpandableText
+                text="PrepVault is the only platform that combines mock interview videos, aptitude tests, a question bank, resume builder, costume guide, and an interview store — all in one place."
+                previewChars={105}
+                className="text-slate-500 text-base sm:text-lg max-w-lg leading-relaxed"
+                buttonClassName="text-sky-600 hover:text-sky-700"
+              />
+            </div>
 
             <div className="flex flex-wrap items-center gap-5">
               {/* Explore Careers → protected */}
@@ -291,7 +323,7 @@ const go = (route) => {
             <motion.div
               animate={{ y: [0, -14, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -bottom-6 -left-6 bg-white border border-slate-200 shadow-2xl rounded-2xl p-5 max-w-[200px]"
+              className="hidden sm:block absolute -bottom-6 -left-6 bg-white border border-slate-200 shadow-2xl rounded-2xl p-5 max-w-[200px]"
             >
               <div className="p-2 bg-sky-100 rounded-xl w-fit mb-3">
                 <Rocket className="text-sky-600" size={18} />
@@ -329,36 +361,37 @@ const go = (route) => {
       </section>
 
       {/* ── MISSION ── */}
-      <section className="py-28 bg-white">
-        <div className="max-w-3xl mx-auto px-6 text-center">
-          <div className="p-4 bg-sky-50 rounded-3xl w-fit mx-auto mb-8 border border-sky-100 rotate-3">
+      <section className="py-16 sm:py-28 bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+          <div className="p-4 bg-sky-50 rounded-3xl w-fit mx-auto mb-6 sm:mb-8 border border-sky-100 rotate-3">
             <Zap className="text-sky-600" size={28} />
           </div>
-          <h2 className="text-4xl md:text-5xl font-black tracking-tight leading-tight mb-8 text-slate-900">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight mb-6 sm:mb-8 text-slate-900">
             We don't just prepare you for interviews.<br />
             <span className="text-sky-600">We prepare all of you.</span>
           </h2>
-          <p className="text-slate-500 text-lg leading-relaxed">
-            Most platforms give you questions. We give you the full picture — the confidence to speak,
-            the knowledge to answer, the look to impress, and the connections to actually get hired.
-            PrepVault is your complete interview journey, from day one to offer letter.
-          </p>
+          <ExpandableText
+            text="Most platforms give you questions. We give you the full picture — the confidence to speak, the knowledge to answer, the look to impress, and the connections to actually get hired. PrepVault is your complete interview journey, from day one to offer letter."
+            previewChars={120}
+            className="text-slate-500 text-base sm:text-lg leading-relaxed"
+            buttonClassName="text-sky-600 hover:text-sky-700"
+          />
         </div>
       </section>
 
       {/* ── MODULES — all cards protected ── */}
-      <section className="py-28 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+      <section className="py-16 sm:py-28 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-16 gap-4 sm:gap-8">
             <div>
-              <div className="text-sky-600 text-[10px] font-black uppercase tracking-[0.3em] mb-4">Everything Inside</div>
-              <h2 className="text-5xl font-black tracking-tight text-slate-900">8 Modules. One Platform.</h2>
+              <div className="text-sky-600 text-[10px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Everything Inside</div>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">8 Modules. One Platform.</h2>
             </div>
             <p className="text-slate-500 text-sm max-w-xs">Every tool is connected — your progress, your resume, your outfit, your job.</p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {modules.map((m, idx) => (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {visibleModules.map((m, idx) => (
               <motion.div
                 key={m.title}
                 initial={{ opacity: 0, y: 28 }}
@@ -369,60 +402,83 @@ const go = (route) => {
                 {/* ✅ onClick uses go() — redirects to /plslogn if not logged in */}
                 <button
                   onClick={() => go(m.route)}
-                  className="w-full text-left bg-white p-8 rounded-4xl border border-slate-200 group hover:border-sky-400/50 hover:shadow-xl hover:shadow-sky-500/5 transition-all duration-300 flex flex-col h-full cursor-pointer"
+                  className="w-full text-left bg-white p-6 sm:p-8 rounded-4xl border border-slate-200 group hover:border-sky-400/50 hover:shadow-xl hover:shadow-sky-500/5 transition-all duration-300 flex flex-col h-full cursor-pointer"
                 >
-                  <div className={`w-12 h-12 ${m.color} rounded-2xl flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform`}>
+                  <div className={`w-12 h-12 ${m.color} rounded-2xl flex items-center justify-center text-white mb-5 sm:mb-6 group-hover:scale-110 transition-transform`}>
                     <m.icon size={22} />
                   </div>
-                  <h3 className="text-base font-black tracking-tight text-slate-900 mb-3">{m.title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed flex-1">{m.desc}</p>
-                  <div className="mt-5 flex items-center gap-1 text-sky-600 text-xs font-bold group-hover:gap-2 transition-all">
+                  <h3 className="text-base font-black tracking-tight text-slate-900 mb-2 sm:mb-3">{m.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed flex-1 line-clamp-2 sm:line-clamp-none">{m.desc}</p>
+                  <div className="mt-4 sm:mt-5 flex items-center gap-1 text-sky-600 text-xs font-bold group-hover:gap-2 transition-all">
                     Explore <ArrowRight size={13} />
                   </div>
                 </button>
               </motion.div>
             ))}
           </div>
+          <MobileListToggle
+            hasMore={hasMoreModules}
+            isExpandedAll={isAllModulesVisible}
+            remainingCount={remainingModulesCount}
+            onShowMore={showMoreModules}
+            onShowLess={showLessModules}
+            moreLabel="Show more modules"
+            lessLabel="Show fewer modules"
+          />
         </div>
       </section>
 
       {/* ── VALUES ── */}
-      <section className="py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <div className="text-sky-600 text-[10px] font-black uppercase tracking-[0.3em] mb-4">Core Principles</div>
-            <h2 className="text-5xl font-black tracking-tight text-slate-900">What Drives Us.</h2>
+      <section className="py-16 sm:py-28 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <div className="text-sky-600 text-[10px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Core Principles</div>
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">What Drives Us.</h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {values.map((v, idx) => (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            {visibleValues.map((v, idx) => (
               <motion.div
                 key={v.title}
                 initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
                 viewport={{ once: true }}
-                className="bg-slate-50 p-8 rounded-4xl border border-slate-200 group hover:border-sky-400/40 hover:shadow-xl transition-all duration-300 flex flex-col"
+                className="bg-slate-50 p-6 sm:p-8 rounded-4xl border border-slate-200 group hover:border-sky-400/40 hover:shadow-xl transition-all duration-300 flex flex-col"
               >
-                <div className={`w-12 h-12 ${v.color} rounded-2xl flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform`}>
+                <div className={`w-12 h-12 ${v.color} rounded-2xl flex items-center justify-center text-white mb-5 sm:mb-6 group-hover:scale-110 transition-transform`}>
                   <v.icon size={22} />
                 </div>
-                <h3 className="text-lg font-black tracking-tight text-slate-900 mb-3">{v.title}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{v.desc}</p>
+                <h3 className="text-lg font-black tracking-tight text-slate-900 mb-2 sm:mb-3">{v.title}</h3>
+                <ExpandableText
+                  text={v.desc}
+                  previewChars={95}
+                  className="text-slate-500 text-sm leading-relaxed"
+                  buttonClassName="text-sky-600 hover:text-sky-700"
+                />
               </motion.div>
             ))}
           </div>
+          <MobileListToggle
+            hasMore={hasMoreValues}
+            isExpandedAll={isAllValuesVisible}
+            remainingCount={remainingValuesCount}
+            onShowMore={showMoreValues}
+            onShowLess={showLessValues}
+            moreLabel="Show more values"
+            lessLabel="Show fewer values"
+          />
         </div>
       </section>
 
       {/* ── TIMELINE ── */}
-      <section className="py-28 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-20">
-            <div className="text-sky-600 text-[10px] font-black uppercase tracking-[0.3em] mb-4">Our Journey</div>
-            <h2 className="text-5xl font-black tracking-tight text-slate-900">From Idea to Impact.</h2>
+      <section className="py-16 sm:py-28 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12 sm:mb-20">
+            <div className="text-sky-600 text-[10px] font-black uppercase tracking-[0.3em] mb-3 sm:mb-4">Our Journey</div>
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">From Idea to Impact.</h2>
           </div>
-          <div className="relative border-l-2 border-slate-200 pl-8 md:pl-20 max-w-4xl mx-auto space-y-16">
-            {timeline.map((t, idx) => (
+          <div className="relative border-l-2 border-slate-200 pl-8 md:pl-20 max-w-4xl mx-auto space-y-10 sm:space-y-16">
+            {visibleTimeline.map((t, idx) => (
               <motion.div
                 key={t.year}
                 initial={{ opacity: 0, x: -20 }}
@@ -434,16 +490,30 @@ const go = (route) => {
                 <div className="absolute -left-[calc(2rem+1px)] md:-left-[calc(5rem+1px)] top-1 w-8 h-8 bg-white border-2 border-sky-600 rounded-full flex items-center justify-center shadow-[0_0_0_6px_#f8fafc]">
                   <div className="w-2.5 h-2.5 bg-sky-600 rounded-full" />
                 </div>
-                <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-16">
+                <div className="flex flex-col md:flex-row md:items-start gap-3 md:gap-16">
                   <div className="shrink-0">
-                    <span className="text-4xl font-black text-sky-200 tracking-tighter block leading-none mb-1">{t.year}</span>
+                    <span className="text-3xl sm:text-4xl font-black text-sky-200 tracking-tighter block leading-none mb-1">{t.year}</span>
                     <span className="text-[10px] font-black text-sky-600 uppercase tracking-widest">{t.title}</span>
                   </div>
-                  <p className="text-slate-600 text-base leading-relaxed">{t.event}</p>
+                  <ExpandableText
+                    text={t.event}
+                    previewChars={95}
+                    className="text-slate-600 text-sm sm:text-base leading-relaxed"
+                    buttonClassName="text-sky-600 hover:text-sky-700"
+                  />
                 </div>
               </motion.div>
             ))}
           </div>
+          <MobileListToggle
+            hasMore={hasMoreTimeline}
+            isExpandedAll={isAllTimelineVisible}
+            remainingCount={remainingTimelineCount}
+            onShowMore={showMoreTimeline}
+            onShowLess={showLessTimeline}
+            moreLabel="Show full timeline"
+            lessLabel="Show less"
+          />
         </div>
       </section>
 

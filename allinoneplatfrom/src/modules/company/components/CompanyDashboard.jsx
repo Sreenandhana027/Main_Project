@@ -203,6 +203,13 @@ export default function CompanyDashboard() {
 
   const [jobData, setJobData] = useState(INITIAL_JOB_DATA);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelectorAll("main").forEach((el) => {
+      el.scrollTop = 0;
+    });
+  }, [showApplicants]);
+
   const fetchJobs = useCallback(async () => {
     try {
       const res = await getCompanyJobsAPI(reqHeader);

@@ -15,7 +15,9 @@ import { getMyApplicationsAPI } from "../../../services/AllAPI";
 import { serverURL } from "../../../services/serverURL";
 import { Link, useNavigate } from "react-router-dom";
 import BrandLogo from "../../../components/BrandLogo";
+import Footer from "../../../components/Footer";
 import { navigateBack } from "../../../utils/navigationHistory";
+import { MobileListToggle, useMobileVisibleItems } from "../../../components/ExpandableContent";
 
 function sortApplicationsNewestFirst(list) {
     return [...list].sort((a, b) => {
@@ -95,6 +97,15 @@ export default function MyApplication() {
         if (activeTab === "rejected") return rejectedList;
         return applications;
     }, [activeTab, applications, reviewList, selectedList, rejectedList]);
+
+    const {
+        visibleItems: displayedApplications,
+        hasMore: hasMoreApps,
+        isExpandedAll: isAllAppsVisible,
+        remainingCount: remainingAppsCount,
+        showMore: showMoreApps,
+        showLess: showLessApps,
+    } = useMobileVisibleItems(visibleApplications, 4, 4);
 
     const getStatusMeta = (app) => {
         const st = (app.status || "").toLowerCase();
@@ -276,7 +287,7 @@ export default function MyApplication() {
 
                 {/* Application Cards List */}
                 <div className="space-y-4">
-                    {visibleApplications.map((app) => {
+                    {displayedApplications.map((app) => {
                         const meta = getStatusMeta(app);
                         const shortCode = `APP-${String(app._id || "").slice(-4).toUpperCase()}`;
                         const company = app.jobId?.companyName || app.companyName || "Company";
@@ -369,20 +380,21 @@ export default function MyApplication() {
                         </div>
                     )}
                 </div>
+                <MobileListToggle
+                    hasMore={hasMoreApps}
+                    isExpandedAll={isAllAppsVisible}
+                    remainingCount={remainingAppsCount}
+                    onShowMore={showMoreApps}
+                    onShowLess={showLessApps}
+                    moreLabel="Show more applications"
+                    lessLabel="Show fewer applications"
+                />
             </main>
 
-            {/* Subtle Bottom Footer */}
-            <footer className="bg-white border-t border-gray-200 mt-12 w-full">
-                <div className="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
-                    <p>PrepVault Career Portal · Transparent updates on every application</p>
-                    <div className="flex items-center gap-4">
-                        <Link to="/jobs" className="hover:text-gray-700">
-                            Vacancies
-                        </Link>
-                        <span className="text-gray-700 font-medium">Applied jobs</span>
-                    </div>
-                </div>
-            </footer>
+            {/* Unified Footer */}
+            <div className="mt-12">
+                <Footer />
+            </div>
 
             {/* Application Letter & Attachments Modal */}
             {letterModalApp && (() => {

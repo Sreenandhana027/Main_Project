@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Building2,
   ArrowRight,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -18,6 +19,8 @@ import { Link } from "react-router-dom";
 import { getAllJobsAPI, getMyApplicationsAPI } from "../../../services/AllAPI";
 import CompanyHeader from "../pages/CompanyHeader";
 import TypeableDropdown from "../../../components/TypeableDropdown";
+import Footer from "../../../components/Footer";
+import { MobileListToggle, useMobileVisibleItems } from "../../../components/ExpandableContent";
 
 export default function CompanyVacancies() {
   const { searchKey, setSearchKey, locationKey, setLocationKey } =
@@ -29,6 +32,7 @@ export default function CompanyVacancies() {
   const [typeFilter, setTypeFilter] = useState("");
   const [workModeFilter, setWorkModeFilter] = useState("");
   const [experienceFilter, setExperienceFilter] = useState("");
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   useEffect(() => {
     const fetchJobs = async () => {
@@ -135,6 +139,15 @@ export default function CompanyVacancies() {
     setExperienceFilter("");
   };
 
+  const {
+    visibleItems: visibleJobs,
+    hasMore: hasMoreJobs,
+    isExpandedAll: isAllJobsVisible,
+    remainingCount: remainingJobsCount,
+    showMore: showMoreJobs,
+    showLess: showLessJobs,
+  } = useMobileVisibleItems(filteredJobs, 5, 5);
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col">
 
@@ -193,7 +206,27 @@ export default function CompanyVacancies() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="flex items-center justify-between gap-2 md:hidden">
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters((prev) => !prev)}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700"
+              >
+                <SlidersHorizontal size={14} className="text-teal-700" />
+                {showMobileFilters ? "Hide More Filters" : "More Filters"}
+              </button>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700"
+                >
+                  <RotateCcw size={12} /> Clear
+                </button>
+              )}
+            </div>
+
+            <div className={`${showMobileFilters ? "grid" : "hidden"} md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5`}>
               <TypeableDropdown
                 options={filterOptions.departments}
                 value={departmentFilter}
@@ -258,8 +291,9 @@ export default function CompanyVacancies() {
             )}
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredJobs.map((job) => {
+            {visibleJobs.map((job) => {
               const isApplied = appliedJobIds.has(String(job._id));
               return (
                 <div
@@ -389,21 +423,21 @@ export default function CompanyVacancies() {
               );
             })}
           </div>
+          <MobileListToggle
+            hasMore={hasMoreJobs}
+            isExpandedAll={isAllJobsVisible}
+            remainingCount={remainingJobsCount}
+            onShowMore={showMoreJobs}
+            onShowLess={showLessJobs}
+            moreLabel="Show more vacancies"
+            lessLabel="Show fewer vacancies"
+          />
+          </>
         )}
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="bg-white border-t border-gray-200 mt-auto w-full">
-        <div className="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
-          <p>PrepVault Career Portal · Verified openings updated in real time</p>
-          <div className="flex items-center gap-5">
-            <span className="text-gray-700 font-medium">Vacancies</span>
-            <Link to="/my-application" className="hover:text-gray-700">
-              Applied jobs
-            </Link>
-          </div>
-        </div>
-      </footer>
+      {/* Unified Footer */}
+      <Footer />
     </div>
   );
 }

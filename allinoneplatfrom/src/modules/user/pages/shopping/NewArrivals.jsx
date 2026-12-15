@@ -6,6 +6,7 @@ import { useCart } from "./context/CartContext";
 import { getFilteredNewArrivalsAPI } from "../../../../services/AllAPI";
 import ModernDropdown from "../../../../components/ModernDropdown";
 import BrandLogo from "../../../../components/BrandLogo";
+import Footer from "../../../../components/Footer";
 import { navigateBack } from "../../../../utils/navigationHistory";
 
 
@@ -306,17 +307,9 @@ export default function NewArrivals() {
       </div>
 
       {/* FOOTER */}
-      <footer className="bg-[#FAF8F4] border-t border-[#AD8A54]/40 mt-20">
-        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row justify-between text-xs text-[#8A8272] uppercase tracking-wide gap-4">
-          <p>© 2026 PrepVault. All rights reserved.</p>
-          <div className="flex gap-6">
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">About</span>
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">Shipping</span>
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">Sustainability</span>
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">Instagram</span>
-          </div>
-        </div>
-      </footer>
+      <div className="mt-20">
+        <Footer />
+      </div>
     </div>
   );
 }

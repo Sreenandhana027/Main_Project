@@ -1,33 +1,32 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    Github,
-    Linkedin,
-    Twitter,
-    Instagram,
-    Mail,
-    Sparkles,
-    ArrowUpRight,
-    Target
-} from "lucide-react";
-import { FaRegHeart } from "react-icons/fa";
+import { ArrowUp, ArrowUpRight, ChevronDown, Mail, ShieldCheck } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 const Footer = () => {
     const navigate = useNavigate();
     const currentYear = new Date().getFullYear();
+    const [openSection, setOpenSection] = useState("Career & Jobs");
 
-    // Centralized Auth Check
     const isLoggedIn = !!(
         localStorage.getItem("userToken") ||
         localStorage.getItem("companyToken")
     );
 
-    // Universal Navigation Handler (Strict)
     const go = (path) => {
-        // Only About and Login routes are public
-        const publicRoutes = ["/about", "/plslogn", "/auth", "/role"];
+        const publicRoutes = [
+            "/",
+            "/intro",
+            "/about",
+            "/contact",
+            "/plslogn",
+            "/auth",
+            "/role",
+            "/logincompany",
+        ];
         if (publicRoutes.includes(path) || isLoggedIn) {
             navigate(path);
+            window.scrollTo(0, 0);
         } else {
             navigate("/plslogn");
         }
@@ -35,123 +34,162 @@ const Footer = () => {
 
     const sections = [
         {
-            title: "Platform",
+            title: "Career & Jobs",
             links: [
+                { name: "Career Hub", path: "/jobhome" },
+                { name: "Open Vacancies", path: "/jobs" },
+                { name: "Applied Jobs", path: "/my-application" },
+                { name: "Company Portal", path: "/logincompany" },
+            ],
+        },
+        {
+            title: "Preparation & Store",
+            links: [
+                { name: "Interview Prep", path: "/inter" },
                 { name: "Aptitude Tests", path: "/aptitude" },
                 { name: "Video Learning", path: "/mainvdo" },
-                { name: "Job Board", path: "/jobs" },
-                { name: "Question Bank", path: "/inter" },
-            ]
+                { name: "PrepVault Store", path: "/shopping" },
+            ],
         },
         {
-            title: "Company",
+            title: "Account & Support",
             links: [
-                { name: "About Us", path: "/about" },
-                { name: "Contact", path: "/contact" },
-                { name: "Tips & Career", path: "/tips" },
-                { name: "Support Center", path: "/plslogn" },
-            ]
+                { name: "Account Settings", path: "/Usersettings" },
+                { name: "Notifications", path: "/notifications" },
+                { name: "Career Tips", path: "/tips" },
+                { name: "Contact Us", path: "/contact" },
+            ],
         },
-        {
-            title: "Legal",
-            links: [
-                { name: "Privacy Policy", path: "/about" },
-                { name: "Terms of Service", path: "/about" },
-                { name: "Cookie Policy", path: "/about" },
-            ]
-        }
     ];
 
     return (
-        <footer className="bg-slate-950 pt-24 pb-12 border-t border-white/5 relative overflow-hidden font-sans">
-            <div className="absolute inset-0 bg-grain opacity-[0.02] pointer-events-none" />
-
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 lg:gap-8 mb-20">
-
-                    {/* Brand Section */}
-                    <div className="lg:col-span-2 space-y-8">
-                        <button onClick={() => go("/home")} className="flex items-center gap-3 bg-transparent border-none cursor-pointer p-0 group text-left">
-                            <div className="w-10 h-10 bg-linear-to-br from-sky-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-sky-500/20 group-hover:scale-110 transition-transform text-white">
-                                <Sparkles size={20} />
-                            </div>
-                            <span className="text-2xl font-black tracking-tighter text-white">
-                                Prep<span className="text-sky-400">Vault</span>
-                            </span>
+        <footer className="bg-white border-t border-slate-200 text-slate-600 w-full mt-auto">
+            <div className="w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-12">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8 border-b border-slate-100">
+                    {/* Brand & Mission */}
+                    <div className="lg:col-span-4 space-y-3 sm:space-y-4">
+                        <button
+                            type="button"
+                            onClick={() => go(isLoggedIn ? "/home" : "/")}
+                            className="inline-flex items-center bg-transparent border-none p-0 cursor-pointer focus:outline-none"
+                        >
+                            <BrandLogo
+                                size={34}
+                                useUserProfile={false}
+                                textClassName="text-xl font-bold tracking-tight text-slate-900"
+                                accentClassName="text-teal-600"
+                            />
                         </button>
-                        <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
-                            The ultimate ecosystem for modern job seekers. Prepare, apply,
-                            and secure your future with PrepVault.
+
+                        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                            Your unified career ecosystem—prepare for interviews, sharpen aptitude, discover verified jobs, and track every application in one place.
                         </p>
-                        <div className="flex items-center gap-4">
-                            {[Linkedin, Github, Twitter, Instagram].map((Icon, i) => (
-                                <a
-                                    key={i}
-                                    href="#"
-                                    className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-slate-400 hover:bg-sky-500/10 hover:text-sky-400 transition-all"
-                                >
-                                    <Icon size={18} />
-                                </a>
-                            ))}
+
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                            <button
+                                type="button"
+                                onClick={() => go("/contact")}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-xs font-medium text-slate-700 hover:text-teal-700 transition-colors cursor-pointer"
+                            >
+                                <Mail className="w-3.5 h-3.5 text-teal-600" />
+                                support@prepvault.com
+                            </button>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[11px] font-semibold text-emerald-700">
+                                <ShieldCheck className="w-3.5 h-3.5" />
+                                Verified Platform
+                            </span>
                         </div>
                     </div>
 
-                    {/* Links Sections */}
-                    {sections.map((section, i) => (
-                        <div key={i} className="space-y-6">
-                            <h4 className="text-sm font-bold uppercase tracking-widest text-white">
-                                {section.title}
-                            </h4>
-                            <ul className="space-y-4 list-none p-0 m-0">
-                                {section.links.map((link, j) => (
-                                    <li key={j}>
-                                        <button
-                                            onClick={() => go(link.path)}
-                                            className="bg-transparent border-none p-0 cursor-pointer text-slate-400 text-sm hover:text-white transition-colors flex items-center gap-1 group text-left"
-                                        >
-                                            {link.name}
-                                            <ArrowUpRight size={12} className="opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-sky-400" />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
+                    {/* Navigation Columns (Accordion on Mobile, 3-Column Grid on Tablet/Desktop) */}
+                    <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-8">
+                        {sections.map((section) => {
+                            const isOpen = openSection === section.title;
+                            return (
+                                <div
+                                    key={section.title}
+                                    className="border border-slate-100 sm:border-none rounded-xl sm:rounded-none px-3.5 py-2.5 sm:p-0 bg-slate-50/50 sm:bg-transparent"
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setOpenSection((prev) =>
+                                                prev === section.title ? "" : section.title
+                                            )
+                                        }
+                                        className="w-full flex items-center justify-between sm:pointer-events-none bg-transparent border-none p-0 text-left"
+                                    >
+                                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                                            {section.title}
+                                        </h4>
+                                        <ChevronDown
+                                            className={`w-4 h-4 text-slate-400 sm:hidden transition-transform ${
+                                                isOpen ? "rotate-180 text-teal-600" : ""
+                                            }`}
+                                        />
+                                    </button>
 
-                    {/* Newsletter Section */}
-                    <div className="lg:col-span-1 space-y-6">
-                        <h4 className="text-sm font-bold uppercase tracking-widest text-white">
-                            Stay Updated
-                        </h4>
-                        <p className="text-slate-400 text-xs leading-relaxed">
-                            Career roadmap updates and hiring alerts for verified students.
-                        </p>
-                        <div className="relative">
-                            <input
-                                type="email"
-                                placeholder="name@email.com"
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-all shadow-2xl"
-                            />
-                            <button className="absolute right-2 top-1.5 w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-white hover:bg-sky-600 transition-colors cursor-pointer border-none p-0">
-                                <Mail size={14} />
-                            </button>
-                        </div>
+                                    <ul
+                                        className={`${
+                                            isOpen ? "grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3 pt-2.5 border-t border-slate-200/70" : "hidden"
+                                        } sm:block sm:space-y-2.5 sm:mt-3.5 sm:pt-0 sm:border-none list-none p-0 m-0`}
+                                    >
+                                        {section.links.map((link) => (
+                                            <li key={link.name}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => go(link.path)}
+                                                    className="group inline-flex items-center gap-1 bg-transparent border-none p-0 text-xs sm:text-sm text-slate-500 hover:text-teal-700 transition-colors cursor-pointer text-left"
+                                                >
+                                                    <span>{link.name}</span>
+                                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-teal-600 hidden sm:inline" />
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">
-                        © {currentYear} PrepVault. All rights reserved.
-                    </p>
-                    <div className="flex items-center gap-8">
-                        <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-                            All Systems Operational
+                <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
+                        <p className="font-medium text-slate-600">
+                            © {currentYear} PrepVault. All rights reserved.
+                        </p>
+                        <span className="hidden sm:inline text-slate-300">·</span>
+                        <span className="inline-flex items-center gap-1.5 text-slate-500">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            All systems operational
                         </span>
-                        <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">
-                            Built with <FaRegHeart size={12}/> in Kerala
-                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <button
+                            type="button"
+                            onClick={() => go("/about")}
+                            className="bg-transparent border-none p-0 text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors cursor-pointer"
+                        >
+                            About
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => go("/contact")}
+                            className="bg-transparent border-none p-0 text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors cursor-pointer"
+                        >
+                            Help & Support
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                            aria-label="Back to top"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                        >
+                            <span>Top</span>
+                            <ArrowUp className="w-3 h-3" />
+                        </button>
                     </div>
                 </div>
             </div>

@@ -7,6 +7,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import Footer from "../../../components/Footer";
 import { getVideosAPI } from "../../../services/AllAPI";
+import { MobileListToggle, useMobileVisibleItems } from "../../../components/ExpandableContent";
 
 export default function VideoMain() {
   const [videos, setVideos] = useState([]);
@@ -37,11 +38,20 @@ export default function VideoMain() {
     return matchesSearch && matchesCategory;
   });
 
+  const {
+    visibleItems: visibleVideos,
+    hasMore: hasMoreVideos,
+    isExpandedAll: isAllVideosVisible,
+    remainingCount: remainingVideosCount,
+    showMore: showMoreVideos,
+    showLess: showLessVideos,
+  } = useMobileVisibleItems(filteredVideos, 4, 4);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-sky-500/30 overflow-x-hidden">
 
       {/* --- PREMIUM HERO SECTION --- */}
-      <div className="relative pt-32 pb-20 px-6 overflow-hidden bg-white border-b border-slate-200">
+      <div className="relative pt-20 sm:pt-32 pb-12 sm:pb-20 px-4 sm:px-6 overflow-hidden bg-white border-b border-slate-200">
         {/* Lightweight Background Mesh (no heavy CSS blur + animate-pulse) */}
         <div
           className="absolute inset-0 -z-10 pointer-events-none"
@@ -136,9 +146,10 @@ export default function VideoMain() {
             <button onClick={() => { setSearch(""); setSelectedCategory("All") }} className="mt-4 text-sky-600 hover:underline text-sm font-bold">Clear all filters</button>
           </motion.div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
             <AnimatePresence mode="popLayout">
-              {filteredVideos.map((video, idx) => (
+              {visibleVideos.map((video, idx) => (
                 <motion.div
                   key={video._id}
                   layout
@@ -199,6 +210,17 @@ export default function VideoMain() {
               ))}
             </AnimatePresence>
           </div>
+          <MobileListToggle
+            hasMore={hasMoreVideos}
+            isExpandedAll={isAllVideosVisible}
+            remainingCount={remainingVideosCount}
+            onShowMore={showMoreVideos}
+            onShowLess={showLessVideos}
+            moreLabel="Show more videos"
+            lessLabel="Show fewer videos"
+            className="mt-8 flex justify-center md:hidden"
+          />
+          </>
         )}
       </main>
 

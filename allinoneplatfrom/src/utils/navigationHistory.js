@@ -1,7 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 const STORAGE_KEY = "pv_nav_stack";
+
+function scrollPageToTop() {
+  if (typeof window === "undefined") return;
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  document.querySelectorAll("main, [data-scroll-top]").forEach((el) => {
+    if (el.scrollTop > 0) el.scrollTop = 0;
+  });
+}
 
 function readStack() {
   try {
@@ -24,6 +34,22 @@ function writeStack(stack) {
 export function HistoryTracker() {
   const location = useLocation();
   const navigationType = useNavigationType();
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    scrollPageToTop();
+    const rafId = window.requestAnimationFrame(() => scrollPageToTop());
+    const timerId = window.setTimeout(() => scrollPageToTop(), 60);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const idx = typeof window.history.state?.idx === "number" ? window.history.state.idx : 0;

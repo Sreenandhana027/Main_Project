@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import {
   Sparkles, Brain, Briefcase, Shirt, MessageSquare,
   Rocket, Award, CheckCircle2, ChevronRight, Zap,
@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import Footer from "../../../components/Footer";
 import Homeheader from "../components/Homeheader";
+import { ExpandableText, MobileListToggle, useIsMobile } from "../../../components/ExpandableContent";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Link } from "react-router-dom";
@@ -57,7 +58,12 @@ const TipCard = ({ tip, index, accentColor, accentLight, accentDark }) => {
         </h3>
 
         {/* Desc */}
-        <p className="text-sm text-gray-500 leading-relaxed">{tip.desc}</p>
+        <ExpandableText
+          text={tip.desc}
+          previewChars={90}
+          className="text-sm text-gray-500 leading-relaxed"
+          buttonClassName="text-amber-700 hover:text-amber-800"
+        />
 
         {/* Bottom hover line */}
         <div
@@ -102,7 +108,12 @@ const FeaturedCard = ({ tip, accentColor, accentLight, accentDark }) => (
         >
           {tip.title}
         </h3>
-        <p className="text-white/55 leading-relaxed text-sm md:text-base">{tip.desc}</p>
+        <ExpandableText
+          text={tip.desc}
+          previewChars={105}
+          className="text-white/65 leading-relaxed text-sm md:text-base"
+          buttonClassName="text-amber-400 hover:text-amber-300"
+        />
       </div>
     </div>
   </div>
@@ -117,6 +128,8 @@ const palette = {
 };
 
 const Tips = () => {
+  const isMobile = useIsMobile();
+  const [expandedTipCats, setExpandedTipCats] = useState({});
   const heroRef = useRef(null);
   const heroImgRef = useRef(null);
   const heroTextRef = useRef(null);
@@ -364,9 +377,14 @@ const Tips = () => {
       </section>
 
       {/* ── TIP SECTIONS ── */}
-      <div className="max-w-7xl mx-auto px-6 pb-32 space-y-32">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-20 sm:pb-32 space-y-16 sm:space-y-32">
         {tipCategories.map((cat, catIdx) => {
           const pal = palette[cat.id];
+          const regularTips = cat.tips.slice(1);
+          const isCatExpanded = !!expandedTipCats[cat.id];
+          const shownRegularTips =
+            isMobile && !isCatExpanded ? regularTips.slice(0, 2) : regularTips;
+          const remainingTipsCount = Math.max(0, regularTips.length - shownRegularTips.length);
           return (
             <section key={cat.id}>
               {/* Section header */}
@@ -417,7 +435,7 @@ const Tips = () => {
 
               {/* Regular grid — tips 1–5 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {cat.tips.slice(1).map((tip, i) => (
+                {shownRegularTips.map((tip, i) => (
                   <TipCard
                     key={i}
                     tip={tip}
@@ -428,6 +446,21 @@ const Tips = () => {
                   />
                 ))}
               </div>
+              {isMobile && regularTips.length > 2 && (
+                <MobileListToggle
+                  hasMore={remainingTipsCount > 0}
+                  isExpandedAll={isCatExpanded}
+                  remainingCount={remainingTipsCount}
+                  onShowMore={() =>
+                    setExpandedTipCats((prev) => ({ ...prev, [cat.id]: true }))
+                  }
+                  onShowLess={() =>
+                    setExpandedTipCats((prev) => ({ ...prev, [cat.id]: false }))
+                  }
+                  moreLabel="Show all tips"
+                  lessLabel="Show fewer tips"
+                />
+              )}
             </section>
           );
         })}

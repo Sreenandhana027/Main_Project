@@ -5,6 +5,7 @@ import { useWishlist } from "./context/WishlistContext";
 import { useEffect, useRef, useState } from "react";
 import { getProductsAPI } from "../../../../services/AllAPI";
 import BrandLogo from "../../../../components/BrandLogo";
+import Footer from "../../../../components/Footer";
 import { navigateBack } from "../../../../utils/navigationHistory";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -355,7 +356,7 @@ export default function ShoppingHome() {
       </header>
 
       {/* HERO */}
-      <section className="relative h-[90vh] bg-[#1E2A38] text-white overflow-hidden">
+      <section className="relative min-h-[75vh] sm:h-[90vh] py-16 sm:py-0 bg-[#1E2A38] text-white overflow-hidden flex items-center">
         <img
           ref={heroImgRef}
           src="https://lh3.googleusercontent.com/aida-public/AB6AXuApfkFcRj2ZXDc0cGmZqom3eKTBJ9W1j-bilMCChvWNyMqqSeZuw5badxNglS4l9WPtV8UfhrwJ1L4WK_KNCEkAKOwbzMId0tD3hcXjI3Nmx6ytaU724MTIjlqV91kysw0D_c8xmY5W1DNFiegOxtnEWox2RODasJurxqV6QkQM7H-Z39012hjFf2RUSySFD6AcyezVSToz2vsoBgXDm_13M6f1cFhvBqmw3xi5j6it1dUt6L4w8L4htkSMIHjN0aeZwVVfyAiU_6SJ"
@@ -369,7 +370,7 @@ export default function ShoppingHome() {
           <p ref={heroEyebrowRef} className="tracking-[0.35em] text-xs mb-4 text-[#D9C6A0] uppercase opacity-0">
             PrepVault — Est. Atelier
           </p>
-          <h1 ref={heroTextRef} className="font-display text-6xl md:text-7xl italic mb-5 opacity-0 leading-[1.05]">
+          <h1 ref={heroTextRef} className="font-display text-4xl sm:text-6xl md:text-7xl italic mb-5 opacity-0 leading-[1.05]">
             Dress for Success
           </h1>
           <div
@@ -377,11 +378,11 @@ export default function ShoppingHome() {
             className="h-[1.5px] w-24 bg-[#AD8A54] mb-6"
             style={{ transform: "scaleX(0)" }}
           />
-          <p ref={heroSubRef} className="max-w-xl text-[15px] leading-relaxed text-[#EDE7DA] opacity-0 mb-9">
+          <p ref={heroSubRef} className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#EDE7DA] opacity-0 mb-8 sm:mb-9">
             Shop professional formal wear, interview outfits, and essential accessories
             designed to help you look confident and make a powerful first impression.
           </p>
-          <div ref={heroBtnRef} className="flex gap-4 opacity-0">
+          <div ref={heroBtnRef} className="flex flex-wrap gap-3 sm:gap-4 opacity-0">
             <button type="button" className="btn-primary px-7 py-3 text-[13px] tracking-widest uppercase">
               Shop Collection
             </button>
@@ -419,16 +420,16 @@ export default function ShoppingHome() {
                   ref={(el) => (categoryCardsRef.current[index] = el)}
                   className="cat-card-frame relative group overflow-hidden cursor-pointer opacity-0 bg-[#FFFFFF]"
                 >
-                  <div className="overflow-hidden h-[500px]">
+                  <div className="overflow-hidden h-72 sm:h-[420px] lg:h-[500px]">
                     <img
                       src={c.img}
                       className="h-full w-full object-cover group-hover:scale-[1.06] transition-transform duration-[1400ms] ease-out"
                     />
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E2A38]/70 via-[#1E2A38]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  <div className="absolute bottom-10 left-8 translate-y-3 group-hover:translate-y-0 transition-transform duration-500">
-                    <p className="text-white font-display text-3xl italic tracking-tight">{c.title}</p>
-                    <p className="text-[#D9C6A0] text-[11px] uppercase tracking-[0.25em] mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1E2A38]/75 via-[#1E2A38]/15 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-700" />
+                  <div className="absolute bottom-6 sm:bottom-10 left-6 sm:left-8 sm:translate-y-3 sm:group-hover:translate-y-0 transition-transform duration-500">
+                    <p className="text-white font-display text-2xl sm:text-3xl italic tracking-tight">{c.title}</p>
+                    <p className="text-[#D9C6A0] text-[11px] uppercase tracking-[0.25em] mt-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500">
                       Shop Collection
                     </p>
                   </div>
@@ -448,51 +449,9 @@ export default function ShoppingHome() {
       </section>
 
       {/* FOOTER */}
-      <footer ref={footerRef} className="bg-[#FAF8F4] text-[#3E4954] border-t border-[#AD8A54]/40 mt-20 opacity-0">
-        <div className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
-          <div>
-            <h2 className="font-display italic text-2xl text-[#1E2A38] mb-4">PrepVault</h2>
-            <p className="text-sm text-[#6B7480] leading-relaxed">
-              Elevated essentials for the contemporary individual. Crafted with intention and sustainable principles.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-medium mb-4 text-[11px] tracking-[0.25em] uppercase text-[#1E2A38]">Collections</h3>
-            <ul className="space-y-2 text-sm text-[#6B7480]">
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">New Arrivals</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Essentials</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Limited Edition</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Accessories</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-medium mb-4 text-[11px] tracking-[0.25em] uppercase text-[#1E2A38]">Company</h3>
-            <ul className="space-y-2 text-sm text-[#6B7480]">
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Sustainability</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Editorial</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Stores</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Careers</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-medium mb-4 text-[11px] tracking-[0.25em] uppercase text-[#1E2A38]">Support</h3>
-            <ul className="space-y-2 text-sm text-[#6B7480]">
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Shipping & Returns</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Size Guide</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Track Order</li>
-              <li className="hover:text-[#AD8A54] transition-colors cursor-pointer w-fit">Contact Us</li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-[#E7E2D6] py-6 px-6 text-xs text-[#8A8272] flex flex-col md:flex-row justify-between max-w-7xl mx-auto">
-          <p>© 2024 PrepVault. All rights reserved.</p>
-          <div className="flex gap-6 mt-3 md:mt-0">
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">Terms</span>
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">Privacy</span>
-            <span className="hover:text-[#AD8A54] transition-colors cursor-pointer">Cookies</span>
-          </div>
-        </div>
-      </footer>
+      <div ref={footerRef} className="mt-20 opacity-0">
+        <Footer />
+      </div>
     </div>
   );
 }

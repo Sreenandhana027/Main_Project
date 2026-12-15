@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
+import Footer from "../../../components/Footer";
 import { searchContext } from "../../../context/SearchContextShare";
 import { getAllJobsAPI } from "../../../services/AllAPI";
 import { navigateBack } from "../../../utils/navigationHistory";
@@ -310,20 +311,8 @@ export default function JobHome() {
         )}
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="bg-white border-t border-gray-200 mt-auto w-full">
-        <div className="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
-          <p>PrepVault Career Portal · Transparent compensation on every listing</p>
-          <div className="flex items-center gap-5">
-            <Link to="/jobs" className="hover:text-gray-700">
-              Vacancies
-            </Link>
-            <Link to="/my-application" className="hover:text-gray-700">
-              Applied jobs
-            </Link>
-          </div>
-        </div>
-      </footer>
+      {/* Unified Footer */}
+      <Footer />
     </div>
   );
 }

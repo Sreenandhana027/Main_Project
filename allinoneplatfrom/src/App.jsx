@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import './App.css';
 import { Toaster } from "react-hot-toast";
 import Preloader from './components/Preloader';
 import AdminPreloader from './modules/admin/components/AdminPreloader.jsx';

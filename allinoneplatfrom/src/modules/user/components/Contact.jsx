@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ModernDropdown from "../../../components/ModernDropdown";
 import BrandLogo from "../../../components/BrandLogo";
+import Footer from "../../../components/Footer";
 
 const SUBJECT_OPTIONS = [
     { value: "interview", label: "Interview coaching" },
@@ -294,6 +295,9 @@ const Contact = () => {
                         </button>
                     </div>
                 </div>
+            </div>
+            <div style={{ marginTop: "64px" }}>
+                <Footer />
             </div>
         </div>
     );

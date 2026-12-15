@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import BrandLogo from "../../../components/BrandLogo";
+import Footer from "../../../components/Footer";
 import { navigateBack } from "../../../utils/navigationHistory";
+import { ExpandableText, MobileListToggle, useMobileVisibleItems } from "../../../components/ExpandableContent";
 import {
   fetchUserNotifications,
   markAllUserNotificationsRead,
@@ -53,6 +55,15 @@ export default function Notifications() {
   const displayedNotifications =
     activeTab === "history" ? historyNotifications : unreadNotifications;
 
+  const {
+    visibleItems: visibleNotifications,
+    hasMore: hasMoreNotifs,
+    isExpandedAll: isAllNotifsVisible,
+    remainingCount: remainingNotifsCount,
+    showMore: showMoreNotifs,
+    showLess: showLessNotifs,
+  } = useMobileVisibleItems(displayedNotifications, 5, 5);
+
   const handleMarkOneRead = async (notif, e) => {
     if (e) e.stopPropagation();
     if (notif.isRead) return;
@@ -77,7 +88,7 @@ export default function Notifications() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900 pb-20">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900 flex flex-col">
       {/* Top Navbar with Logo & Back Button */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs w-full">
         <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
@@ -104,7 +115,7 @@ export default function Notifications() {
         </div>
       </header>
 
-      <main className="w-full px-4 sm:px-8 lg:px-12 pt-10">
+      <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 pt-10 pb-16">
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-gray-200">
           <div>
@@ -206,8 +217,9 @@ export default function Notifications() {
             )}
           </div>
         ) : (
+          <>
           <div className="space-y-4">
-            {displayedNotifications.map((notif) => (
+            {visibleNotifications.map((notif) => (
               <div
                 key={notif._id}
                 onClick={() => handleOpenNotification(notif)}
@@ -248,9 +260,11 @@ export default function Notifications() {
                         )}
                       </div>
 
-                      <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">
-                        {notif.message}
-                      </p>
+                      <ExpandableText
+                        text={notif.message}
+                        previewChars={115}
+                        className="text-sm text-gray-600 mt-1.5 leading-relaxed"
+                      />
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
                         {notif.companyName && (
@@ -310,8 +324,19 @@ export default function Notifications() {
               </div>
             ))}
           </div>
+          <MobileListToggle
+            hasMore={hasMoreNotifs}
+            isExpandedAll={isAllNotifsVisible}
+            remainingCount={remainingNotifsCount}
+            onShowMore={showMoreNotifs}
+            onShowLess={showLessNotifs}
+            moreLabel="Show more notifications"
+            lessLabel="Show fewer notifications"
+          />
+          </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

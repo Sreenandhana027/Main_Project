@@ -21,7 +21,9 @@ import {
 } from "lucide-react";
 import { getMyApplicationsAPI, getSingleJobAPI } from "../../../services/AllAPI";
 import CompanyHeader from "./CompanyHeader";
+import Footer from "../../../components/Footer";
 import { navigateBack } from "../../../utils/navigationHistory";
+import { ExpandableText, useIsMobile } from "../../../components/ExpandableContent";
 
 const JobDetails = () => {
     const { id } = useParams();
@@ -30,6 +32,9 @@ const JobDetails = () => {
     const [loading, setLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
     const [alreadyApplied, setAlreadyApplied] = useState(false);
+    const [showAllSkills, setShowAllSkills] = useState(false);
+    const [showAllBenefits, setShowAllBenefits] = useState(false);
+    const isMobile = useIsMobile();
 
     useEffect(() => {
         let active = true;
@@ -225,48 +230,74 @@ const JobDetails = () => {
                                 </h2>
                             </div>
                             <div className="bg-gray-50 rounded-xl p-5 sm:p-6 border border-gray-200">
-                                <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-[15px]">
-                                    {job.description}
-                                </p>
+                                <ExpandableText
+                                    text={job.description}
+                                    previewChars={210}
+                                    className="text-gray-700 leading-relaxed whitespace-pre-wrap text-sm sm:text-[15px]"
+                                />
                             </div>
                         </section>
 
-                        {Array.isArray(job.skills) && job.skills.length > 0 && (
-                            <section className="mt-7">
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3">
-                                    Required Skills
-                                </h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {job.skills.map((skill) => (
-                                        <span
-                                            key={skill}
-                                            className="px-3.5 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-semibold"
+                        {Array.isArray(job.skills) && job.skills.length > 0 && (() => {
+                            const visibleSkills = isMobile && !showAllSkills ? job.skills.slice(0, 5) : job.skills;
+                            return (
+                                <section className="mt-7">
+                                    <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3">
+                                        Required Skills
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {visibleSkills.map((skill) => (
+                                            <span
+                                                key={skill}
+                                                className="px-3.5 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-semibold"
+                                            >
+                                                {skill}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    {isMobile && job.skills.length > 5 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowAllSkills((p) => !p)}
+                                            className="mt-2.5 text-xs font-semibold text-teal-700 hover:text-teal-800"
                                         >
-                                            {skill}
-                                        </span>
-                                    ))}
-                                </div>
-                            </section>
-                        )}
+                                            {showAllSkills ? "Show fewer skills" : `+ ${job.skills.length - 5} more skills`}
+                                        </button>
+                                    )}
+                                </section>
+                            );
+                        })()}
 
-                        {Array.isArray(job.benefits) && job.benefits.length > 0 && (
-                            <section className="mt-7">
-                                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-1.5">
-                                    <Sparkles size={14} className="text-teal-600" />
-                                    Benefits & Perks
-                                </h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {job.benefits.map((benefit) => (
-                                        <span
-                                            key={benefit}
-                                            className="px-3.5 py-1.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-semibold"
+                        {Array.isArray(job.benefits) && job.benefits.length > 0 && (() => {
+                            const visibleBenefits = isMobile && !showAllBenefits ? job.benefits.slice(0, 4) : job.benefits;
+                            return (
+                                <section className="mt-7">
+                                    <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3 flex items-center gap-1.5">
+                                        <Sparkles size={14} className="text-teal-600" />
+                                        Benefits & Perks
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {visibleBenefits.map((benefit) => (
+                                            <span
+                                                key={benefit}
+                                                className="px-3.5 py-1.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-semibold"
+                                            >
+                                                {benefit}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    {isMobile && job.benefits.length > 4 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowAllBenefits((p) => !p)}
+                                            className="mt-2.5 text-xs font-semibold text-indigo-700 hover:text-indigo-800"
                                         >
-                                            {benefit}
-                                        </span>
-                                    ))}
-                                </div>
-                            </section>
-                        )}
+                                            {showAllBenefits ? "Show fewer benefits" : `+ ${job.benefits.length - 4} more benefits`}
+                                        </button>
+                                    )}
+                                </section>
+                            );
+                        })()}
                     </div>
                 </div>
 
@@ -382,6 +413,7 @@ const JobDetails = () => {
                     </div>
                 </div>
             </main>
+            <Footer />
         </div>
     );
 };
