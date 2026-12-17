@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Camera, Eye, EyeOff, FileText, Lock, ShieldCheck, User, CheckCircle2 } from "lucide-react";
+import { Camera, Eye, EyeOff, FileText, Lock, ShieldCheck, Trash2, User, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import AdminPageHeader from "../../admin/components/AdminPageHeader";
@@ -12,6 +12,7 @@ function Settings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [confirmSave, setConfirmSave] = useState(false);
+  const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [adminDetails, setAdminDetails] = useState({
     username: "",
@@ -44,6 +45,8 @@ function Settings() {
         setPreview(
           result.data.profile ? `${serverURL}/uploads/${result.data.profile}` : ""
         );
+        localStorage.setItem("admin", JSON.stringify(result.data));
+        window.dispatchEvent(new Event("storage"));
       }
     } catch (err) {
       console.log("Get admin error:", err);
@@ -94,6 +97,10 @@ function Settings() {
         Authorization: `Bearer ${token}`,
       });
       if (result.status === 200) {
+        if (result.data?.updatedAdmin) {
+          localStorage.setItem("admin", JSON.stringify(result.data.updatedAdmin));
+          window.dispatchEvent(new Event("storage"));
+        }
         if (!result.data?.message) {
           toast.success("Profile updated successfully");
         }
@@ -102,6 +109,40 @@ function Settings() {
       }
     } catch (err) {
       console.log("Update error:", err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setConfirmRemovePhoto(false);
+    if (!token) {
+      toast.error("Admin session expired. Please sign in again.");
+      return;
+    }
+    const reqBody = new FormData();
+    reqBody.append("username", (adminDetails.username || "Admin").trim());
+    reqBody.append("bio", adminDetails.bio || "");
+    reqBody.append("removeProfile", "true");
+
+    setSaving(true);
+    try {
+      const result = await UpdateUserAPI(reqBody, {
+        Authorization: `Bearer ${token}`,
+      });
+      if (result.status === 200) {
+        setPreview("");
+        setAdminDetails((prev) => ({ ...prev, profile: "" }));
+        if (result.data?.updatedAdmin) {
+          localStorage.setItem("admin", JSON.stringify(result.data.updatedAdmin));
+          window.dispatchEvent(new Event("storage"));
+        }
+        toast.success("Admin profile photo removed");
+        getAdmin(token);
+      }
+    } catch (err) {
+      console.log("Remove admin photo error:", err);
+      toast.error("Could not remove profile photo");
     } finally {
       setSaving(false);
     }
@@ -183,6 +224,16 @@ function Settings() {
                   onChange={handleFileUpload}
                 />
               </label>
+              {preview && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmRemovePhoto(true)}
+                  disabled={saving}
+                  className="mt-2.5 w-full inline-flex items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 px-4 py-2 text-xs font-semibold text-rose-300 transition disabled:opacity-50"
+                >
+                  <Trash2 size={14} /> Remove Profile Photo
+                </button>
+              )}
               <p className="text-[11px] text-zinc-500 mt-2">
                 Supports PNG, JPG, WEBP
               </p>
@@ -324,6 +375,18 @@ function Settings() {
           setConfirmSave(false);
           handleUpdate();
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmRemovePhoto}
+        variant="dark"
+        tone="danger"
+        icon="trash"
+        title="Remove admin profile photo?"
+        message="Your current profile picture will be removed and your initials will be displayed instead."
+        confirmText="Yes, Remove"
+        onCancel={() => setConfirmRemovePhoto(false)}
+        onConfirm={handleRemovePhoto}
       />
     </div>
   );

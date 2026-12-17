@@ -8,9 +8,9 @@ import { LiaVideoSolid } from "react-icons/lia";
 import { Building2, Menu, X } from "lucide-react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../../../components/ConfirmDialog";
+import BrandLogo from "../../../components/BrandLogo";
 import {
   RiDashboardLine,
-  RiShieldKeyholeLine,
   RiMenuFoldLine,
   RiMenuUnfoldLine,
   RiLogoutBoxRLine,
@@ -87,40 +87,24 @@ export default function AdminSidebar({ collapsed, setCollapsed, mobileOpen, setM
           alignItems: "center",
           justifyContent: isCompact ? "center" : "space-between",
           gap: 10,
-          padding: "4px 8px 20px",
+          padding: "4px 8px 18px",
           borderBottom: "1px solid rgba(255,255,255,0.06)",
           marginBottom: 8,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              background: "#7c3aed",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <RiShieldKeyholeLine color="#fff" size={15} />
-          </div>
-          {!isCompact && (
-            <span
-              style={{
-                fontWeight: 700,
-                fontSize: 14,
-                letterSpacing: "-0.2px",
-                color: "#fff",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Admin Panel
-            </span>
-          )}
-        </div>
+        <Link
+          to="/adminDash"
+          onClick={() => mobileOpen && setMobileOpen(false)}
+          style={{ display: "flex", alignItems: "center", textDecoration: "none", minWidth: 0 }}
+        >
+          <BrandLogo
+            size={30}
+            showLabel={!isCompact}
+            profileSource="admin"
+            textClassName="text-base font-bold tracking-tight text-white whitespace-nowrap"
+            accentClassName="text-violet-400"
+          />
+        </Link>
         {mobileOpen && (
           <button
             type="button"
@@ -238,12 +222,12 @@ export default function AdminSidebar({ collapsed, setCollapsed, mobileOpen, setM
 
   return (
     <>
-      {/* Desktop Static Sidebar */}
+      {/* Desktop Static Fixed Sidebar */}
       <aside
-        className="hidden md:flex"
+        className="hidden md:flex fixed top-0 left-0 bottom-0"
         style={{
           width: collapsed ? 64 : 216,
-          minHeight: "100vh",
+          height: "100vh",
           background: "#131316",
           borderRight: "1px solid rgba(255,255,255,0.06)",
           flexDirection: "column",
@@ -251,9 +235,6 @@ export default function AdminSidebar({ collapsed, setCollapsed, mobileOpen, setM
           gap: 4,
           transition: "width 0.2s ease",
           flexShrink: 0,
-          position: "sticky",
-          top: 0,
-          height: "100vh",
           overflowY: "auto",
           overflowX: "hidden",
           zIndex: 30,
@@ -325,7 +306,11 @@ export function AdminLayout({ children }) {
         setMobileOpen={setMobileOpen}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div
+        className={`flex-1 min-w-0 flex flex-col transition-[padding] duration-200 ${
+          collapsed ? "md:pl-[64px]" : "md:pl-[216px]"
+        }`}
+      >
         {/* Mobile Top Bar for toggling sidebar */}
         <div className="flex md:hidden items-center justify-between px-4 py-3 bg-[#131316] border-b border-white/10 sticky top-0 z-20">
           <button
@@ -335,7 +320,12 @@ export function AdminLayout({ children }) {
           >
             <Menu size={16} /> Menu
           </button>
-          <span className="text-sm font-bold text-white">Admin Panel</span>
+          <BrandLogo
+            size={28}
+            profileSource="admin"
+            textClassName="text-sm font-bold tracking-tight text-white"
+            accentClassName="text-violet-400"
+          />
         </div>
 
         <div className="flex-1 min-w-0">{children || <Outlet />}</div>

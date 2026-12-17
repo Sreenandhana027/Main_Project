@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Info, LogOut, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -94,7 +95,7 @@ export default function ConfirmDialog({
     return <AlertTriangle size={19} />;
   };
 
-  return (
+  const dialogContent = (
     <AnimatePresence>
       {open && (
         <motion.div
@@ -103,7 +104,7 @@ export default function ConfirmDialog({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onCancel}
-          className={`fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-sm ${
+          className={`fixed inset-0 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm ${
             isDark ? "bg-black/75" : "bg-[#1F1618]/55"
           }`}
         >
@@ -203,4 +204,9 @@ export default function ConfirmDialog({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(dialogContent, document.body);
+  }
+  return dialogContent;
 }

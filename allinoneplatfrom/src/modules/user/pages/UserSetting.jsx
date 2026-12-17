@@ -18,6 +18,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Trash2,
   User,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -38,6 +39,7 @@ function UserSettings() {
   const [isLoading, setIsLoading] = useState(false);
   const [confirmSave, setConfirmSave] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false);
   const [copiedField, setCopiedField] = useState("");
   const [savedSnapshot, setSavedSnapshot] = useState(null);
   const objectUrlRef = useRef(null);
@@ -165,6 +167,56 @@ function UserSettings() {
       if (!err?.response?.data?.message && typeof err?.response?.data !== "string") {
         errorToast("Profile update failed");
       }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const hasProfilePhoto = Boolean(preview || userDetails.profile);
+
+  const handleRequestRemovePhoto = () => {
+    if (userDetails.profile instanceof File && !savedSnapshot?.profile) {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
+      setPreview("");
+      setUserDetails((prev) => ({ ...prev, profile: "" }));
+      return;
+    }
+    setConfirmRemovePhoto(true);
+  };
+
+  const handleConfirmRemovePhoto = async () => {
+    setConfirmRemovePhoto(false);
+    if (!token) return errorToast("Authentication token not found");
+    setIsLoading(true);
+
+    const reqBody = new FormData();
+    reqBody.append("username", (userDetails.username || "").trim());
+    reqBody.append("email", (userDetails.email || "").trim());
+    reqBody.append("phone", (userDetails.phone || "").trim());
+    reqBody.append("removeProfile", "true");
+
+    const reqHeader = {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "multipart/form-data",
+    };
+
+    try {
+      const result = await UpdateUserProfileAPI(reqBody, reqHeader);
+      if (result.status === 200) {
+        if (objectUrlRef.current) {
+          URL.revokeObjectURL(objectUrlRef.current);
+          objectUrlRef.current = null;
+        }
+        setPreview("");
+        successToast("Profile photo removed", { id: "remove-photo" });
+        await getUser(token);
+      }
+    } catch (err) {
+      console.error("Remove photo error:", err);
+      errorToast("Could not remove profile photo");
     } finally {
       setIsLoading(false);
     }
@@ -351,6 +403,17 @@ function UserSettings() {
                         accept="image/*"
                       />
                     </label>
+                    {hasProfilePhoto && (
+                      <button
+                        type="button"
+                        onClick={handleRequestRemovePhoto}
+                        disabled={isLoading}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#7A1C24]/40 hover:bg-[#7A1C24] border border-[#E8C9CE]/25 text-xs font-semibold text-[#FFE4E8] transition-colors disabled:opacity-45"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Remove Photo
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={handleReset}
@@ -640,6 +703,18 @@ function UserSettings() {
           confirmText="Yes, Logout"
           onCancel={() => setConfirmLogout(false)}
           onConfirm={handleConfirmLogout}
+        />
+
+        <ConfirmDialog
+          open={confirmRemovePhoto}
+          variant="light"
+          tone="danger"
+          icon="trash"
+          title="Remove profile photo?"
+          message="Your custom photo will be deleted and the navbar will revert to the default PrepVault emblem."
+          confirmText="Yes, Remove"
+          onCancel={() => setConfirmRemovePhoto(false)}
+          onConfirm={handleConfirmRemovePhoto}
         />
       </div>
     </MotionConfig>

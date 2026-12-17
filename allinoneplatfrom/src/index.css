@@ -13,7 +13,7 @@
 }
 
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -40,7 +40,7 @@ body {
     #f5f2eb;
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-pointer {

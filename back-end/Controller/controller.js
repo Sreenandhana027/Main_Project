@@ -316,22 +316,32 @@ exports.updateUserProfile = async (req, res) => {
         const user = await User.findOne({ email }); // find by email
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const { username, email: newEmail, phone } = req.body;
+        const { username, email: newEmail, phone, removeProfile } = req.body;
         if (username) user.username = username;
         if (newEmail) user.email = newEmail;
-        if (phone) user.phone = phone;
+        if (phone !== undefined) user.phone = phone;
+
+        const shouldRemoveProfile = removeProfile === "true" || removeProfile === true;
 
         // handle profile image
         if (req.file) {
-            if (user.profile) {
+            if (user.profile && !String(user.profile).startsWith("http")) {
                 const oldPath = path.join(__dirname, "..", "uploads", user.profile);
                 if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
             }
             user.profile = req.file.filename;
+        } else if (shouldRemoveProfile) {
+            if (user.profile && !String(user.profile).startsWith("http")) {
+                const oldPath = path.join(__dirname, "..", "uploads", user.profile);
+                if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            }
+            user.profile = "";
         }
 
         await user.save();
-        res.status(200).json({ message: "Profile updated successfully", data: user });
+        const safeUser = user.toObject();
+        delete safeUser.password;
+        res.status(200).json({ message: "Profile updated successfully", data: safeUser });
     } catch (err) {
         console.error("Update user error:", err);
         res.status(500).json({ message: "Server error" });
@@ -417,13 +427,14 @@ exports.updateShoppingProfile = async (req, res) => {
 exports.updateAdmin = async (req, res) => {
     console.log("inside update Admin");
 
-    const { username, password, bio } = req.body;
+    const { username, password, bio, removeProfile } = req.body;
     const email = req.payload; //* from middleware
 
     console.log("File uploaded:", req.file);
     console.log("Body received:", req.body);
 
     const updateProfile = req.file ? req.file.filename : undefined;
+    const shouldRemoveProfile = removeProfile === "true" || removeProfile === true;
 
     try {
         let existingAdmin =
@@ -466,7 +477,17 @@ exports.updateAdmin = async (req, res) => {
             existingAdmin.password = hashedPassword;
         }
         if (updateProfile) {
+            if (existingAdmin.profile && !String(existingAdmin.profile).startsWith("http")) {
+                const oldPath = path.join(__dirname, "..", "uploads", existingAdmin.profile);
+                if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            }
             existingAdmin.profile = updateProfile;
+        } else if (shouldRemoveProfile) {
+            if (existingAdmin.profile && !String(existingAdmin.profile).startsWith("http")) {
+                const oldPath = path.join(__dirname, "..", "uploads", existingAdmin.profile);
+                if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            }
+            existingAdmin.profile = "";
         }
 
         await existingAdmin.save();

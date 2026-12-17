@@ -10,8 +10,15 @@ function resolveProfileImage(profile) {
   return `${serverURL}/uploads/${profile}`;
 }
 
-function getStoredUserProfile() {
+function getStoredProfileBySource(source = "user") {
   try {
+    if (source === "admin") {
+      if (!localStorage.getItem("adminToken")) return null;
+      const rawAdmin = localStorage.getItem("admin");
+      if (!rawAdmin) return null;
+      const parsedAdmin = JSON.parse(rawAdmin);
+      return resolveProfileImage(parsedAdmin?.profile);
+    }
     if (!localStorage.getItem("userToken")) return null;
     const raw = localStorage.getItem("user");
     if (!raw) return null;
@@ -27,21 +34,23 @@ export default function BrandLogo({
   textClassName = "text-xl font-bold tracking-tight text-gray-900",
   accentClassName = "",
   label = "PrepVault",
+  showLabel = true,
   className = "",
   profileUrl,
   useUserProfile = true,
+  profileSource = "user",
 }) {
   const [storedProfile, setStoredProfile] = useState(() =>
-    useUserProfile ? getStoredUserProfile() : null
+    useUserProfile ? getStoredProfileBySource(profileSource) : null
   );
 
   useEffect(() => {
     if (!useUserProfile) return;
-    const syncProfile = () => setStoredProfile(getStoredUserProfile());
+    const syncProfile = () => setStoredProfile(getStoredProfileBySource(profileSource));
     syncProfile();
     window.addEventListener("storage", syncProfile);
     return () => window.removeEventListener("storage", syncProfile);
-  }, [useUserProfile]);
+  }, [useUserProfile, profileSource]);
 
   const resolvedOverride = profileUrl ? resolveProfileImage(profileUrl) : null;
   const imgSrc = (useUserProfile ? resolvedOverride || storedProfile : null) || logoImg;
@@ -51,7 +60,7 @@ export default function BrandLogo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <img
         src={imgSrc}
-        alt={isProfilePhoto ? "User Profile" : "PrepVault Logo"}
+        alt={isProfilePhoto ? "Profile" : "PrepVault Logo"}
         width={size}
         height={size}
         onError={(e) => {
@@ -66,15 +75,17 @@ export default function BrandLogo({
         }
         style={{ width: size, height: size }}
       />
-      <span className={textClassName}>
-        {label === "PrepVault" ? (
-          <>
-            Prep<span className={accentClassName}>Vault</span>
-          </>
-        ) : (
-          label
-        )}
-      </span>
+      {showLabel && (
+        <span className={textClassName}>
+          {label === "PrepVault" ? (
+            <>
+              Prep<span className={accentClassName}>Vault</span>
+            </>
+          ) : (
+            label
+          )}
+        </span>
+      )}
     </span>
   );
 }
