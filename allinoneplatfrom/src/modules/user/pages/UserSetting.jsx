@@ -217,8 +217,8 @@ function UserSettings() {
       <div className="min-h-screen bg-[#F5F2EB] text-[#1F1618] flex flex-col overflow-x-hidden">
         {/* Full-Width Sticky Navbar */}
         <header className="bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
-          <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="w-full px-3.5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => navigateBack(navigate, "/home")}
@@ -228,10 +228,10 @@ function UserSettings() {
                 <ArrowLeft className="w-4 h-4" />
               </button>
 
-              <Link to="/home" className="focus:outline-none">
+              <Link to="/home" className="focus:outline-none truncate">
                 <BrandLogo
-                  size={34}
-                  textClassName="text-xl sm:text-2xl font-bold tracking-tight text-[#1F1618]"
+                  size={30}
+                  textClassName="text-lg sm:text-2xl font-bold tracking-tight text-[#1F1618]"
                   accentClassName="text-[#7A1C24]"
                 />
               </Link>

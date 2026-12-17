@@ -140,18 +140,18 @@ const Homeheader = () => {
         <header
             className={`fixed top-0 left-0 right-0 z-1000 transition-colors duration-300 ${scrolled
                 ? "py-3 bg-[#1F1618]/95 backdrop-blur-md border-b border-[#3D2D31] shadow-xl shadow-black/20"
-                : "py-6 bg-[#FFFDF9]/90 backdrop-blur-sm border-b border-[#E4DEC9] shadow-sm"
+                : "py-3.5 sm:py-5 bg-[#FFFDF9]/92 backdrop-blur-sm border-b border-[#E4DEC9] shadow-sm"
                 }`}
         >
-            <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 min-w-0">
                     {/* Profile Photo + Brand */}
-                    <Link to={isLoggedIn ? "/Usersettings" : "/"} className="flex items-center gap-3 group focus:outline-none">
+                    <Link to={isLoggedIn ? "/Usersettings" : "/"} className="flex items-center gap-2.5 group focus:outline-none truncate">
                         <BrandLogo
-                            size={38}
+                            size={34}
                             profileUrl={userData?.profile}
-                            textClassName={`text-2xl font-black tracking-tighter transition-colors duration-300 ${scrolled ? "text-[#FFFDF9]" : "text-[#1F1618]"}`}
+                            textClassName={`text-xl sm:text-2xl font-black tracking-tighter transition-colors duration-300 ${scrolled ? "text-[#FFFDF9]" : "text-[#1F1618]"}`}
                             accentClassName={scrolled ? "text-[#E4B85A]" : "text-[#7A1C24]"}
                         />
                     </Link>
@@ -231,10 +231,16 @@ const Homeheader = () => {
 
                 {/* Mobile Toggle */}
                 <button
-                    className={`md:hidden w-10 h-10 flex items-center justify-center transition-colors ${scrolled ? "text-white" : "text-slate-800"}`}
+                    type="button"
+                    aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                    className={`md:hidden w-10 h-10 rounded-xl border flex items-center justify-center transition-colors shrink-0 ${
+                        scrolled
+                            ? "border-white/15 bg-white/10 text-white"
+                            : "border-[#E4DEC9] bg-[#F5F2EB] text-[#1F1618]"
+                    }`}
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 >
-                    {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
             </div>
 
@@ -272,36 +278,42 @@ const Homeheader = () => {
                             <div className={`h-px my-2 ${scrolled ? "bg-white/5" : "bg-slate-200"}`} />
 
                             {isLoggedIn ? (
-                                <>
+                                <div className="space-y-2.5">
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => { navigate("/notifications"); setIsMobileMenuOpen(false); }}
+                                            className={`flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-bold ${iconBg}`}
+                                        >
+                                            <Bell className="w-4 h-4" />
+                                            <span>Alerts {unreadNotifs > 0 ? `(${unreadNotifs})` : ""}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => { navigate("/main"); setIsMobileMenuOpen(false); }}
+                                            className={`flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-bold ${iconBg}`}
+                                        >
+                                            <LayoutDashboard className="w-4 h-4" />
+                                            <span>Hub</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => { navigate("/Usersettings"); setIsMobileMenuOpen(false); }}
+                                            className={`flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-bold ${iconBg}`}
+                                        >
+                                            <Settings className="w-4 h-4" />
+                                            <span>Settings</span>
+                                        </button>
+                                    </div>
                                     <button
-                                        onClick={() => { navigate("/notifications"); setIsMobileMenuOpen(false); }}
-                                        className={`flex items-center gap-3 p-3 rounded-2xl border font-bold ${iconBg}`}
-                                    >
-                                        <Bell className="w-5 h-5" />
-                                        Notifications {unreadNotifs > 0 ? `(${unreadNotifs})` : ""}
-                                    </button>
-                                    <button
-                                        onClick={() => { navigate("/home"); setIsMobileMenuOpen(false); }}
-                                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${iconBg}`}
-                                        title="Dashboard"
-                                    >
-                                        <LayoutDashboard className="w-5 h-5" />
-                                    </button>
-                                    <button
-                                        onClick={() => { navigate("/Usersettings"); setIsMobileMenuOpen(false); }}
-                                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${iconBg}`}
-                                        title="Settings"
-                                    >
-                                        <Settings className="w-5 h-5" />
-                                    </button>
-                                    <button
+                                        type="button"
                                         onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
-                                        className={`flex items-center gap-3 p-4 rounded-2xl border font-bold ${logoutBtn}`}
+                                        className={`w-full flex items-center justify-center gap-2 p-3 rounded-xl border text-sm font-bold ${logoutBtn}`}
                                     >
-                                        <LogOut className="w-5 h-5" />
+                                        <LogOut className="w-4 h-4" />
                                         Logout
                                     </button>
-                                </>
+                                </div>
                             ) : (
                                 <>
                                     <button

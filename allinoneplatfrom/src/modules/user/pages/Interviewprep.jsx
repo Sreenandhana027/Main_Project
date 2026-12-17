@@ -43,22 +43,22 @@ function Interviewprep() {
 
   return (
     <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col">
-      {/* Top Navbar matching CompanyVacancies / JobHome */}
-      <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
-        <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      {/* Top Navbar */}
+      <header className="bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
+        <div className="w-full px-3.5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigateBack(navigate, "/main")}
               aria-label="Go back"
-              className="p-2 rounded-xl border border-[#E4DEC9] text-gray-700 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors shrink-0"
+              className="p-2 rounded-xl border border-[#E4DEC9] text-[#1F1618] hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <Link to="/main" className="focus:outline-none">
+            <Link to="/main" className="focus:outline-none truncate">
               <BrandLogo
-                size={34}
-                textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
+                size={30}
+                textClassName="text-lg sm:text-2xl font-bold tracking-tight text-[#1F1618]"
                 accentClassName="text-[#7A1C24]"
               />
             </Link>
@@ -66,10 +66,10 @@ function Interviewprep() {
 
           <Link
             to="/maininter"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#7A1C24] hover:bg-[#5E1319] text-[#FFFDF9] text-xs sm:text-sm font-semibold transition-colors shrink-0 whitespace-nowrap"
           >
             <span>Open Hub</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={14} />
           </Link>
         </div>
       </header>

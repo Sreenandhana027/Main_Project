@@ -389,8 +389,8 @@ export default function ShoppingHome() {
       <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col overflow-x-hidden">
         {/* STICKY ATELIER NAVBAR */}
         <header className="bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E4DEC9] sticky top-0 z-50 shadow-2xs w-full">
-          <div className="w-full px-3.5 sm:px-8 lg:px-12 h-15 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="w-full px-3.5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.92 }}
@@ -452,7 +452,7 @@ export default function ShoppingHome() {
               </Link>
             </nav>
 
-            <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <AnimatePresence>
                 {searchOpen && (
                   <motion.form

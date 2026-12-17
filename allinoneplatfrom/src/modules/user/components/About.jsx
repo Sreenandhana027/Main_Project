@@ -234,18 +234,18 @@ export default function AboutPage() {
         className={`fixed top-0 w-full z-50 transition-all duration-300 border-b ${
           scrolled
             ? "bg-[#FFFDF9]/95 backdrop-blur-xl border-[#E4DEC9] py-3 shadow-xs"
-            : "bg-[#F5F2EB]/80 backdrop-blur-md border-transparent py-5"
+            : "bg-[#F5F2EB]/90 backdrop-blur-md border-transparent py-3.5 sm:py-5"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => go("/home")}
-            className="flex items-center gap-3 bg-transparent border-none cursor-pointer p-0"
+            className="flex items-center gap-2.5 bg-transparent border-none cursor-pointer p-0 min-w-0 truncate"
           >
             <BrandLogo
-              size={36}
-              textClassName="font-black text-lg tracking-tight text-[#1F1618]"
+              size={32}
+              textClassName="font-black text-base sm:text-lg tracking-tight text-[#1F1618]"
               accentClassName="text-[#7A1C24]"
             />
           </button>
@@ -281,13 +281,22 @@ export default function AboutPage() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => go("/main")}
-            className="bg-[#7A1C24] hover:bg-[#5E1319] text-[#FFFDF9] border border-[#4A1116] px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-[0_2px_0_#4A1116] active:scale-95 transition-all"
-          >
-            Get Started
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => go("/jobs")}
+              className="md:hidden px-3 py-2 rounded-xl border border-[#E4DEC9] bg-[#FFFDF9] text-[11px] font-bold uppercase tracking-wider text-[#1F1618]"
+            >
+              Jobs
+            </button>
+            <button
+              type="button"
+              onClick={() => go("/main")}
+              className="bg-[#7A1C24] hover:bg-[#5E1319] text-[#FFFDF9] border border-[#4A1116] px-3.5 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest shadow-[0_2px_0_#4A1116] active:scale-95 transition-all whitespace-nowrap"
+            >
+              Get Started
+            </button>
+          </div>
         </div>
       </nav>
 

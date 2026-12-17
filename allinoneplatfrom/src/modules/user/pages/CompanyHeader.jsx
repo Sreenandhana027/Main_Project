@@ -43,28 +43,28 @@ export default function CompanyHeader() {
   };
 
   return (
-    <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
-      <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex justify-between items-center">
-        <div className="flex items-center gap-3">
+    <header className="bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
+      <div className="w-full px-3.5 sm:px-8 lg:px-12 h-16 flex justify-between items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={handleBack}
             aria-label="Go back"
-            className="p-2 rounded-xl border border-[#E4DEC9] text-gray-700 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors"
+            className="p-2 rounded-xl border border-[#E4DEC9] text-[#1F1618] hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
 
-          <Link to="/jobs" className="focus:outline-none">
+          <Link to="/jobs" className="focus:outline-none truncate">
             <BrandLogo
-              size={34}
-              textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
+              size={32}
+              textClassName="text-lg sm:text-2xl font-bold tracking-tight text-[#1F1618]"
               accentClassName="text-[#7A1C24]"
             />
           </Link>
         </div>
 
-        <div className="flex items-center gap-4 sm:gap-5 relative">
+        <div className="flex items-center gap-2.5 sm:gap-4 relative shrink-0">
           <button
             type="button"
             onClick={() => navigate("/notifications")}

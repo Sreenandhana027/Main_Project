@@ -6,7 +6,7 @@ import BrandLogo from "./BrandLogo";
 const Footer = () => {
     const navigate = useNavigate();
     const currentYear = new Date().getFullYear();
-    const [openSection, setOpenSection] = useState("Career & Jobs");
+    const [openSection, setOpenSection] = useState("");
 
     const isLoggedIn = !!(
         localStorage.getItem("userToken") ||
@@ -63,29 +63,40 @@ const Footer = () => {
     ];
 
     return (
-        <footer className="bg-[#FFFDF9] border-t border-[#E4DEC9] text-[#5C4F51] w-full mt-auto">
-            <div className="w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-12">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8 border-b border-[#EFE9DC]">
-                    {/* Brand & Mission */}
-                    <div className="lg:col-span-4 space-y-3 sm:space-y-4">
-                        <button
-                            type="button"
-                            onClick={() => go(isLoggedIn ? "/home" : "/")}
-                            className="inline-flex items-center bg-transparent border-none p-0 cursor-pointer focus:outline-none"
-                        >
-                            <BrandLogo
-                                size={34}
-                                useUserProfile={false}
-                                textClassName="text-xl font-bold tracking-tight text-[#1F1618]"
-                                accentClassName="text-[#7A1C24]"
-                            />
-                        </button>
+        <footer className="bg-[#FFFDF9] border-t border-[#E4DEC9] text-[#5C4F51] w-full mt-10 sm:mt-16">
+            <div className="w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-12">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 pb-5 sm:pb-8 border-b border-[#EFE9DC]">
+                    {/* Brand & Mission (concise on mobile, full on sm+) */}
+                    <div className="lg:col-span-4 space-y-2.5 sm:space-y-4">
+                        <div className="flex items-center justify-between gap-3 sm:block">
+                            <button
+                                type="button"
+                                onClick={() => go(isLoggedIn ? "/home" : "/")}
+                                className="inline-flex items-center bg-transparent border-none p-0 cursor-pointer focus:outline-none"
+                            >
+                                <BrandLogo
+                                    size={32}
+                                    useUserProfile={false}
+                                    textClassName="text-lg sm:text-xl font-bold tracking-tight text-[#1F1618]"
+                                    accentClassName="text-[#7A1C24]"
+                                />
+                            </button>
 
-                        <p className="text-xs sm:text-sm text-[#6E6063] leading-relaxed max-w-sm">
+                            <button
+                                type="button"
+                                onClick={() => go("/contact")}
+                                className="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5F2EB] border border-[#E4DEC9] text-[11px] font-medium text-[#1F1618] hover:text-[#7A1C24] transition-colors cursor-pointer"
+                            >
+                                <Mail className="w-3 h-3 text-[#7A1C24]" />
+                                Support
+                            </button>
+                        </div>
+
+                        <p className="hidden sm:block text-sm text-[#6E6063] leading-relaxed max-w-sm">
                             Your unified career ecosystem—prepare for interviews, sharpen aptitude, discover verified jobs, and track every application in one place.
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                        <div className="hidden sm:flex flex-wrap items-center gap-3 pt-1">
                             <button
                                 type="button"
                                 onClick={() => go("/contact")}
@@ -101,7 +112,7 @@ const Footer = () => {
                         </div>
                     </div>
 
-                    {/* Navigation Columns (Accordion on Mobile, 3-Column Grid on Tablet/Desktop) */}
+                    {/* Navigation Columns (Compact collapsed accordions on Mobile, 3-Column Grid on Tablet/Desktop) */}
                     <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-8">
                         {sections.map((section) => {
                             const isOpen = openSection === section.title;
@@ -119,7 +130,7 @@ const Footer = () => {
                                         }
                                         className="w-full flex items-center justify-between sm:pointer-events-none bg-transparent border-none p-0 text-left"
                                     >
-                                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F1618]">
+                                        <h4 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#1F1618]">
                                             {section.title}
                                         </h4>
                                         <ChevronDown
@@ -131,7 +142,7 @@ const Footer = () => {
 
                                     <ul
                                         className={`${
-                                            isOpen ? "grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3 pt-2.5 border-t border-[#E4DEC9]" : "hidden"
+                                            isOpen ? "grid grid-cols-2 gap-x-4 gap-y-2 mt-2.5 pt-2.5 border-t border-[#E4DEC9]" : "hidden"
                                         } sm:block sm:space-y-2.5 sm:mt-3.5 sm:pt-0 sm:border-none list-none p-0 m-0`}
                                     >
                                         {section.links.map((link) => (
@@ -153,31 +164,32 @@ const Footer = () => {
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
-                <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-[#6E6063]">
-                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
+                {/* Bottom Bar (Minimal single row on Mobile) */}
+                <div className="pt-4 sm:pt-6 flex items-center justify-between gap-3 text-xs text-[#6E6063]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                         <p className="font-medium text-[#1F1618]">
-                            © {currentYear} PrepVault. All rights reserved.
+                            © {currentYear} PrepVault.
+                            <span className="hidden sm:inline"> All rights reserved.</span>
                         </p>
                         <span className="hidden sm:inline text-[#D8CEB8]">·</span>
-                        <span className="inline-flex items-center gap-1.5 text-[#5C4F51]">
+                        <span className="hidden sm:inline-flex items-center gap-1.5 text-[#5C4F51]">
                             <span className="w-2 h-2 rounded-full bg-[#C89B3C]" />
                             All systems operational
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <button
                             type="button"
                             onClick={() => go("/about")}
-                            className="bg-transparent border-none p-0 text-xs font-medium text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer"
+                            className="hidden sm:inline bg-transparent border-none p-0 text-xs font-medium text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer"
                         >
                             About
                         </button>
                         <button
                             type="button"
                             onClick={() => go("/contact")}
-                            className="bg-transparent border-none p-0 text-xs font-medium text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer"
+                            className="hidden sm:inline bg-transparent border-none p-0 text-xs font-medium text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer"
                         >
                             Help & Support
                         </button>
