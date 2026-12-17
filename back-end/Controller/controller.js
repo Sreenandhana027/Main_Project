@@ -338,6 +338,76 @@ exports.updateUserProfile = async (req, res) => {
     }
 };
 
+// ================= SHOPPING PROFILE (GET & UPDATE) =================
+exports.getShoppingProfile = async (req, res) => {
+    try {
+        const email = req.user.userMail;
+        const user = await User.findOne({ email }).select("-password").lean();
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        const saved = user.shoppingProfile || {};
+        res.status(200).json({
+            name: saved.name || user.username || "",
+            email: saved.email || user.email || "",
+            phone: saved.phone || user.phone || "",
+            address: saved.address || "",
+            landmark: saved.landmark || "",
+            city: saved.city || "",
+            state: saved.state || "",
+            zip: saved.zip || "",
+            addressLabel: saved.addressLabel || "Home",
+            deliveryPreference: saved.deliveryPreference || "standard",
+            deliveryNotes: saved.deliveryNotes || "",
+        });
+    } catch (err) {
+        console.error("Get shopping profile error:", err);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
+exports.updateShoppingProfile = async (req, res) => {
+    try {
+        const email = req.user.userMail;
+        const user = await User.findOne({ email });
+        if (!user) return res.status(404).json({ message: "User not found" });
+
+        const allowedLabels = ["Home", "Office", "Campus"];
+        const allowedDelivery = ["standard", "express"];
+        const body = req.body || {};
+
+        const clean = (val) => (typeof val === "string" ? val.trim() : "");
+
+        user.shoppingProfile = {
+            name: clean(body.name) || user.username || "",
+            email: clean(body.email) || user.email || "",
+            phone: clean(body.phone),
+            address: clean(body.address),
+            landmark: clean(body.landmark),
+            city: clean(body.city),
+            state: clean(body.state),
+            zip: clean(body.zip),
+            addressLabel: allowedLabels.includes(body.addressLabel) ? body.addressLabel : "Home",
+            deliveryPreference: allowedDelivery.includes(body.deliveryPreference)
+                ? body.deliveryPreference
+                : "standard",
+            deliveryNotes: clean(body.deliveryNotes),
+        };
+
+        if (user.shoppingProfile.phone && !user.phone) {
+            user.phone = user.shoppingProfile.phone;
+        }
+
+        await user.save();
+        res.status(200).json({
+            message: "Shopping profile saved",
+            shoppingProfile: user.shoppingProfile,
+        });
+    } catch (err) {
+        console.error("Update shopping profile error:", err);
+        res.status(500).json({ message: "Server error" });
+    }
+};
+
 
 // *for company register
 
@@ -448,6 +518,19 @@ exports.buyProduct = async (req, res) => {
         const { FormDetails, totalAmount } = req.body;
         const amount = totalAmount * 100;
 
+        // Return Stripe back to the frontend origin that started checkout (dev localhost or live deploy)
+        const allowedOrigins = new Set([
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "https://main-project-no53.onrender.com",
+            ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL.replace(/\/+$/, "")] : []),
+        ]);
+        const requestOrigin = (req.get("origin") || "").replace(/\/+$/, "");
+        const clientBaseUrl = allowedOrigins.has(requestOrigin)
+            ? requestOrigin
+            : (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ["card"],
             mode: "payment",
@@ -462,9 +545,8 @@ exports.buyProduct = async (req, res) => {
                     quantity: 1,
                 },
             ],
-            // ✅ Fixed — use environment variable + HashRouter format
-            success_url: `${process.env.CLIENT_URL}/#/payment-success`,
-            cancel_url: `${process.env.CLIENT_URL}/#/payment-cancel`,
+            success_url: `${clientBaseUrl}/#/payment-success`,
+            cancel_url: `${clientBaseUrl}/#/payment-error`,
         });
 
         res.status(200).json({

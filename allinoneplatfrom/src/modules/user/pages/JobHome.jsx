@@ -24,12 +24,12 @@ import { getAllJobsAPI } from "../../../services/AllAPI";
 import { navigateBack } from "../../../utils/navigationHistory";
 
 const CATEGORY_CARDS = [
-  { name: "IT & Software", icon: Code2, color: "text-teal-700 bg-teal-50 border-teal-200" },
+  { name: "IT & Software", icon: Code2, color: "text-[#7A1C24] bg-[#F8ECEE] border-[#E8C9CE]" },
   { name: "Engineering", icon: Settings, color: "text-indigo-700 bg-indigo-50 border-indigo-200" },
   { name: "Design", icon: Palette, color: "text-rose-700 bg-rose-50 border-rose-200" },
   { name: "Marketing", icon: Megaphone, color: "text-amber-700 bg-amber-50 border-amber-200" },
   { name: "Sales", icon: TrendingUp, color: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-  { name: "Finance", icon: DollarSign, color: "text-cyan-700 bg-cyan-50 border-cyan-200" },
+  { name: "Finance", icon: DollarSign, color: "text-[#8A6518] bg-[#FBF4E2] border-[#E9D7AA]" },
   { name: "HR", icon: Users, color: "text-violet-700 bg-violet-50 border-violet-200" },
   { name: "Customer Support", icon: Headphones, color: "text-sky-700 bg-sky-50 border-sky-200" },
 ];
@@ -85,9 +85,9 @@ export default function JobHome() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col">
+    <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col">
       {/* Top Bar */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 w-full">
+      <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-40 w-full">
         <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
@@ -96,7 +96,7 @@ export default function JobHome() {
                 navigateBack(navigate, "/main", { allowAnyPrevious: true })
               }
               aria-label="Go back"
-              className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:border-teal-300 hover:text-teal-700 hover:bg-gray-50 transition-colors"
+              className="p-2 rounded-lg border border-[#E4DEC9] text-gray-600 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-gray-50 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -104,7 +104,7 @@ export default function JobHome() {
               <BrandLogo
                 size={32}
                 textClassName="text-lg sm:text-xl font-bold tracking-tight text-gray-900"
-                accentClassName="text-teal-700"
+                accentClassName="text-[#7A1C24]"
               />
             </Link>
           </div>
@@ -112,14 +112,14 @@ export default function JobHome() {
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/my-application"
-              className="px-3.5 py-2 rounded-lg border border-gray-200 bg-white text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+              className="px-3.5 py-2 rounded-lg border border-[#E4DEC9] bg-[#FFFDF9] text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Applied jobs
             </Link>
             <button
               type="button"
               onClick={() => navigate("/jobs")}
-              className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+              className="px-4 py-2 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs sm:text-sm font-semibold transition-colors"
             >
               Browse vacancies
             </button>
@@ -128,11 +128,11 @@ export default function JobHome() {
       </header>
 
       {/* Hero Section */}
-      <section className="bg-white border-b border-gray-200">
+      <section className="bg-[#FFFDF9] border-b border-[#E4DEC9]">
         <div className="w-full px-4 sm:px-8 lg:px-12 py-14 sm:py-20">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold mb-6">
-              <Briefcase size={14} className="text-teal-700" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8ECEE] border border-[#E8C9CE] text-[#5E1319] text-xs font-semibold mb-6">
+              <Briefcase size={14} className="text-[#7A1C24]" />
               {jobs.length > 0
                 ? `${jobs.length} Open Roles across ${companyCount || 1} Hiring Teams`
                 : "Verified Career Opportunities"}
@@ -140,7 +140,7 @@ export default function JobHome() {
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 leading-tight">
               Find your next{" "}
-              <span className="text-teal-700">great role</span>
+              <span className="text-[#7A1C24]">great role</span>
             </h1>
 
             <p className="mt-4 text-sm sm:text-base lg:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">
@@ -150,10 +150,10 @@ export default function JobHome() {
             {/* Working Hero Search Form */}
             <form
               onSubmit={handleSearchSubmit}
-              className="mt-8 bg-[#f8fafc] border border-gray-200 rounded-2xl p-2.5 sm:p-3 shadow-xs"
+              className="mt-8 bg-[#F5F2EB] border border-[#E4DEC9] rounded-2xl p-2.5 sm:p-3 shadow-xs"
             >
               <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-                <div className="md:col-span-5 flex items-center gap-2.5 bg-white border border-gray-200 rounded-xl px-3.5 py-3 focus-within:border-teal-600 transition-colors">
+                <div className="md:col-span-5 flex items-center gap-2.5 bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl px-3.5 py-3 focus-within:border-[#7A1C24] transition-colors">
                   <Search size={17} className="text-gray-400 shrink-0" />
                   <input
                     type="text"
@@ -164,7 +164,7 @@ export default function JobHome() {
                   />
                 </div>
 
-                <div className="md:col-span-4 flex items-center gap-2.5 bg-white border border-gray-200 rounded-xl px-3.5 py-3 focus-within:border-teal-600 transition-colors">
+                <div className="md:col-span-4 flex items-center gap-2.5 bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl px-3.5 py-3 focus-within:border-[#7A1C24] transition-colors">
                   <MapPin size={17} className="text-gray-400 shrink-0" />
                   <input
                     type="text"
@@ -177,7 +177,7 @@ export default function JobHome() {
 
                 <button
                   type="submit"
-                  className="md:col-span-3 inline-flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm rounded-xl px-5 py-3 transition-colors"
+                  className="md:col-span-3 inline-flex items-center justify-center gap-2 bg-[#7A1C24] hover:bg-[#5E1319] text-white font-semibold text-sm rounded-xl px-5 py-3 transition-colors"
                 >
                   Explore Vacancies
                   <ArrowRight size={16} />
@@ -208,7 +208,7 @@ export default function JobHome() {
                 setLocationKey("");
                 navigate("/jobs");
               }}
-              className="text-sm font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
+              className="text-sm font-semibold text-[#7A1C24] hover:text-[#5E1319] inline-flex items-center gap-1"
             >
               View all vacancies <ArrowRight size={15} />
             </button>
@@ -223,14 +223,14 @@ export default function JobHome() {
                   key={cat.name}
                   type="button"
                   onClick={() => handleCategoryClick(cat.name)}
-                  className="bg-white border border-gray-200 hover:border-teal-400 rounded-xl p-5 text-left transition-all hover:shadow-sm group"
+                  className="bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] rounded-xl p-5 text-left transition-all hover:shadow-sm group"
                 >
                   <div
                     className={`w-10 h-10 rounded-lg border flex items-center justify-center mb-3.5 ${cat.color}`}
                   >
                     <Icon size={19} />
                   </div>
-                  <h3 className="font-semibold text-sm sm:text-base text-gray-900 group-hover:text-teal-700 transition-colors">
+                  <h3 className="font-semibold text-sm sm:text-base text-gray-900 group-hover:text-[#7A1C24] transition-colors">
                     {cat.name}
                   </h3>
                   <p className="text-xs text-gray-500 mt-1">
@@ -261,15 +261,15 @@ export default function JobHome() {
                 <Link
                   key={job._id}
                   to={`/jobdetails/${job._id}`}
-                  className="bg-white border border-gray-200 hover:border-teal-400 rounded-xl p-5 flex flex-col justify-between transition-all hover:shadow-sm group"
+                  className="bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] rounded-xl p-5 flex flex-col justify-between transition-all hover:shadow-sm group"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="font-semibold text-base text-gray-900 group-hover:text-teal-700 transition-colors line-clamp-1">
+                      <h3 className="font-semibold text-base text-gray-900 group-hover:text-[#7A1C24] transition-colors line-clamp-1">
                         {job.title}
                       </h3>
                       {job.type && (
-                        <span className="shrink-0 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
+                        <span className="shrink-0 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-[#E4DEC9]">
                           {job.type}
                         </span>
                       )}
@@ -277,7 +277,7 @@ export default function JobHome() {
 
                     <p className="text-xs text-gray-500 flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 font-medium text-gray-700">
-                        <Building2 size={12} className="text-teal-700" />
+                        <Building2 size={12} className="text-[#7A1C24]" />
                         {job.companyName || "Hiring Partner"}
                       </span>
                       <span>·</span>
@@ -286,7 +286,7 @@ export default function JobHome() {
 
                     <div className="flex flex-wrap gap-2 mt-3.5 text-xs">
                       {job.salary && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100 font-medium">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#F8ECEE] text-[#7A1C24] border border-[#EFE1E3] font-medium">
                           {job.salary}
                         </span>
                       )}
@@ -298,7 +298,7 @@ export default function JobHome() {
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-teal-700">
+                  <div className="mt-4 pt-3 border-t border-[#EFE9DC] flex items-center justify-between text-xs font-semibold text-[#7A1C24]">
                     <span>{job.department || "General"}</span>
                     <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                       View role <ArrowRight size={13} />

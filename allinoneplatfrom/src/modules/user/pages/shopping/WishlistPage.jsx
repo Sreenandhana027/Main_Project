@@ -1,196 +1,201 @@
 import { useWishlist } from "../shopping/context/WishlistContext";
 import { useCart } from "../shopping/context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { useEffect } from "react";
-import { ShoppingCart, Trash2, ArrowRight, ArrowLeft, BookmarkX, ExternalLink } from "lucide-react";
+import {
+  ShoppingCart,
+  ShoppingBag,
+  Trash2,
+  ArrowRight,
+  ArrowLeft,
+  BookmarkX,
+  ExternalLink,
+  Star,
+} from "lucide-react";
+import BrandLogo from "../../../../components/BrandLogo";
+import Footer from "../../../../components/Footer";
+import { MobileListToggle, useMobileVisibleItems } from "../../../../components/ExpandableContent";
 import { navigateBack } from "../../../../utils/navigationHistory";
-
-/**
- * Shares the PrepVault design tokens used across Home / Cart / Category / New Arrivals:
- * ink #1E2A38 · ivory #FAF8F4 · paper #FFFFFF · gold #AD8A54
- * gold-tint #F1E9D8 · line #E7E2D6 · maroon #9B4B3E (remove/destructive accent)
- * Cormorant Garamond (display) + Jost (body/UI)
- *
- * Layout: single uniform grid (no special "featured" card) — every saved
- * piece gets the same treatment. Motion carries the personality instead:
- * staggered entrance on load, a smooth reflow + fade/scale exit on removal
- * (via layout + AnimatePresence popLayout), and a slower, more deliberate
- * hover choreography (image drifts, a gold rule draws in, actions rise).
- */
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-  },
-};
-
-const cardVariant = {
-  hidden: { opacity: 0, y: 28 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, scale: 0.92, transition: { duration: 0.35, ease: "easeIn" } },
-};
 
 export default function WishlistPage() {
   const navigate = useNavigate();
   const { wishlist, removeFromWishlist } = useWishlist();
-  const { addToCart } = useCart();
+  const { cart, addToCart } = useCart();
 
-  // New Arrivals stores the field as `img`, everywhere else it's `image` — fall back either way
   const imgOf = (item) => item.image || item.img;
 
-  useEffect(() => {
-    if (document.getElementById("prepvault-fonts")) return;
-    const link = document.createElement("link");
-    link.id = "prepvault-fonts";
-    link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap";
-    document.head.appendChild(link);
-  }, []);
+  const {
+    visibleItems: visibleWishlist,
+    hasMore,
+    isExpandedAll,
+    remainingCount,
+    showMore,
+    showLess,
+  } = useMobileVisibleItems(wishlist, 4, 4);
+
+  const handleMoveAllToCart = () => {
+    wishlist.forEach((item) => addToCart(item));
+  };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#1E2A38] py-14 px-6" style={{ fontFamily: "'Jost', sans-serif" }}>
-      <style>{`
-        .font-display { font-family: 'Cormorant Garamond', serif; }
-        .wl-rule {
-          height: 1px;
-          background: #AD8A54;
-          transform: scaleX(0);
-          transform-origin: left center;
-          transition: transform 0.5s cubic-bezier(0.65,0,0.35,1);
-        }
-        .wl-card:hover .wl-rule { transform: scaleX(1); }
-        .wl-actions {
-          opacity: 0;
-          transform: translateY(10px);
-          transition: opacity 0.4s ease, transform 0.4s ease;
-        }
-        .wl-card:hover .wl-actions { opacity: 1; transform: translateY(0); }
-      `}</style>
-
-      <div className="max-w-7xl mx-auto">
-
-        {/* HEADER */}
-        <motion.div
-          initial={{ opacity: 0, y: -16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="flex items-end justify-between border-b border-[#E7E2D6] pb-6 mb-14"
-        >
-          <div>
+    <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col">
+      {/* Top Navbar */}
+      <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
+        <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigateBack(navigate, "/shopping")}
               aria-label="Go back"
-              className="inline-flex items-center gap-2 text-sm text-[#6B7480] hover:text-[#AD8A54] transition-colors mb-4"
+              className="p-2 rounded-xl border border-[#E4DEC9] text-gray-700 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors shrink-0"
             >
-              <ArrowLeft size={16} />
-              Back
+              <ArrowLeft className="w-4 h-4" />
             </button>
-            <p className="text-xs tracking-[0.3em] uppercase text-[#AD8A54] mb-3">Saved For Later</p>
-            <h1 className="font-display italic text-4xl">Wishlist</h1>
+            <Link to="/shopping" className="focus:outline-none">
+              <BrandLogo
+                size={34}
+                textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
+                accentClassName="text-[#7A1C24]"
+              />
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            {wishlist.length > 0 && (
+              <span className="px-3 py-1 rounded-full bg-[#F8ECEE] border border-[#E8C9CE] text-[#5E1319] text-xs font-semibold">
+                {wishlist.length} Saved
+              </span>
+            )}
+            <Link
+              to="/cart"
+              aria-label="Cart"
+              className="relative p-2 rounded-full text-gray-600 hover:text-[#7A1C24] hover:bg-[#F8ECEE] transition-colors"
+            >
+              <ShoppingBag size={18} />
+              {cart?.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 rounded-full bg-[#7A1C24] text-white text-[10px] font-bold flex items-center justify-center">
+                  {cart.length}
+                </span>
+              )}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
+        <div className="mb-6 pb-5 border-b border-[#E4DEC9] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">
+              Saved <span className="text-[#7A1C24]">wishlist</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              Items you&apos;ve saved for your next interview or workday.
+            </p>
           </div>
           {wishlist.length > 0 && (
-            <p className="text-sm text-[#6B7480]">
-              {wishlist.length} {wishlist.length === 1 ? "item" : "items"} saved
-            </p>
-          )}
-        </motion.div>
-
-        {/* EMPTY STATE */}
-        {wishlist.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center py-24 max-w-sm mx-auto"
-          >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
-              className="w-16 h-16 mx-auto mb-6 border border-[#E7E2D6] rounded-full flex items-center justify-center"
+            <button
+              type="button"
+              onClick={handleMoveAllToCart}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs sm:text-sm font-semibold transition-colors w-fit shrink-0"
             >
-              <BookmarkX size={26} className="text-[#AD8A54]" />
-            </motion.div>
-            <p className="font-display italic text-3xl mb-3">Nothing saved yet</p>
-            <div className="h-px w-16 bg-[#AD8A54] mx-auto mb-6" />
-            <p className="text-sm text-[#6B7480] leading-relaxed mb-9">
-              Browse the collection and save the pieces that speak to you.
+              <ShoppingCart size={14} />
+              Add All to Cart
+            </button>
+          )}
+        </div>
+
+        {wishlist.length === 0 ? (
+          <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-2xl p-10 sm:p-12 text-center max-w-md mx-auto my-8 shadow-2xs">
+            <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-[#F8ECEE] border border-[#EFE1E3] flex items-center justify-center text-[#7A1C24]">
+              <BookmarkX size={24} />
+            </div>
+            <p className="text-xl font-semibold text-gray-900 mb-2">Nothing saved yet</p>
+            <p className="text-sm text-gray-500 leading-relaxed mb-6">
+              Browse the collection and save the pieces that fit your career style.
             </p>
-            <Link to="/shopping">
-              <button className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#1E2A38] text-[#FAF8F4] text-[13px] tracking-widest uppercase hover:bg-[#AD8A54] hover:text-[#1E2A38] transition-colors duration-500">
-                Explore Collection <ArrowRight size={15} />
-              </button>
+            <Link
+              to="/shopping"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#7A1C24] hover:bg-[#5E1319] text-white text-sm font-semibold transition-colors"
+            >
+              Explore Collection <ArrowRight size={15} />
             </Link>
-          </motion.div>
-        )}
-
-        {/* UNIFORM GRID — every item gets the same card, motion does the differentiation */}
-        {wishlist.length > 0 && (
-          <motion.div
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7"
-          >
-            <AnimatePresence mode="popLayout">
-              {wishlist.map((item) => (
-                <motion.div
+          </div>
+        ) : (
+          <>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {visibleWishlist.map((item) => (
+                <div
                   key={item._id}
-                  layout
-                  variants={cardVariant}
-                  initial="hidden"
-                  animate="show"
-                  exit="exit"
-                  whileHover={{ y: -6 }}
-                  transition={{ layout: { duration: 0.4, ease: "easeInOut" } }}
-                  className="wl-card group bg-white border border-[#E7E2D6] overflow-hidden"
+                  className="group bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] rounded-xl overflow-hidden shadow-2xs hover:shadow-sm transition-all flex flex-col"
                 >
-                  <div className="relative overflow-hidden h-64 bg-[#F5F2EB]">
-                    <img
-                      src={imgOf(item)}
-                      alt={item.name}
-                      className="w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#1E2A38]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-                    <motion.button
+                  <div className="relative overflow-hidden h-64 bg-gray-100">
+                    <Link to={`/product/${item._id}`} state={{ from: "/wishlist" }}>
+                      <img
+                        src={imgOf(item)}
+                        alt={item.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </Link>
+                    <button
+                      type="button"
                       onClick={() => removeFromWishlist(item._id)}
-                      whileTap={{ scale: 0.9 }}
                       title="Remove from wishlist"
-                      className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 text-[#9B4B3E] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-sm"
+                      className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#FFFDF9]/95 text-rose-600 hover:bg-rose-50 border border-[#E4DEC9] flex items-center justify-center transition-colors shadow-sm"
                     >
                       <Trash2 size={14} />
-                    </motion.button>
+                    </button>
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFDF9]/95 text-[11px] font-semibold text-gray-800 shadow-xs">
+                      <Star size={11} className="text-amber-500 fill-amber-500" />
+                      {item.rating || "4.6"}
+                    </span>
+                  </div>
 
-                    <div className="wl-actions absolute inset-x-0 bottom-0 p-4">
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      {item.category && (
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A1C24]">
+                          {item.category}
+                        </span>
+                      )}
+                      <Link
+                        to={`/product/${item._id}`}
+                        state={{ from: "/wishlist" }}
+                        className="flex items-start justify-between gap-2 mt-0.5"
+                      >
+                        <p className="text-sm sm:text-base font-semibold text-gray-900 group-hover:text-[#7A1C24] leading-snug line-clamp-1">
+                          {item.name}
+                        </p>
+                        <ExternalLink size={13} className="text-gray-400 group-hover:text-[#7A1C24] mt-1 shrink-0" />
+                      </Link>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-[#EFE9DC] flex items-center justify-between gap-2">
+                      <p className="font-bold text-lg text-gray-900">₹{item.price}</p>
                       <button
+                        type="button"
                         onClick={() => addToCart(item)}
-                        className="w-full flex items-center justify-center gap-2 bg-white py-3 text-xs uppercase tracking-widest text-[#1E2A38] hover:bg-[#AD8A54] hover:text-white transition-colors duration-300"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs font-semibold transition-colors"
                       >
                         <ShoppingCart size={13} /> Add to Cart
                       </button>
                     </div>
                   </div>
-
-                  <div className="p-5">
-                    <Link to={`/product/${item._id}`} state={{ from: "/wishlist" }} className="flex items-start justify-between gap-2 mb-1">
-                      <p className="font-display italic text-lg leading-snug line-clamp-1">{item.name}</p>
-                      <ExternalLink size={13} className="text-[#C9C0AC] group-hover:text-[#AD8A54] transition-colors duration-300 mt-1.5 shrink-0" />
-                    </Link>
-                    <p className="font-display italic text-base text-[#1E2A38] mb-3">₹{item.price}</p>
-                    <div className="wl-rule w-full" />
-                  </div>
-                </motion.div>
+                </div>
               ))}
-            </AnimatePresence>
-          </motion.div>
+            </div>
+            <MobileListToggle
+              hasMore={hasMore}
+              isExpandedAll={isExpandedAll}
+              remainingCount={remainingCount}
+              onShowMore={showMore}
+              onShowLess={showLess}
+              moreLabel="Show more saved items"
+              lessLabel="Show fewer saved items"
+            />
+          </>
         )}
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

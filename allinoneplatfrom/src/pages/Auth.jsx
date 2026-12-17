@@ -137,11 +137,11 @@ if (response.status === 200) {
     const inp = (hasErr) => ({
         width: "100%",
         padding: "11px 14px",
-        borderRadius: 8,
-        border: `1.5px solid ${hasErr ? "#f87171" : "#ebebeb"}`,
+        borderRadius: 10,
+        border: `1.5px solid ${hasErr ? "#f87171" : "#E4DEC9"}`,
         fontSize: 14,
-        background: "#fafafa",
-        color: "#0f0f0f",
+        background: "#F5F2EB",
+        color: "#1F1618",
         outline: "none",
         fontFamily: "inherit",
         transition: "border-color 0.18s, background 0.18s",
@@ -152,37 +152,37 @@ if (response.status === 200) {
             <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
         .auth-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
-        .auth-field:focus { border-color: #0f0f0f !important; background: #fff !important; outline: none; }
+        .auth-field:focus { border-color: #7A1C24 !important; background: #FFFDF9 !important; outline: none; }
         @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
         @keyframes spinIt { to { transform: rotate(360deg); } }
         .auth-card { animation: fadeUp 0.4s ease both; }
         .g-btn-wrap > div { width: 100% !important; border-radius: 8px !important; }
         .profile-ring:hover .cam-icon { opacity: 1 !important; }
-        .profile-ring:hover { border-color: #0f0f0f !important; }
+        .profile-ring:hover { border-color: #7A1C24 !important; }
       `}</style>
 
             <div className="auth-wrap" style={{
                 minHeight: "100vh",
                 display: "flex",
-                background: "linear-gradient(135deg, #e8f4fd 0%, #f0e8fd 50%, #fde8f0 100%)",
+                background: "#F5F2EB",
                 alignItems: "center",
                 justifyContent: "center",
                 padding: 20,
                 fontFamily: "'Nunito', sans-serif",
             }}>
 
-                {/* Decorative blobs */}
-                <div style={{ position: "fixed", width: 400, height: 400, borderRadius: "50%", background: "rgba(99,102,241,0.08)", top: -100, left: -100, pointerEvents: "none", filter: "blur(60px)" }} />
-                <div style={{ position: "fixed", width: 300, height: 300, borderRadius: "50%", background: "rgba(236,72,153,0.07)", bottom: -80, right: -80, pointerEvents: "none", filter: "blur(50px)" }} />
+                {/* Warm Savile Row ambient glows */}
+                <div style={{ position: "fixed", width: 400, height: 400, borderRadius: "50%", background: "rgba(200,155,60,0.11)", top: -100, left: -100, pointerEvents: "none", filter: "blur(60px)" }} />
+                <div style={{ position: "fixed", width: 320, height: 320, borderRadius: "50%", background: "rgba(122,28,36,0.08)", bottom: -80, right: -80, pointerEvents: "none", filter: "blur(50px)" }} />
 
                 <div className="auth-card" style={{
                     width: "100%",
                     maxWidth: 420,
-                    background: "rgba(255,255,255,0.85)",
-                    backdropFilter: "blur(20px)",
+                    background: "#FFFDF9",
                     borderRadius: 24,
                     padding: "36px 32px 32px",
-                    boxShadow: "0 8px 40px rgba(0,0,0,0.10), 0 0 0 1px rgba(255,255,255,0.6)",
+                    border: "1px solid #E4DEC9",
+                    boxShadow: "0 12px 44px rgba(31,22,24,0.09)",
                     position: "relative",
                     zIndex: 1,
                 }}>
@@ -190,7 +190,7 @@ if (response.status === 200) {
                     {/* Top accent bar */}
                     <div style={{
                         position: "absolute", top: 0, left: "10%", right: "10%", height: 3,
-                        background: "linear-gradient(90deg, #6366f1, #ec4899)",
+                        background: "linear-gradient(90deg, #7A1C24, #C89B3C)",
                         borderRadius: "0 0 8px 8px",
                     }} />
 
@@ -226,16 +226,17 @@ if (response.status === 200) {
                     <div style={{ textAlign: "center", marginBottom: 24 }}>
                         <div style={{
                             width: 42, height: 42, borderRadius: 12,
-                            background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                            background: "#1F1618",
+                            border: "1px solid #C89B3C",
                             display: "inline-flex", alignItems: "center", justifyContent: "center",
                             marginBottom: 12,
-                            boxShadow: "0 4px 14px rgba(99,102,241,0.35)",
+                            boxShadow: "0 4px 14px rgba(31,22,24,0.22)",
                         }}>
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                <path d="M10 2L3 6v4c0 4 3.1 7.7 7 8.9C13.9 17.7 17 14 17 10V6l-7-4z" fill="white" fillOpacity="0.9" />
+                                <path d="M10 2L3 6v4c0 4 3.1 7.7 7 8.9C13.9 17.7 17 14 17 10V6l-7-4z" fill="#E4B85A" fillOpacity="0.95" />
                             </svg>
                         </div>
-                        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0f0f0f", letterSpacing: "-0.4px" }}>
+                        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#1F1618", letterSpacing: "-0.4px" }}>
                             {isLogin ? "Welcome back" : "Join PrepVault"}
                         </h1>
                         <p style={{ fontSize: 13, color: "#6b7280", marginTop: 4 }}>
@@ -245,16 +246,16 @@ if (response.status === 200) {
 
                     {/* Tab toggle */}
                     <div style={{
-                        display: "flex", background: "#f3f4f6", borderRadius: 10, padding: 4, marginBottom: 24,
+                        display: "flex", background: "#EFE9DC", borderRadius: 10, padding: 4, marginBottom: 24,
                     }}>
                         {["Sign In", "Register"].map((t, i) => (
                             <button key={i} onClick={() => setIsLogin(i === 0)} style={{
                                 flex: 1, padding: "8px 0", borderRadius: 8, border: "none",
-                                fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+                                fontSize: 13, fontWeight: 700, fontFamily: "inherit", cursor: "pointer",
                                 transition: "all 0.2s",
-                                background: (isLogin ? i === 0 : i === 1) ? "#fff" : "transparent",
-                                color: (isLogin ? i === 0 : i === 1) ? "#0f0f0f" : "#9ca3af",
-                                boxShadow: (isLogin ? i === 0 : i === 1) ? "0 1px 6px rgba(0,0,0,0.1)" : "none",
+                                background: (isLogin ? i === 0 : i === 1) ? "#FFFDF9" : "transparent",
+                                color: (isLogin ? i === 0 : i === 1) ? "#7A1C24" : "#6E6063",
+                                boxShadow: (isLogin ? i === 0 : i === 1) ? "0 1px 6px rgba(31,22,24,0.1)" : "none",
                             }}>{t}</button>
                         ))}
                     </div>
@@ -311,17 +312,17 @@ if (response.status === 200) {
                             disabled={loading}
                             onClick={isLogin ? handleLogin : handleRegister}
                             style={{
-                                width: "100%", padding: "12px", borderRadius: 10, border: "none",
-                                background: loading ? "#c7d2fe" : "linear-gradient(135deg, #6366f1, #8b5cf6)",
-                                color: "#fff", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
+                                width: "100%", padding: "12px", borderRadius: 10, border: "1px solid #4A1116",
+                                background: loading ? "#D9A7AE" : "#7A1C24",
+                                color: "#FFFDF9", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
                                 cursor: loading ? "not-allowed" : "pointer",
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                                 marginTop: 4,
-                                boxShadow: loading ? "none" : "0 4px 14px rgba(99,102,241,0.4)",
+                                boxShadow: loading ? "none" : "0 3px 0 #4A1116, 0 8px 18px rgba(122,28,36,0.22)",
                                 transition: "all 0.2s",
                             }}
-                            onMouseOver={e => { if (!loading) e.currentTarget.style.boxShadow = "0 6px 20px rgba(99,102,241,0.5)"; }}
-                            onMouseOut={e => { if (!loading) e.currentTarget.style.boxShadow = "0 4px 14px rgba(99,102,241,0.4)"; }}
+                            onMouseOver={e => { if (!loading) { e.currentTarget.style.background = "#5E1319"; } }}
+                            onMouseOut={e => { if (!loading) { e.currentTarget.style.background = "#7A1C24"; } }}
                         >
                             {loading
                                 ? <><Loader2 size={16} style={{ animation: "spinIt 0.8s linear infinite" }} />{isLogin ? "Signing in..." : "Creating..."}</>
@@ -348,11 +349,11 @@ if (response.status === 200) {
                     </div>
 
                     {/* Switch */}
-                    <p style={{ textAlign: "center", fontSize: 13, color: "#9ca3af", marginTop: 20 }}>
+                    <p style={{ textAlign: "center", fontSize: 13, color: "#6E6063", marginTop: 20 }}>
                         {isLogin ? "Don't have an account? " : "Already have an account? "}
                         <button
                             onClick={() => { setIsLogin(!isLogin); setPreview(""); }}
-                            style={{ background: "none", border: "none", fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: "#6366f1", cursor: "pointer", padding: 0 }}
+                            style={{ background: "none", border: "none", fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: "#7A1C24", cursor: "pointer", padding: 0 }}
                         >
                             {isLogin ? "Create one" : "Sign in"}
                         </button>

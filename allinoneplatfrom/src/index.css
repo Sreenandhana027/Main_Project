@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #6366f1;
-  --brand-primary-light: #818cf8;
-  --brand-dark: #0f172a;
-  --brand-dark-lighter: #1e293b;
-  --brand-accent: #f59e0b;
-  --brand-bg: #f8fafc;
-  --brand-success: #10b981;
+  --brand-primary: #7a1c24;
+  --brand-primary-light: #9e2a35;
+  --brand-dark: #1f1618;
+  --brand-dark-lighter: #36272a;
+  --brand-accent: #c89b3c;
+  --brand-bg: #f5f2eb;
+  --brand-surface: #fffdf9;
+  --brand-border: #e4dec9;
+  --brand-success: #15803d;
 }
 
 html, body {
@@ -18,7 +20,7 @@ html, body {
 body {
   margin: 0;
   padding: 0;
-  color: #111827; /* gray-900 */
+  color: #1f1618;
   font-family:
     "Inter",
     -apple-system,
@@ -30,12 +32,12 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  
-  /* Global Premium Pastel Gradient (no background-attachment: fixed to prevent scroll repaints) */
+
+  /* Global Warm Bone Atelier Backdrop */
   background:
-    radial-gradient(circle at 8% 8%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 92% 92%, rgba(236, 72, 153, 0.14) 0%, transparent 40%),
-    linear-gradient(135deg, #e8f4fd 0%, #f0e8fd 50%, #fde8f0 100%);
+    radial-gradient(circle at 8% 8%, rgba(200, 155, 60, 0.1) 0%, transparent 42%),
+    radial-gradient(circle at 92% 92%, rgba(122, 28, 36, 0.06) 0%, transparent 40%),
+    #f5f2eb;
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
@@ -50,19 +52,19 @@ a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-
   box-sizing: border-box;
 }
 
-/* Premium Card Utility (lightweight translucency without costly global backdrop-filter) */
+/* Premium Card Utility */
 .premium-card, .card {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: #fffdf9;
+  border: 1px solid #e4dec9;
   border-radius: 1.5rem;
-  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
+  box-shadow: 0 8px 30px rgba(31, 22, 24, 0.05);
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
 }
 
 .premium-card:hover, .card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 15px 40px rgba(99, 102, 241, 0.12);
-  border-color: rgba(255, 255, 255, 1);
+  box-shadow: 0 15px 40px rgba(122, 28, 36, 0.1);
+  border-color: #d4b16a;
 }
 
 /* Glass Header Utility */
@@ -70,24 +72,24 @@ a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.88) !important;
+  background: rgba(255, 253, 249, 0.92) !important;
   backdrop-filter: blur(8px) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  border-bottom: 1px solid #e4dec9;
+  box-shadow: 0 4px 20px rgba(31, 22, 24, 0.04);
 }
 
-/* Premium Button (Gradient + Shimmer) */
+/* Bespoke Oxblood CTA Button */
 .btn-premium {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-  color: white !important;
+  background: linear-gradient(135deg, #7a1c24 0%, #5e1319 100%);
+  color: #fffdf9 !important;
   padding: 0.75rem 2rem;
-  border-radius: 1rem;
+  border-radius: 0.875rem;
   font-weight: 700;
-  border: none;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-  transition: all 0.3s ease;
+  border: 1px solid #4a1116;
+  box-shadow: 0 3px 0 #4a1116, 0 8px 20px rgba(122, 28, 36, 0.2);
+  transition: all 0.25s ease;
   z-index: 1;
 }
 
@@ -95,15 +97,15 @@ a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+  background: linear-gradient(135deg, #94242e 0%, #7a1c24 100%);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.25s ease;
   z-index: -1;
 }
 
 .btn-premium:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 0 #4a1116, 0 12px 26px rgba(122, 28, 36, 0.28);
 }
 
 .btn-premium:hover::before {
@@ -111,50 +113,51 @@ a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-
 }
 
 .btn-premium:active {
-  transform: scale(0.96);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #4a1116;
 }
 
 /* Standardized Input */
 .input {
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
-  color: #111827 !important;
+  background: #fffdf9 !important;
+  border: 1px solid #e4dec9 !important;
+  color: #1f1618 !important;
   padding: 0.75rem 1rem;
-  border-radius: 1rem;
+  border-radius: 0.875rem;
   width: 100%;
   outline: none;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
 .input:focus {
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15) !important;
-  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 4px rgba(122, 28, 36, 0.12) !important;
+  border-color: #7a1c24 !important;
 }
 
-/* Gradient Text */
+/* Editorial Gradient Text */
 .text-gradient {
-  background: linear-gradient(to right, #6366f1, #a855f7, #ec4899);
+  background: linear-gradient(to right, #7a1c24, #c89b3c, #5e1319);
   -webkit-background-clip: text;
   color: transparent;
   background-clip: text;
 }
 
-/* Custom Scrollbar (Indigo) */
+/* Custom Scrollbar (Savile Row Oxblood) */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.5);
+  background: #efe9dc;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.5);
+  background: rgba(122, 28, 36, 0.45);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.8);
+  background: rgba(122, 28, 36, 0.75);
 }
 
 /* Dark theme autofill & input safeguards for Admin Panel */
@@ -171,4 +174,13 @@ a, button, [role="button"], input[type="submit"], input[type="button"], .cursor-
   caret-color: #f4f4f5 !important;
   border-color: rgba(139, 92, 246, 0.45) !important;
   transition: background-color 5000s ease-in-out 0s;
+}
+
+@keyframes pvToastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }

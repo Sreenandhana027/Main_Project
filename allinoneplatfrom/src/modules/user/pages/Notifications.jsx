@@ -90,7 +90,7 @@ export default function Notifications() {
   return (
     <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 text-gray-900 flex flex-col">
       {/* Top Navbar with Logo & Back Button */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs w-full">
+      <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
         <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
@@ -99,7 +99,7 @@ export default function Notifications() {
                 navigateBack(navigate, "/main", { allowAnyPrevious: true })
               }
               aria-label="Go back"
-              className="p-2 rounded-xl border border-gray-200 text-gray-700 hover:border-teal-300 hover:text-teal-700 hover:bg-teal-50/60 transition-colors"
+              className="p-2 rounded-xl border border-[#E4DEC9] text-gray-700 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -108,7 +108,7 @@ export default function Notifications() {
               <BrandLogo
                 size={34}
                 textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
-                accentClassName="text-teal-600"
+                accentClassName="text-[#7A1C24]"
               />
             </Link>
           </div>
@@ -117,20 +117,20 @@ export default function Notifications() {
 
       <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 pt-10 pb-16">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-[#E4DEC9]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-100 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F8ECEE] text-[#7A1C24] border border-[#EFE1E3] text-xs font-semibold mb-3">
               <Bell size={13} />
               Updates & Alerts
               {unreadNotifications.length > 0 && (
-                <span className="ml-1 px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px]">
+                <span className="ml-1 px-2 py-0.5 rounded-full bg-[#7A1C24] text-white text-[10px]">
                   {unreadNotifications.length} new
                 </span>
               )}
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
               Your{" "}
-              <span className="bg-linear-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-[#7A1C24] to-[#5E1319] bg-clip-text text-transparent">
                 Notifications
               </span>
             </h1>
@@ -143,7 +143,7 @@ export default function Notifications() {
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 hover:border-teal-300 text-sm font-semibold text-teal-700 hover:bg-teal-50 transition-colors self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#D4B16A] text-sm font-semibold text-[#7A1C24] hover:bg-[#F8ECEE] transition-colors self-start sm:self-auto"
             >
               <CheckCheck size={16} />
               Mark all as read
@@ -158,8 +158,8 @@ export default function Notifications() {
             onClick={() => setActiveTab("new")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
               activeTab === "new"
-                ? "bg-teal-600 text-white border-teal-600 shadow-xs"
-                : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                ? "bg-[#7A1C24] text-white border-[#7A1C24] shadow-xs"
+                : "bg-[#FFFDF9] text-gray-600 border-[#E4DEC9] hover:bg-gray-50"
             }`}
           >
             <Bell size={15} />
@@ -171,8 +171,8 @@ export default function Notifications() {
             onClick={() => setActiveTab("history")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
               activeTab === "history"
-                ? "bg-teal-600 text-white border-teal-600 shadow-xs"
-                : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+                ? "bg-[#7A1C24] text-white border-[#7A1C24] shadow-xs"
+                : "bg-[#FFFDF9] text-gray-600 border-[#E4DEC9] hover:bg-gray-50"
             }`}
           >
             <History size={15} />
@@ -183,11 +183,11 @@ export default function Notifications() {
         {/* Content */}
         {loading ? (
           <div className="flex justify-center items-center py-24">
-            <AiOutlineLoading3Quarters className="animate-spin text-2xl text-teal-600 mr-3" />
+            <AiOutlineLoading3Quarters className="animate-spin text-2xl text-[#7A1C24] mr-3" />
             <span className="text-gray-600 font-medium">Loading notifications...</span>
           </div>
         ) : displayedNotifications.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center shadow-sm">
+          <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-2xl p-12 text-center shadow-sm">
             {activeTab === "history" ? (
               <History size={40} className="mx-auto mb-4 text-gray-300" />
             ) : (
@@ -209,7 +209,7 @@ export default function Notifications() {
               <button
                 type="button"
                 onClick={() => setActiveTab("history")}
-                className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 font-semibold text-sm transition-colors"
+                className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F8ECEE] text-[#7A1C24] border border-[#E8C9CE] hover:bg-[#F8ECEE] font-semibold text-sm transition-colors"
               >
                 <History size={15} />
                 View History ({historyNotifications.length})
@@ -223,10 +223,10 @@ export default function Notifications() {
               <div
                 key={notif._id}
                 onClick={() => handleOpenNotification(notif)}
-                className={`bg-white border rounded-2xl p-5 sm:p-6 cursor-pointer transition-all hover:shadow-md ${
+                className={`bg-[#FFFDF9] border rounded-2xl p-5 sm:p-6 cursor-pointer transition-all hover:shadow-md ${
                   notif.isRead
-                    ? "border-gray-200"
-                    : "border-teal-300 bg-teal-50/20 shadow-xs"
+                    ? "border-[#E4DEC9]"
+                    : "border-[#D4B16A] bg-[#F8ECEE]/30 shadow-xs"
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -234,8 +234,8 @@ export default function Notifications() {
                     <div
                       className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
                         notif.isRead
-                          ? "bg-gray-50 border-gray-200 text-gray-500"
-                          : "bg-teal-50 border-teal-200 text-teal-600"
+                          ? "bg-gray-50 border-[#E4DEC9] text-gray-500"
+                          : "bg-[#F8ECEE] border-[#E8C9CE] text-[#7A1C24]"
                       }`}
                     >
                       <Briefcase size={20} />
@@ -244,17 +244,17 @@ export default function Notifications() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         {!notif.isRead && (
-                          <span className="w-2.5 h-2.5 rounded-full bg-teal-600 shrink-0" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#7A1C24] shrink-0" />
                         )}
                         <h2 className="font-bold text-gray-900 text-base sm:text-lg leading-snug">
                           {notif.title}
                         </h2>
                         {notif.isRead ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-[#E4DEC9] text-[11px] font-semibold">
                             <Check size={11} /> Viewed
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F8ECEE] text-[#5E1319] text-[11px] font-semibold">
                             <Sparkles size={11} /> New
                           </span>
                         )}
@@ -268,23 +268,23 @@ export default function Notifications() {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
                         {notif.companyName && (
-                          <span className="font-semibold text-teal-700">
+                          <span className="font-semibold text-[#7A1C24]">
                             {notif.companyName}
                           </span>
                         )}
                         {notif.location && (
                           <span className="inline-flex items-center gap-1">
-                            <MapPin size={12} className="text-teal-600" />
+                            <MapPin size={12} className="text-[#7A1C24]" />
                             {notif.location}
                           </span>
                         )}
                         {notif.type && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200 font-medium">
+                          <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-[#E4DEC9] font-medium">
                             {notif.type}
                           </span>
                         )}
                         {notif.salary && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100 font-medium">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#F8ECEE] text-[#7A1C24] border border-[#EFE1E3] font-medium">
                             {notif.salary}
                           </span>
                         )}
@@ -308,14 +308,14 @@ export default function Notifications() {
                         type="button"
                         onClick={(e) => handleMarkOneRead(notif, e)}
                         title="Move to History"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-600 hover:border-teal-300 hover:text-teal-700 hover:bg-teal-50 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E4DEC9] bg-[#FFFDF9] text-xs font-medium text-gray-600 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE] transition-colors"
                       >
                         <Check size={12} />
                         Mark read
                       </button>
                     )}
                     {notif.jobId && (
-                      <span className="hidden sm:inline-flex text-xs font-semibold text-teal-700 hover:underline mt-1">
+                      <span className="hidden sm:inline-flex text-xs font-semibold text-[#7A1C24] hover:underline mt-1">
                         View →
                       </span>
                     )}

@@ -1,283 +1,409 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useMemo } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion, MotionConfig } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  Briefcase,
+  FileText,
+  GraduationCap,
+  ShoppingBag,
+  Sparkles,
+  User,
+  Video,
+  BookOpen,
+} from "lucide-react";
 import Homeheader from "./Homeheader";
 import Footer from "../../../components/Footer";
 
-const services = [
-  {
-    title: "Resume Builder",
-    desc: "Design ATS-friendly resumes with smart templates, skill analysis, and instant preview.",
-    route: "https://resume-builder-fronend.onrender.com",
-    img: "https://images.pexels.com/photos/3760072/pexels-photo-3760072.jpeg?auto=compress&cs=tinysrgb&w=800",
-    tag: "AI-Powered",
-    accent: "#3B82F6",        // Blue
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
-  },
-  {
-    title: "Career Shopping",
-    desc: "Explore books, premium courses, tools, and resources to boost your career growth.",
-    route: "/Dashboard",
-    img: "https://images.pexels.com/photos/298863/pexels-photo-298863.jpeg?auto=compress&cs=tinysrgb&w=800",
-    tag: "500+ Resources",
-    accent: "#F97316",        // Orange
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-      </svg>
-    ),
-  },
-  {
-    title: "Interview Prep",
-    desc: "Practice aptitude tests, mock interviews, technical Q&A, and HR round questions.",
-    route: "/inter",
-    img: "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=60",
-    tag: "1000+ Questions",
-    accent: "#10B981",        // Emerald
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-      </svg>
-    ),
-  },
-  {
-    title: "Job Vacancies",
-    desc: "Discover verified job openings, company profiles, and apply with one click.",
-    route: "/jobhome",
-    img: "https://images.pexels.com/photos/327540/pexels-photo-327540.jpeg?auto=compress&cs=tinysrgb&w=800",
-    tag: "Live Listings",
-    accent: "#8B5CF6",        // Purple
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-      </svg>
-    ),
-  },
-];
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
 
-function useInView(options = {}) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInView(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.15, ...options });
-
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, inView];
-}
-
-function ServiceCard({ item, index, navigate }) {
-  const [cardRef, cardVisible] = useInView();
-  const [hovered, setHovered] = useState(false);
-  const rafRef = useRef(null);
-
-  const handleMouseMove = (e) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const rx = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
-    const ry = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      el.style.transform = `perspective(1000px) rotateY(${rx}deg) rotateX(${ry}deg) translateY(-12px) scale(1.03)`;
-    });
-  };
-
-  const handleMouseLeave = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    setHovered(false);
-    if (cardRef.current) {
-      cardRef.current.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0px) scale(1)";
-    }
-  };
-
-  const handleClick = () => {
-    if (item.route.startsWith("http")) {
-      window.open(item.route, "_blank");
-    } else {
-      navigate(item.route);
-    }
-  };
-
-  return (
-    <div
-      ref={cardRef}
-      onClick={handleClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={handleMouseLeave}
-      onMouseMove={handleMouseMove}
-      style={{
-        opacity: cardVisible ? 1 : 0,
-        transform: cardVisible
-          ? "perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0px) scale(1)"
-          : "translateY(60px)",
-        transitionProperty: cardVisible ? "opacity, transform" : "none",
-        transitionDuration: cardVisible ? "0.7s, 0.25s" : "0s",
-        transitionTimingFunction: cardVisible ? "ease, cubic-bezier(0.23, 1, 0.32, 1)" : "ease",
-        transitionDelay: cardVisible && !hovered ? `${index * 0.12}s` : "0s",
-        "--accent": item.accent,
-      }}
-      className="relative cursor-pointer group rounded-3xl overflow-hidden shadow-sm hover:shadow-xl"
-    >
-      {/* Subtle glow border on hover */}
-      <div
-        className="absolute inset-0 rounded-3xl z-10 pointer-events-none transition-opacity duration-300"
-        style={{
-          opacity: hovered ? 0.6 : 0,
-          boxShadow: `0 0 0 2px ${item.accent}30, 0 10px 50px ${item.accent}20`,
-        }}
-      />
-
-      <div className="relative bg-white border border-gray-100 rounded-3xl overflow-hidden h-full flex flex-col shadow-sm">
-
-        {/* Image Area */}
-        <div className="relative h-56 overflow-hidden">
-          <img
-            src={item.img}
-            alt={item.title}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover transition-transform duration-700"
-            style={{
-              transform: hovered ? "scale(1.12)" : "scale(1.03)",
-            }}
-          />
-          <div className="absolute inset-0 bg-linear-to-b from-black/20 via-black/30 to-black/60" />
-
-          {/* Tag */}
-          <span
-            className="absolute top-5 left-5 text-xs font-semibold px-4 py-1.5 rounded-full backdrop-blur-md border"
-            style={{
-              background: `${item.accent}15`,
-              borderColor: `${item.accent}40`,
-              color: item.accent,
-            }}
-          >
-            {item.tag}
-          </span>
-
-          {/* Icon Badge */}
-          <div
-            className="absolute bottom-5 right-5 p-3 rounded-2xl backdrop-blur-md border"
-            style={{
-              background: "white",
-              borderColor: `${item.accent}30`,
-              color: item.accent,
-            }}
-          >
-            {item.icon}
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-7 flex flex-col flex-1">
-          <h2
-            className="text-2xl font-bold mb-3 tracking-tight transition-colors"
-            style={{
-              color: hovered ? item.accent : "#111827",
-            }}
-          >
-            {item.title}
-          </h2>
-
-          <p className="text-gray-600 text-[15px] leading-relaxed mb-8 flex-1">
-            {item.desc}
-          </p>
-
-          <div className="flex items-center gap-2 text-sm font-semibold mt-auto">
-            <span style={{ color: item.accent }}>Explore Service</span>
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="w-4 h-4 transition-transform"
-              style={{
-                color: item.accent,
-                transform: hovered ? "translateX(6px)" : "translateX(0)",
-              }}
-            >
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+function getFirstName() {
+  try {
+    const raw = localStorage.getItem("user");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const name = parsed?.username || parsed?.name || "";
+    return String(name).trim().split(/\s+/)[0] || null;
+  } catch {
+    return null;
+  }
 }
 
 function MainDashboard() {
   const navigate = useNavigate();
+  const firstName = useMemo(() => getFirstName(), []);
 
-  useEffect(() => {
-    if (document.getElementById("main-dashboard-fonts")) return;
-    const link = document.createElement("link");
-    link.id = "main-dashboard-fonts";
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap";
-    document.head.appendChild(link);
-  }, []);
+  const openExternal = (url) => {
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   return (
-    <div className="bg-gray-50 min-h-screen font-sans">
-      <Homeheader />
+    <MotionConfig reducedMotion="user">
+      <div className="bg-[#F5F2EB] text-[#1F1618] min-h-screen flex flex-col overflow-x-hidden">
+        <Homeheader />
 
-      <section className="relative pt-32 pb-24 px-6 overflow-hidden">
-        {/* Background subtle elements */}
-        <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-size-[40px_40px] opacity-70" />
+        <main className="flex-1 pt-24 sm:pt-28 pb-14">
+          <section className="relative w-full px-4 sm:px-8 lg:px-12">
+            {/* Subtle architectural linen dot texture */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-45"
+              style={{
+                backgroundImage: "radial-gradient(#D8CEB8 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
+              }}
+            />
 
-        {/* Hero Section */}
-        <div className="text-center mb-20 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-white border border-gray-200 px-5 py-2 rounded-full mb-6 shadow-sm">
-            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="text-sm font-semibold text-gray-600 tracking-widest">ALL-IN-ONE CAREER PLATFORM</span>
-          </div>
+            <div className="relative z-10 max-w-7xl mx-auto space-y-6 sm:space-y-8">
+              {/* COMPACT WORKSPACE HEADER & MOBILE-BALANCED UTILITY BAR */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-2">
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+                  className="space-y-2.5"
+                >
+                  <div className="inline-flex items-center gap-2 bg-[#FFFDF9] border border-[#E4DEC9] px-3.5 py-1.5 rounded-full shadow-2xs">
+                    <span className="w-2 h-2 bg-[#7A1C24] rounded-full animate-pulse" />
+                    <span className="text-[11px] font-bold text-[#7A1C24] uppercase tracking-widest">
+                      {firstName ? `${firstName}'s Career Bento` : "All-in-One Career Bento"}
+                    </span>
+                  </div>
 
-          <h1 className="text-5xl md:text-6xl font-bold tracking-tighter text-gray-900 mb-6">
-            Build Your Career,<br />
-            <span className="bg-linear-to-r from-blue-600 via-purple-600 to-emerald-600 bg-clip-text text-transparent">
-              On Your Terms.
-            </span>
-          </h1>
+                  <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1F1618] leading-[1.08]">
+                    Build Your Career,{" "}
+                    <span className="text-gradient">
+                      {firstName ? `${firstName}.` : "On Your Terms."}
+                    </span>
+                  </h1>
 
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            From crafting the perfect resume to landing your dream job — everything you need in one elegant platform.
-          </p>
-        </div>
+                  <p className="text-sm sm:text-base text-[#5C4F51] max-w-xl leading-relaxed">
+                    Launch resumes, prep modules, verified roles, and executive attire directly from
+                    your personal workspace grid.
+                  </p>
+                </motion.div>
 
-        {/* Services Grid */}
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {services.map((item, i) => (
-            <ServiceCard key={i} item={item} index={i} navigate={navigate} />
-          ))}
-        </div>
+                {/* Mobile-only quick strip (hidden on md+ / laptop view) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  className="grid grid-cols-3 gap-2 md:hidden"
+                >
+                  <Link
+                    to="/my-application"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] text-xs font-semibold text-[#1F1618] transition-colors shadow-2xs"
+                  >
+                    <Briefcase size={13} className="text-[#7A1C24] shrink-0" />
+                    <span className="truncate">Applied</span>
+                  </Link>
+                  <Link
+                    to="/notifications"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] text-xs font-semibold text-[#1F1618] transition-colors shadow-2xs"
+                  >
+                    <Bell size={13} className="text-[#7A1C24] shrink-0" />
+                    <span className="truncate">Alerts</span>
+                  </Link>
+                  <Link
+                    to="/Usersettings"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] text-xs font-semibold text-[#1F1618] transition-colors shadow-2xs"
+                  >
+                    <User size={13} className="text-[#7A1C24] shrink-0" />
+                    <span className="truncate">Profile</span>
+                  </Link>
+                </motion.div>
+              </div>
 
-        {/* Stats Section */}
-        {/* <div className="mt-24 max-w-4xl mx-auto grid grid-cols-3 gap-8 text-center">
-          {[
-            { num: "50K+", label: "Careers Launched" },
-            { num: "1,500+", label: "Resources Available" },
-            { num: "98%", label: "Satisfaction Rate" },
-          ].map((stat, i) => (
-            <div key={i} className="bg-white rounded-3xl py-8 shadow-sm border border-gray-100">
-              <div className="text-4xl font-bold text-gray-900 mb-2">{stat.num}</div>
-              <div className="text-sm text-gray-500 font-medium tracking-wider">{stat.label}</div>
+              {/* ASYMMETRIC EDITORIAL BENTO GRID (4 UNIQUE INTERACTIVE CARDS) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+                {/* 1. FLAGSHIP WIDE CARD: JOB VACANCIES (7 Cols) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                  whileHover={{ y: -4 }}
+                  className="lg:col-span-7 bg-[#1F1618] text-[#FFFDF9] border border-[#3D2D31] rounded-3xl overflow-hidden shadow-lg grid grid-cols-1 sm:grid-cols-12"
+                >
+                  {/* Visual Column (top on mobile, right on sm+) */}
+                  <div className="relative h-44 sm:h-auto sm:col-span-5 sm:order-2 overflow-hidden bg-[#2C2023]">
+                    <img
+                      src="https://images.pexels.com/photos/327540/pexels-photo-327540.jpeg?auto=compress&cs=tinysrgb&w=900"
+                      alt="Job Vacancies"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1F1618]/85 via-transparent to-transparent sm:bg-gradient-to-r sm:from-[#1F1618] sm:via-[#1F1618]/25 sm:to-transparent" />
+                    <span className="absolute top-3.5 left-3.5 sm:left-auto sm:right-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F1618]/90 border border-[#C89B3C]/50 text-[11px] font-semibold text-[#E4B85A]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C89B3C] animate-pulse" />
+                      Live Listings
+                    </span>
+                  </div>
+
+                  {/* Narrative Column */}
+                  <div className="p-5 sm:p-7 sm:col-span-7 sm:order-1 flex flex-col justify-between gap-5">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-xl bg-[#7A1C24] text-[#FFFDF9] flex items-center justify-center shrink-0">
+                          <Briefcase size={17} />
+                        </div>
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E4B85A]">
+                          01 · Career Hub
+                        </span>
+                      </div>
+
+                      <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+                        Verified Job Vacancies
+                      </h2>
+
+                      <p className="text-xs sm:text-sm text-[#D4C8BA] leading-relaxed">
+                        Browse active company openings with complete skill specs, salary types, and
+                        live application tracking.
+                      </p>
+
+                      {/* Clean mobile-wrapping quick jump chips */}
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <Link
+                          to="/jobs"
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-medium text-[#FFFDF9] transition-colors"
+                        >
+                          All Openings
+                        </Link>
+                        <Link
+                          to="/my-application"
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-[11px] font-medium text-[#FFFDF9] transition-colors"
+                        >
+                          My Applications
+                        </Link>
+                      </div>
+                    </div>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => navigate("/jobhome")}
+                      className="w-full sm:w-fit inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#7A1C24] hover:bg-[#94242E] text-[#FFFDF9] border border-[#C89B3C]/35 text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      <span>Explore Job Hub</span>
+                      <ArrowRight size={15} />
+                    </motion.button>
+                  </div>
+                </motion.div>
+
+                {/* 2. TOP RIGHT CARD: CAREER SHOPPING (5 Cols) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  whileHover={{ y: -4 }}
+                  className="lg:col-span-5 bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                >
+                  <div className="relative h-44 sm:h-48 overflow-hidden bg-[#EFE9DC]">
+                    <img
+                      src="https://images.pexels.com/photos/298863/pexels-photo-298863.jpeg?auto=compress&cs=tinysrgb&w=900"
+                      alt="Career Shopping"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                    <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F1618]/90 border border-[#C89B3C]/50 text-[11px] font-semibold text-[#E4B85A]">
+                      500+ Curated Pieces
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-[#8A6518]">
+                          02 · PrepVault Atelier
+                        </span>
+                        <ShoppingBag size={16} className="text-[#7A1C24]" />
+                      </div>
+                      <h2 className="text-xl font-extrabold text-[#1F1618]">
+                        Career Wardrobe &amp; Gear
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#5C4F51] leading-relaxed">
+                        Tailored suiting, formal footwear, bags, and our 60-Second Interview Kit builder.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#EFE9DC]">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to="/newarrival"
+                          className="text-xs font-semibold text-[#5C4F51] hover:text-[#7A1C24]"
+                        >
+                          New Arrivals
+                        </Link>
+                        <span className="text-[#D8CEB8]">·</span>
+                        <Link
+                          to="/cart"
+                          className="text-xs font-semibold text-[#5C4F51] hover:text-[#7A1C24]"
+                        >
+                          Cart
+                        </Link>
+                      </div>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => navigate("/shopping")}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7A1C24] hover:bg-[#5E1319] text-[#FFFDF9] text-xs font-bold transition-colors"
+                      >
+                        <span>Enter Store</span>
+                        <ArrowRight size={13} />
+                      </motion.button>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* 3. BOTTOM LEFT CARD: RESUME BUILDER (5 Cols) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                  whileHover={{ y: -4 }}
+                  className="lg:col-span-5 bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                >
+                  <div className="relative h-44 sm:h-48 overflow-hidden bg-[#EFE9DC]">
+                    <img
+                      src="https://i.pinimg.com/736x/d4/4a/3a/d44a3accbfeafacb48f951ae70336700.jpg"
+                      alt="Resume Builder"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                    <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F1618]/90 border border-[#C89B3C]/50 text-[11px] font-semibold text-[#E4B85A]">
+                      <Sparkles size={11} /> AI-Powered ATS
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-[#8A6518]">
+                          03 · Document Studio
+                        </span>
+                        <FileText size={16} className="text-[#7A1C24]" />
+                      </div>
+                      <h2 className="text-xl font-extrabold text-[#1F1618]">
+                        Smart Resume Builder
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#5C4F51] leading-relaxed">
+                        Create ATS-friendly resumes with clean templates, skill scoring, and instant PDF export.
+                      </p>
+                    </div>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => openExternal("https://resume-builder-fronend.onrender.com")}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EFE9DC] hover:bg-[#7A1C24] text-[#1F1618] hover:text-[#FFFDF9] border border-[#E4DEC9] hover:border-[#7A1C24] text-xs sm:text-sm font-bold transition-colors"
+                    >
+                      <span>Launch Resume Studio</span>
+                      <ArrowUpRight size={15} />
+                    </motion.button>
+                  </div>
+                </motion.div>
+
+                {/* 4. BOTTOM RIGHT WIDE CARD: INTERVIEW PREP + 3 SUB-TOOL TILES (7 Cols) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.5, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  whileHover={{ y: -4 }}
+                  className="lg:col-span-7 bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                >
+                  <div className="relative h-44 sm:h-48 overflow-hidden bg-[#2C2023]">
+                    <img
+                      src="https://i.pinimg.com/736x/3c/5f/25/3c5f25a0f4bfdeab4466cc8391775763.jpg"
+                      alt="Interview Prep"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1F1618]/75 via-transparent to-transparent" />
+                    <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F1618]/90 border border-[#C89B3C]/50 text-[11px] font-semibold text-[#E4B85A]">
+                      1000+ Questions &amp; Guides
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-[#8A6518]">
+                          04 · Prep Studio
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1F1618]">
+                          Interview Preparation Hub
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#5C4F51] max-w-lg leading-relaxed">
+                          Jump straight into aptitude drills, video masterclasses, or interview confidence tips.
+                        </p>
+                      </div>
+
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => navigate("/inter")}
+                        className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#7A1C24] hover:bg-[#5E1319] text-[#FFFDF9] text-xs font-bold transition-colors"
+                      >
+                        <span>Open Hub</span>
+                        <ArrowRight size={14} />
+                      </motion.button>
+                    </div>
+
+                    {/* 3 Direct Interactive Sub-Module Tiles (clean stack on mobile, 3-col on sm+) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[#EFE9DC]">
+                      <Link
+                        to="/aptitude"
+                        className="group flex items-center gap-2.5 p-3 rounded-xl bg-[#F5F2EB] hover:bg-[#F8ECEE] border border-[#E4DEC9] hover:border-[#D9A7AE] transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#FFFDF9] text-[#7A1C24] flex items-center justify-center shrink-0">
+                          <GraduationCap size={15} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1F1618] group-hover:text-[#7A1C24] truncate">
+                            Aptitude Test
+                          </p>
+                          <p className="text-[10px] text-[#6E6063] truncate">Timed Practice</p>
+                        </div>
+                      </Link>
+
+                      <Link
+                        to="/mainvdo"
+                        className="group flex items-center gap-2.5 p-3 rounded-xl bg-[#F5F2EB] hover:bg-[#F8ECEE] border border-[#E4DEC9] hover:border-[#D9A7AE] transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#FFFDF9] text-[#7A1C24] flex items-center justify-center shrink-0">
+                          <Video size={15} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1F1618] group-hover:text-[#7A1C24] truncate">
+                            Prep Videos
+                          </p>
+                          <p className="text-[10px] text-[#6E6063] truncate">Curated Talks</p>
+                        </div>
+                      </Link>
+
+                      <Link
+                        to="/tips"
+                        className="group flex items-center gap-2.5 p-3 rounded-xl bg-[#F5F2EB] hover:bg-[#F8ECEE] border border-[#E4DEC9] hover:border-[#D9A7AE] transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#FFFDF9] text-[#7A1C24] flex items-center justify-center shrink-0">
+                          <BookOpen size={15} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1F1618] group-hover:text-[#7A1C24] truncate">
+                            Tips &amp; Attire
+                          </p>
+                          <p className="text-[10px] text-[#6E6063] truncate">Playbooks</p>
+                        </div>
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
             </div>
-          ))}
-        </div> */}
-      </section>
+          </section>
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
 

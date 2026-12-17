@@ -149,18 +149,18 @@ export default function CompanyVacancies() {
   } = useMobileVisibleItems(filteredJobs, 5, 5);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col">
+    <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col">
 
       {/* ─── Header ──────────────────────────────────────────────── */}
       <CompanyHeader />
 
       {/* ─── Compact Editorial Top Bar + Filters ─────────────────── */}
-      <section className="bg-white border-b border-gray-200 w-full">
+      <section className="bg-[#FFFDF9] border-b border-[#E4DEC9] w-full">
         <div className="w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-7">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">
-                Open <span className="text-teal-700">vacancies</span>
+                Open <span className="text-[#7A1C24]">vacancies</span>
               </h1>
               <p className="text-xs sm:text-sm text-gray-500 mt-1">
                 Browse active positions with full role specs, required skills, and transparent compensation.
@@ -168,12 +168,12 @@ export default function CompanyVacancies() {
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
-              <span className="px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">
+              <span className="px-3 py-1.5 rounded-lg bg-[#F8ECEE] border border-[#E8C9CE] text-[#5E1319] text-xs font-semibold">
                 {filteredJobs.length} Role{filteredJobs.length !== 1 ? "s" : ""} Available
               </span>
               <Link
                 to="/my-application"
-                className="px-3.5 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 shadow-2xs transition-colors"
+                className="px-3.5 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 shadow-2xs transition-colors"
               >
                 Applied jobs
               </Link>
@@ -181,7 +181,7 @@ export default function CompanyVacancies() {
           </div>
 
           {/* Filter Strip */}
-          <div className="bg-[#f8fafc] border border-gray-200 rounded-xl p-3 space-y-3">
+          <div className="bg-[#F5F2EB] border border-[#E4DEC9] rounded-xl p-3 space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               <div className="md:col-span-6 relative">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
@@ -190,7 +190,7 @@ export default function CompanyVacancies() {
                   placeholder="Search by title, skills, company, or department..."
                   value={searchKey}
                   onChange={(e) => setSearchKey(e.target.value)}
-                  className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-teal-600 outline-none transition-colors"
+                  className="w-full bg-[#FFFDF9] border border-[#E4DEC9] rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#7A1C24] outline-none transition-colors"
                 />
               </div>
 
@@ -201,7 +201,7 @@ export default function CompanyVacancies() {
                   placeholder="Location or work mode (e.g. Kochi, Remote)..."
                   value={locationKey}
                   onChange={(e) => setLocationKey(e.target.value)}
-                  className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-teal-600 outline-none transition-colors"
+                  className="w-full bg-[#FFFDF9] border border-[#E4DEC9] rounded-lg pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#7A1C24] outline-none transition-colors"
                 />
               </div>
             </div>
@@ -210,16 +210,16 @@ export default function CompanyVacancies() {
               <button
                 type="button"
                 onClick={() => setShowMobileFilters((prev) => !prev)}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-xs font-semibold text-gray-700"
               >
-                <SlidersHorizontal size={14} className="text-teal-700" />
+                <SlidersHorizontal size={14} className="text-[#7A1C24]" />
                 {showMobileFilters ? "Hide More Filters" : "More Filters"}
               </button>
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#7A1C24]"
                 >
                   <RotateCcw size={12} /> Clear
                 </button>
@@ -261,7 +261,7 @@ export default function CompanyVacancies() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800 px-2.5 py-1 rounded-md hover:bg-teal-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A1C24] hover:text-[#5E1319] px-2.5 py-1 rounded-md hover:bg-[#F8ECEE] transition-colors"
                 >
                   <RotateCcw size={12} /> Clear Filters
                 </button>
@@ -274,7 +274,7 @@ export default function CompanyVacancies() {
       {/* ─── Job Cards Grid ──────────────────────────────────────── */}
       <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 py-7 sm:py-8">
         {filteredJobs.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-xl p-14 text-center text-gray-500 shadow-2xs">
+          <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl p-14 text-center text-gray-500 shadow-2xs">
             <Briefcase className="w-12 h-12 mx-auto mb-3 text-gray-300" strokeWidth={1.4} />
             <p className="text-lg font-semibold text-gray-900">No matching vacancies found</p>
             <p className="text-sm text-gray-500 mt-1 mb-5">
@@ -284,7 +284,7 @@ export default function CompanyVacancies() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
+                className="px-4 py-2 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs font-semibold transition-colors"
               >
                 Reset all filters
               </button>
@@ -298,10 +298,10 @@ export default function CompanyVacancies() {
               return (
                 <div
                   key={job._id}
-                  className={`bg-white border rounded-xl p-5 sm:p-6 shadow-2xs hover:shadow-sm transition-all flex flex-col ${
+                  className={`bg-[#FFFDF9] border rounded-xl p-5 sm:p-6 shadow-2xs hover:shadow-sm transition-all flex flex-col ${
                     isApplied
                       ? "border-emerald-200 hover:border-emerald-300"
-                      : "border-gray-200 hover:border-teal-400"
+                      : "border-[#E4DEC9] hover:border-[#C89B3C]"
                   }`}
                 >
                   {/* Top Title + Status Pill */}
@@ -316,7 +316,7 @@ export default function CompanyVacancies() {
                       </span>
                     ) : (
                       job.type && (
-                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200 text-[11px] font-medium">
+                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-[#E4DEC9] text-[11px] font-medium">
                           {job.type}
                         </span>
                       )
@@ -326,7 +326,7 @@ export default function CompanyVacancies() {
                   {/* Company + Location + Mode */}
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
                     <span className="inline-flex items-center gap-1 font-semibold text-gray-800">
-                      <Building2 size={13} className="text-teal-700" />
+                      <Building2 size={13} className="text-[#7A1C24]" />
                       {job.companyName || "Hiring Partner"}
                     </span>
                     {job.department && (
@@ -349,7 +349,7 @@ export default function CompanyVacancies() {
 
                   {/* Compensation + Vacancies */}
                   <div className="flex flex-wrap gap-2 mt-4">
-                    <span className="px-2.5 py-1 bg-teal-50 text-teal-800 text-xs font-semibold rounded-lg border border-teal-100">
+                    <span className="px-2.5 py-1 bg-[#F8ECEE] text-[#5E1319] text-xs font-semibold rounded-lg border border-[#EFE1E3]">
                       {job.salary}{job.salaryType ? ` · ${job.salaryType}` : ""}
                     </span>
                     {job.vacancies >= 1 && (
@@ -375,7 +375,7 @@ export default function CompanyVacancies() {
                     )}
                     {job.applicationDeadline && (
                       <div className="col-span-2 flex items-center gap-1.5 text-gray-500">
-                        <Calendar size={13} className="text-teal-700 shrink-0" />
+                        <Calendar size={13} className="text-[#7A1C24] shrink-0" />
                         <span>
                           Deadline: <strong className="text-gray-700">{String(job.applicationDeadline).slice(0, 10)}</strong>
                         </span>
@@ -403,7 +403,7 @@ export default function CompanyVacancies() {
                   )}
 
                   {/* Footer CTA */}
-                  <div className="mt-auto pt-4 mt-5 border-t border-gray-100 flex items-center justify-between gap-3">
+                  <div className="mt-auto pt-4 mt-5 border-t border-[#EFE9DC] flex items-center justify-between gap-3">
                     <span className="text-[11px] font-medium text-gray-400">
                       {job.type || "Full Time"}
                     </span>
@@ -412,7 +412,7 @@ export default function CompanyVacancies() {
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                         isApplied
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                          : "bg-teal-700 hover:bg-teal-800 text-white"
+                          : "bg-[#7A1C24] hover:bg-[#5E1319] text-white"
                       }`}
                     >
                       {isApplied ? "Already Applied · View" : "View & Apply"}

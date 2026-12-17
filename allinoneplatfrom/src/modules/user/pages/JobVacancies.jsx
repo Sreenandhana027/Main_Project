@@ -42,7 +42,7 @@ export default function JobVacancies() {
             location: "Hyderabad",
             date: "1 week ago",
             logo: "https://cdn-icons-png.flaticon.com/512/732/732221.png",
-            color: "from-blue-500/20 to-cyan-500/20"
+            color: "from-blue-500/20 to-[#C89B3C]/20"
         },
         {
             id: 3,
@@ -97,7 +97,7 @@ export default function JobVacancies() {
             location: "Pune",
             date: "4 days ago",
             logo: "https://cdn-icons-png.flaticon.com/512/5968/5968672.png",
-            color: "from-blue-400/20 to-teal-400/20"
+            color: "from-blue-400/20 to-[#C89B3C]/20"
         },
         {
             id: 8,
@@ -140,7 +140,7 @@ export default function JobVacancies() {
     );
 
     return (
-        <div className="min-h-screen bg-slate-950 text-white font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
+        <div className="min-h-screen bg-[#1F1618] text-white font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
             <Homeheader />
 
             {/* ── HEADER ── */}
@@ -206,7 +206,7 @@ export default function JobVacancies() {
                                 {/* Hover background gradient */}
                                 <div className={`absolute inset-0 bg-gradient-to-br ${job.color} opacity-0 group-hover:opacity-100 transition-opacity blur-3xl`} />
                                 
-                                <div className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-3xl flex items-center justify-center p-3 sm:p-5 shadow-2xl group-hover:scale-105 transition-transform duration-500 overflow-hidden">
+                                <div className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 bg-[#FFFDF9] rounded-3xl flex items-center justify-center p-3 sm:p-5 shadow-2xl group-hover:scale-105 transition-transform duration-500 overflow-hidden">
                                     <img src={job.logo} alt={job.company} className="w-full h-full object-contain" />
                                 </div>
 
@@ -242,7 +242,7 @@ export default function JobVacancies() {
                                                 setSelectedJob(job);
                                                 setShowModal(true);
                                             }}
-                                            className="px-6 py-2.5 bg-white text-slate-950 rounded-xl font-black text-xs hover:bg-slate-200 transition-all shadow-xl shadow-white/5 flex items-center gap-2 group-hover:bg-indigo-500 group-hover:text-white"
+                                            className="px-6 py-2.5 bg-[#FFFDF9] text-slate-950 rounded-xl font-black text-xs hover:bg-slate-200 transition-all shadow-xl shadow-white/5 flex items-center gap-2 group-hover:bg-indigo-500 group-hover:text-white"
                                         >
                                             Apply Now <ArrowUpRight className="w-3.5 h-3.5" />
                                         </button>

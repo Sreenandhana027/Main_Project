@@ -184,7 +184,7 @@ export default function ApplyForm() {
   if (alreadyApplied) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-emerald-200 p-8 text-center">
+        <div className="w-full max-w-md bg-[#FFFDF9] rounded-2xl shadow-xl border border-emerald-200 p-8 text-center">
           <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4 text-emerald-600">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -196,7 +196,7 @@ export default function ApplyForm() {
             <button
               type="button"
               onClick={() => navigate("/my-application")}
-              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-xl font-semibold transition"
+              className="flex-1 bg-[#7A1C24] hover:bg-[#7A1C24] text-white py-3 rounded-xl font-semibold transition"
             >
               My Applications
             </button>
@@ -216,7 +216,7 @@ export default function ApplyForm() {
   if (job && (job.status === "Closed" || job.status === "Paused" || job.status === "Draft")) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center px-4">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-rose-200 p-8 text-center">
+        <div className="w-full max-w-md bg-[#FFFDF9] rounded-3xl shadow-xl border border-rose-200 p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto mb-5 text-rose-600">
             <Lock size={32} />
           </div>
@@ -237,7 +237,7 @@ export default function ApplyForm() {
             <button
               type="button"
               onClick={() => navigate("/jobs")}
-              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-xl font-semibold transition"
+              className="flex-1 bg-[#7A1C24] hover:bg-[#7A1C24] text-white py-3 rounded-xl font-semibold transition"
             >
               Browse Jobs
             </button>
@@ -250,10 +250,10 @@ export default function ApplyForm() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-start justify-center px-4 sm:px-6 lg:px-8 py-8 md:py-12">
 
-      <div className="w-full max-w-3xl bg-white rounded-2xl md:rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+      <div className="w-full max-w-3xl bg-[#FFFDF9] rounded-2xl md:rounded-3xl shadow-xl border border-[#E4DEC9] overflow-hidden">
 
         {/* HEADER */}
-        <div className="flex items-center gap-4 px-6 py-5 md:py-6 border-b border-gray-200 bg-white">
+        <div className="flex items-center gap-4 px-6 py-5 md:py-6 border-b border-[#E4DEC9] bg-[#FFFDF9]">
           <button
             type="button"
             onClick={() => navigateBack(navigate, `/jobdetails/${jobId}`)}
@@ -266,58 +266,58 @@ export default function ApplyForm() {
               Apply for {job?.title || "This Role"}
             </h1>
             {job?.companyName && (
-              <p className="text-sm text-teal-700 font-medium">{job.companyName}</p>
+              <p className="text-sm text-[#7A1C24] font-medium">{job.companyName}</p>
             )}
           </div>
         </div>
 
         {/* ROLE DETAILS SNAPSHOT */}
         {job && (
-          <div className="bg-slate-50 border-b border-gray-200 px-6 md:px-10 py-5">
+          <div className="bg-slate-50 border-b border-[#E4DEC9] px-6 md:px-10 py-5">
             <div className="flex flex-wrap gap-2.5 text-xs text-gray-700">
               {job.department && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
-                  <Briefcase size={13} className="text-teal-600" /> {job.department}
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
+                  <Briefcase size={13} className="text-[#7A1C24]" /> {job.department}
                 </span>
               )}
               {job.location && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
-                  <MapPin size={13} className="text-teal-600" /> {job.location}
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
+                  <MapPin size={13} className="text-[#7A1C24]" /> {job.location}
                 </span>
               )}
               {job.workMode && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-indigo-200 text-indigo-700 px-3 py-1 rounded-full font-medium">
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-indigo-200 text-indigo-700 px-3 py-1 rounded-full font-medium">
                   <Laptop size={13} /> {job.workMode}
                 </span>
               )}
               {job.type && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
-                  <Clock size={13} className="text-teal-600" /> {job.type}
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
+                  <Clock size={13} className="text-[#7A1C24]" /> {job.type}
                 </span>
               )}
               {job.salary && (
-                <span className="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1 rounded-full font-semibold">
+                <span className="inline-flex items-center gap-1.5 bg-[#F8ECEE] border border-[#E8C9CE] text-[#5E1319] px-3 py-1 rounded-full font-semibold">
                   <DollarSign size={13} /> {job.salary}{job.salaryType ? ` (${job.salaryType})` : ""}
                 </span>
               )}
               {job.experience && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
                   Exp: {job.experience}
                 </span>
               )}
               {job.qualification && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
-                  <GraduationCap size={13} className="text-teal-600" /> {job.qualification}
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
+                  <GraduationCap size={13} className="text-[#7A1C24]" /> {job.qualification}
                 </span>
               )}
               {job.vacancies >= 1 && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
                   {job.vacancies} {job.vacancies === 1 ? "Vacancy" : "Vacancies"}
                 </span>
               )}
               {job.applicationDeadline && (
-                <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-1 rounded-full font-medium">
-                  <Calendar size={13} className="text-teal-600" /> Deadline: {String(job.applicationDeadline).slice(0, 10)}
+                <span className="inline-flex items-center gap-1.5 bg-[#FFFDF9] border border-[#E4DEC9] px-3 py-1 rounded-full font-medium">
+                  <Calendar size={13} className="text-[#7A1C24]" /> Deadline: {String(job.applicationDeadline).slice(0, 10)}
                 </span>
               )}
             </div>
@@ -329,7 +329,7 @@ export default function ApplyForm() {
                 {job.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="px-2.5 py-0.5 rounded-md bg-white border border-gray-200 text-xs font-medium text-gray-700"
+                    className="px-2.5 py-0.5 rounded-md bg-[#FFFDF9] border border-[#E4DEC9] text-xs font-medium text-gray-700"
                   >
                     {skill}
                   </span>
@@ -354,7 +354,7 @@ export default function ApplyForm() {
               value={formData.name}
               onChange={handleChange}
               placeholder="Enter your full name"
-              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200 shadow-sm"
+              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-[#7A1C24] focus:ring-2 focus:ring-[#C89B3C]/35 outline-none transition-all duration-200 shadow-sm"
             />
           </div>
 
@@ -369,7 +369,7 @@ export default function ApplyForm() {
               value={formData.usermail}
               onChange={handleChange}
               placeholder="your.email@example.com"
-              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200 shadow-sm"
+              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-[#7A1C24] focus:ring-2 focus:ring-[#C89B3C]/35 outline-none transition-all duration-200 shadow-sm"
             />
           </div>
 
@@ -383,7 +383,7 @@ export default function ApplyForm() {
               value={formData.phone}
               onChange={handleChange}
               placeholder="+91 98765 43210"
-              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200 shadow-sm"
+              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-[#7A1C24] focus:ring-2 focus:ring-[#C89B3C]/35 outline-none transition-all duration-200 shadow-sm"
             />
           </div>
 
@@ -397,7 +397,7 @@ export default function ApplyForm() {
               value={formData.location}
               onChange={handleChange}
               placeholder="City, State"
-              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200 shadow-sm"
+              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-[#7A1C24] focus:ring-2 focus:ring-[#C89B3C]/35 outline-none transition-all duration-200 shadow-sm"
             />
           </div>
 
@@ -411,7 +411,7 @@ export default function ApplyForm() {
               value={formData.portfolio}
               onChange={handleChange}
               placeholder="https://your-portfolio.com"
-              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200 shadow-sm"
+              className="w-full border border-gray-300 rounded-xl px-5 py-3.5 text-gray-900 placeholder-gray-500 focus:border-[#7A1C24] focus:ring-2 focus:ring-[#C89B3C]/35 outline-none transition-all duration-200 shadow-sm"
             />
           </div>
 
@@ -421,8 +421,8 @@ export default function ApplyForm() {
               Resume / CV <span className="text-red-500">*</span>
             </label>
 
-            <label className="border-2 border-dashed border-gray-300 rounded-2xl p-8 md:p-10 text-center hover:border-teal-500 hover:bg-teal-50/30 transition-all duration-200 cursor-pointer block shadow-sm">
-              <Upload className="mx-auto text-teal-600 mb-3 w-10 h-10" />
+            <label className="border-2 border-dashed border-gray-300 rounded-2xl p-8 md:p-10 text-center hover:border-[#7A1C24] hover:bg-[#F8ECEE]/40 transition-all duration-200 cursor-pointer block shadow-sm">
+              <Upload className="mx-auto text-[#7A1C24] mb-3 w-10 h-10" />
               <p className="font-medium text-gray-800 text-lg mb-1">
                 Click to upload or drag and drop
               </p>
@@ -439,7 +439,7 @@ export default function ApplyForm() {
             </label>
 
             {resumes.length > 0 && (
-              <div className="mt-3 text-sm text-teal-700 font-medium">
+              <div className="mt-3 text-sm text-[#7A1C24] font-medium">
                 {resumes.length} file{resumes.length > 1 ? 's' : ''} selected
                 <ul className="mt-2 text-gray-600 text-xs list-disc pl-5">
                   {resumes.map((file, idx) => (
@@ -461,7 +461,7 @@ export default function ApplyForm() {
               value={formData.coverletter}
               onChange={handleChange}
               placeholder="Tell us about your experience, motivation, and why you'd be a perfect match for this role..."
-              className="w-full border border-gray-300 rounded-xl px-5 py-4 text-gray-900 placeholder-gray-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-200/40 outline-none transition-all duration-200 shadow-sm resize-y min-h-[140px]"
+              className="w-full border border-gray-300 rounded-xl px-5 py-4 text-gray-900 placeholder-gray-500 focus:border-[#7A1C24] focus:ring-2 focus:ring-[#C89B3C]/35 outline-none transition-all duration-200 shadow-sm resize-y min-h-[140px]"
             />
           </div>
 
@@ -469,7 +469,7 @@ export default function ApplyForm() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white py-4 rounded-xl text-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed transform hover:scale-[1.01] active:scale-100"
+            className="w-full bg-gradient-to-r from-[#7A1C24] to-[#5E1319] hover:from-[#7A1C24] hover:to-[#4A1116] text-white py-4 rounded-xl text-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed transform hover:scale-[1.01] active:scale-100"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">

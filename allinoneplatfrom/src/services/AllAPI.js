@@ -54,6 +54,26 @@ export const UpdateUserProfileAPI = async (formData, reqHeader) => {
     );
 };
 
+/* ================= SHOPPING PROFILE ================= */
+
+export const getShoppingProfileAPI = async (reqHeader) => {
+    return await commanAPI(
+        "GET",
+        `${serverURL}/api/shopping-profile`,
+        "",
+        reqHeader
+    );
+};
+
+export const updateShoppingProfileAPI = async (reqBody, reqHeader) => {
+    return await commanAPI(
+        "PUT",
+        `${serverURL}/api/shopping-profile`,
+        reqBody,
+        reqHeader
+    );
+};
+
 
 /* ================= ADMIN ================= */
 

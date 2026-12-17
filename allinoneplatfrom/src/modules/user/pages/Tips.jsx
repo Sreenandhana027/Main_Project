@@ -5,11 +5,13 @@ import {
   Eye, Heart, Star, Shield, Clock, Smile, Target, Mic
 } from "lucide-react";
 import Footer from "../../../components/Footer";
-import Homeheader from "../components/Homeheader";
+import BrandLogo from "../../../components/BrandLogo";
+import { navigateBack } from "../../../utils/navigationHistory";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { ExpandableText, MobileListToggle, useIsMobile } from "../../../components/ExpandableContent";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,24 +20,24 @@ const TipCard = ({ tip, index, accentColor, accentLight, accentDark }) => {
   const letters = ["A", "B", "C", "D", "E", "F"];
   return (
     <div
-      className="tip-card group relative bg-white rounded-2xl border border-gray-100 overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/10"
+      className="tip-card group relative bg-[#FFFDF9] rounded-2xl border border-[#EFE9DC] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/10"
       style={{ "--accent": accentColor }}
     >
       {/* Top color bar */}
       <div className="h-1 w-full" style={{ background: accentColor }} />
 
-      <div className="p-7">
+      <div className="p-6 sm:p-7">
         {/* Index + tag row */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center justify-between mb-4">
           <span
-            className="text-xs font-black tracking-[0.18em] uppercase px-3 py-1 rounded-full"
-            style={{ background: accentLight, color: accentDark }}
+            className="text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full border"
+            style={{ background: accentLight, color: accentDark, borderColor: `${accentColor}30` }}
           >
             {tip.tag}
           </span>
           <span
-            className="text-5xl font-black leading-none select-none"
-            style={{ color: accentLight, fontFamily: "'Playfair Display', serif" }}
+            className="text-3xl font-bold leading-none select-none"
+            style={{ color: accentColor, opacity: 0.35 }}
           >
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -43,17 +45,14 @@ const TipCard = ({ tip, index, accentColor, accentLight, accentDark }) => {
 
         {/* Icon circle */}
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
-          style={{ background: accentLight }}
+          className="w-11 h-11 rounded-xl flex items-center justify-center mb-4 border"
+          style={{ background: accentLight, borderColor: `${accentColor}25` }}
         >
           {React.cloneElement(tip.icon, { style: { color: accentColor }, className: "w-5 h-5" })}
         </div>
 
         {/* Title */}
-        <h3
-          className="text-lg font-black text-gray-900 mb-3 leading-snug"
-          style={{ fontFamily: "'Playfair Display', serif" }}
-        >
+        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2 leading-snug">
           {tip.title}
         </h3>
 
@@ -62,7 +61,7 @@ const TipCard = ({ tip, index, accentColor, accentLight, accentDark }) => {
           text={tip.desc}
           previewChars={90}
           className="text-sm text-gray-500 leading-relaxed"
-          buttonClassName="text-amber-700 hover:text-amber-800"
+          buttonClassName="text-[#7A1C24] hover:text-[#5E1319]"
         />
 
         {/* Bottom hover line */}
@@ -77,57 +76,48 @@ const TipCard = ({ tip, index, accentColor, accentLight, accentDark }) => {
 
 /* ─── Featured wide card ─── */
 const FeaturedCard = ({ tip, accentColor, accentLight, accentDark }) => (
-  <div
-    className="tip-card relative rounded-3xl overflow-hidden border border-gray-100 hover:shadow-2xl hover:shadow-black/10 transition-all duration-500 group"
-    style={{ background: `linear-gradient(135deg, #0f0f13 0%, #1a1a22 100%)` }}
-  >
-    {/* Decorative blob */}
-    <div
-      className="absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl opacity-20 pointer-events-none"
-      style={{ background: accentColor, transform: "translate(30%, -30%)" }}
-    />
-    <div className="relative z-10 p-10 flex flex-col md:flex-row gap-8 items-start">
-      <div className="flex-shrink-0">
+  <div className="tip-card relative rounded-2xl overflow-hidden bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#C89B3C] shadow-2xs transition-all group">
+    <div className="h-1.5 w-full bg-[#7A1C24]" />
+    <div className="p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-start">
+      <div className="shrink-0">
         <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center"
-          style={{ background: accentColor + "25", border: `1px solid ${accentColor}40` }}
+          className="w-14 h-14 rounded-xl flex items-center justify-center border"
+          style={{ background: accentLight, borderColor: `${accentColor}30` }}
         >
-          {React.cloneElement(tip.icon, { style: { color: accentColor }, className: "w-7 h-7" })}
+          {React.cloneElement(tip.icon, { style: { color: accentColor }, className: "w-6 h-6" })}
         </div>
       </div>
       <div className="flex-1">
         <span
-          className="text-xs font-black tracking-[0.2em] uppercase px-3 py-1 rounded-full mb-4 inline-block"
-          style={{ background: accentColor + "22", color: accentColor }}
+          className="text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full mb-3 inline-block border"
+          style={{ background: accentLight, color: accentDark, borderColor: `${accentColor}30` }}
         >
           {tip.tag} · Featured
         </span>
-        <h3
-          className="text-2xl md:text-3xl font-black text-white mb-3 leading-snug"
-          style={{ fontFamily: "'Playfair Display', serif" }}
-        >
+        <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-2 leading-snug">
           {tip.title}
         </h3>
         <ExpandableText
           text={tip.desc}
-          previewChars={105}
-          className="text-white/65 leading-relaxed text-sm md:text-base"
-          buttonClassName="text-amber-400 hover:text-amber-300"
+          previewChars={110}
+          className="text-gray-600 leading-relaxed text-sm md:text-base"
+          buttonClassName="text-[#7A1C24] hover:text-[#5E1319]"
         />
       </div>
     </div>
   </div>
 );
 
-/* ─── Section colors ─── */
+/* ─── Section colors (aligned with Job Vacancies Teal / Slate / Emerald palette) ─── */
 const palette = {
-  confidence:   { color: "#f59e0b", light: "#fef3c7", dark: "#92400e" },
-  preparation:  { color: "#3b82f6", light: "#dbeafe", dark: "#1e40af" },
-  outfits:      { color: "#10b981", light: "#d1fae5", dark: "#065f46" },
-  bodylanguage: { color: "#ec4899", light: "#fce7f3", dark: "#9d174d" },
+  confidence:   { color: "#0f766e", light: "#f0fdfa", dark: "#115e59" },
+  preparation:  { color: "#0284c7", light: "#f0f9ff", dark: "#075985" },
+  outfits:      { color: "#059669", light: "#ecfdf5", dark: "#065f46" },
+  bodylanguage: { color: "#4f46e5", light: "#eef2ff", dark: "#3730a3" },
 };
 
 const Tips = () => {
+  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [expandedTipCats, setExpandedTipCats] = useState({});
   const heroRef = useRef(null);
@@ -260,124 +250,100 @@ const Tips = () => {
   ];
 
   return (
-    <div className="bg-[#f7f6f2] text-gray-900 overflow-x-hidden" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Google font imports */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:wght@300;400;500;700&display=swap');
-        .serif { font-family: 'Playfair Display', serif; }
-        .hero-grad { background: linear-gradient(to bottom, transparent 50%, #f7f6f2 100%); }
-        .stat-card:hover { transform: translateY(-4px); }
-        .stat-card { transition: transform 0.3s ease; }
-      `}</style>
-
-      <Homeheader />
-
-      {/* ── HERO ── */}
-      <section ref={heroRef} className="relative h-[88vh] overflow-hidden flex items-end pb-24">
-        <div ref={heroImgRef} className="absolute inset-0 h-[130%]">
-          <img
-            src="https://images.pexels.com/photos/4344617/pexels-photo-4344617.jpeg"
-            alt="Career tips hero"
-            className="w-full h-full object-cover"
-            style={{ filter: "brightness(0.35) saturate(0.8)" }}
-          />
-        </div>
-
-        {/* Noise texture overlay */}
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-          }}
-        />
-
-        {/* Bottom fade */}
-        <div className="hero-grad absolute inset-0 pointer-events-none" />
-
-        <div className="relative z-10 max-w-6xl mx-auto px-8 w-full">
-          {/* Eyebrow */}
-          <div
-            ref={heroBadgeRef}
-            className="inline-flex items-center gap-2 mb-6 opacity-0"
-          >
-            <div className="w-8 h-px bg-amber-400" />
-            <span className="text-amber-400 text-xs font-bold tracking-[0.25em] uppercase">PrepVault · Expert Tips</span>
+    <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col overflow-x-hidden">
+      {/* Sticky Navbar matching CompanyVacancies */}
+      <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-50 shadow-xs w-full">
+        <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigateBack(navigate, "/maininter")}
+              aria-label="Go back"
+              className="p-2 rounded-xl border border-[#E4DEC9] text-gray-700 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-[#F8ECEE]/70 transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <Link to="/maininter" className="focus:outline-none">
+              <BrandLogo
+                size={34}
+                textClassName="text-xl sm:text-2xl font-bold tracking-tight text-gray-900"
+                accentClassName="text-[#7A1C24]"
+              />
+            </Link>
           </div>
 
-          {/* Headline */}
+          <Link
+            to="/shopping"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
+          >
+            <BookOpen size={14} />
+            <span>Interview Outfits</span>
+          </Link>
+        </div>
+      </header>
+
+      {/* ── HERO BAND ── */}
+      <section ref={heroRef} className="bg-[#FFFDF9] border-b border-[#E4DEC9] w-full">
+        <div className="w-full px-4 sm:px-8 lg:px-12 py-10 sm:py-14">
+          <div ref={heroImgRef} className="hidden" />
+          <div
+            ref={heroBadgeRef}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F8ECEE] border border-[#E8C9CE] text-[#5E1319] text-xs font-semibold mb-4 opacity-0"
+          >
+            <span>PrepVault · Interview Playbook</span>
+          </div>
+
           <h1
             ref={heroTextRef}
-            className="serif text-white opacity-0 mb-6"
-            style={{ fontSize: "clamp(3.5rem, 9vw, 8rem)", fontWeight: 900, lineHeight: 0.95, letterSpacing: "-0.02em" }}
+            className="text-3xl sm:text-5xl font-bold tracking-tight text-gray-900 opacity-0 mb-3"
           >
-            Own Every<br />
-            <em className="text-amber-400 not-italic">Interview.</em>
+            Own Every <span className="text-[#7A1C24]">Interview.</span>
           </h1>
 
-          {/* Sub */}
           <p
             ref={heroSubRef}
-            className="text-white/60 max-w-lg leading-relaxed opacity-0"
-            style={{ fontSize: "1.05rem", fontWeight: 300 }}
+            className="text-gray-500 text-sm sm:text-base max-w-2xl leading-relaxed opacity-0"
           >
-            Curated strategies for confidence, elite preparation, outfit psychology,
-            and body language — everything to walk in and win.
+            Curated strategies for confidence, elite preparation, outfit psychology, and body language — everything you need to walk in and succeed.
           </p>
         </div>
       </section>
 
       {/* ── STATS ── */}
-      <section className="py-16 px-6 bg-[#f7f6f2]">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="py-8 sm:py-10 px-4 sm:px-8 lg:px-12 bg-[#F5F2EB]">
+        <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4">
           {stats.map((s, i) => (
             <div
               key={i}
               ref={(el) => (statRefs.current[i] = el)}
-              className="stat-card opacity-0 bg-white rounded-2xl p-7 border border-gray-100 text-center shadow-sm"
+              className="stat-card opacity-0 bg-[#FFFDF9] rounded-xl p-5 border border-[#E4DEC9] text-center shadow-2xs"
             >
-              <div className="text-amber-400 text-sm mb-2">{s.icon}</div>
-              <div
-                className="serif font-black text-gray-900 mb-2"
-                style={{ fontSize: "2.8rem", lineHeight: 1 }}
-              >
+              <div className="text-2xl sm:text-3xl font-bold text-[#7A1C24] mb-1">
                 {s.value}
               </div>
-              <div className="text-gray-400 text-xs leading-snug font-medium">{s.label}</div>
+              <div className="text-gray-500 text-xs leading-snug font-medium">{s.label}</div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── PULL QUOTE ── */}
-      <section className="py-24 px-6">
+      {/* ── QUOTE STRIP ── */}
+      <section className="py-4 px-4 sm:px-8 lg:px-12">
         <div
           ref={quoteRef}
-          className="max-w-5xl mx-auto opacity-0 relative"
+          className="w-full bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl p-6 sm:p-8 shadow-2xs opacity-0"
         >
-          {/* Big decorative quote mark */}
-          <div
-            className="serif absolute -top-10 -left-4 text-amber-200 select-none pointer-events-none"
-            style={{ fontSize: "12rem", lineHeight: 1, fontWeight: 900 }}
-          >
-            "
-          </div>
-          <div className="relative z-10 pl-8">
-            <p
-              className="serif italic text-gray-800 leading-tight mb-6"
-              style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.8rem)", fontWeight: 700 }}
-            >
-              The interview is won before you enter the room — in the preparation,
-              the outfit, and the mindset you walk in with.
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-px bg-amber-400" />
-              <span className="text-amber-600 text-xs font-bold tracking-[0.2em] uppercase">PrepVault Philosophy</span>
-            </div>
-          </div>
+          <p className="text-base sm:text-xl font-medium text-gray-800 italic leading-relaxed">
+            &ldquo;The interview is won before you enter the room — in the preparation, the outfit, and the mindset you walk in with.&rdquo;
+          </p>
+          <p className="text-xs font-semibold text-[#7A1C24] uppercase tracking-wider mt-3">
+            PrepVault Philosophy
+          </p>
         </div>
       </section>
 
       {/* ── TIP SECTIONS ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-20 sm:pb-32 space-y-16 sm:space-y-32">
+      <div className="w-full px-4 sm:px-8 lg:px-12 py-10 space-y-12 sm:space-y-16">
         {tipCategories.map((cat, catIdx) => {
           const pal = palette[cat.id];
           const regularTips = cat.tips.slice(1);
@@ -390,41 +356,30 @@ const Tips = () => {
               {/* Section header */}
               <div
                 ref={(el) => (sectionRefs.current[catIdx] = el)}
-                className="opacity-0 mb-14"
+                className="opacity-0 mb-6"
               >
-                {/* Label row */}
-                <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center gap-2.5 mb-2">
                   <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center"
-                    style={{ background: pal.light }}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center border"
+                    style={{ background: pal.light, borderColor: `${pal.color}25` }}
                   >
-                    {React.cloneElement(cat.icon, { style: { color: pal.color } })}
+                    {React.cloneElement(cat.icon, { style: { color: pal.color }, className: "w-4 h-4" })}
                   </div>
                   <span
-                    className="text-xs font-black tracking-[0.2em] uppercase px-4 py-1.5 rounded-full"
-                    style={{ background: pal.light, color: pal.dark }}
+                    className="text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full border"
+                    style={{ background: pal.light, color: pal.dark, borderColor: `${pal.color}25` }}
                   >
                     {cat.label}
                   </span>
                 </div>
 
-                {/* Title */}
-                <h2
-                  className="serif font-black text-gray-900"
-                  style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.5rem)", lineHeight: 1.05 }}
-                >
+                <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
                   {cat.title}
                 </h2>
-
-                {/* Divider */}
-                <div className="flex items-center gap-4 mt-5">
-                  <div className="h-px flex-1 bg-gray-200" />
-                  <span className="text-gray-300 text-xs tracking-widest">0{catIdx + 1}</span>
-                </div>
               </div>
 
               {/* Featured card — tip 0 */}
-              <div className="mb-6">
+              <div className="mb-5">
                 <FeaturedCard
                   tip={cat.tips[0]}
                   accentColor={pal.color}
@@ -466,61 +421,30 @@ const Tips = () => {
         })}
 
         {/* ── CTA BANNER ── */}
-        <div ref={bannerRef} className="relative rounded-[2rem] overflow-hidden opacity-0">
-          {/* Dark base */}
-          <div className="absolute inset-0 bg-[#0d0d10]" />
-
-          {/* Photo */}
-          <img
-            src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1400&q=80"
-            alt="Success"
-            className="absolute inset-0 w-full h-full object-cover opacity-15"
-          />
-
-          {/* Dot grid */}
-          <div
-            className="absolute inset-0 opacity-[0.07]"
-            style={{
-              backgroundImage: "radial-gradient(circle, white 1px, transparent 0)",
-              backgroundSize: "24px 24px",
-            }}
-          />
-
-          {/* Amber glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-[80px] opacity-20"
-            style={{ background: "#f59e0b" }}
-          />
-
-          <div className="relative z-10 py-24 px-8 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amber-400/30 bg-amber-400/10 mb-8">
-              <Award className="w-4 h-4 text-amber-400" />
-              <span className="text-amber-400 text-xs font-bold tracking-widest uppercase">Level Up</span>
-            </div>
-
-            <h2
-              className="serif italic font-black text-white mb-5"
-              style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)", lineHeight: 0.95, letterSpacing: "-0.02em" }}
-            >
-              Never Stop Growing.
-            </h2>
-
-            <p className="text-white/50 text-base max-w-md mx-auto mb-12 leading-relaxed" style={{ fontWeight: 300 }}>
-              Pair these tips with our professional interview attire — designed to make
-              your confidence visible before you say a word.
-            </p>
-
-            <Link to="/Dashboard">
-              <button
-                className="group inline-flex items-center gap-3 px-10 py-4 rounded-full font-black text-sm tracking-wide transition-all duration-300 hover:gap-5"
-                style={{ background: "#f59e0b", color: "#0d0d10" }}
-                onMouseOver={e => e.currentTarget.style.background = "#fbbf24"}
-                onMouseOut={e => e.currentTarget.style.background = "#f59e0b"}
-              >
-                Shop Interview Outfits
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </Link>
+        <div
+          ref={bannerRef}
+          className="relative rounded-2xl overflow-hidden bg-[#FFFDF9] border border-[#E4DEC9] p-8 sm:p-12 text-center shadow-sm opacity-0"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#E8C9CE] bg-[#F8ECEE] mb-4">
+            <Award className="w-4 h-4 text-[#7A1C24]" />
+            <span className="text-[#5E1319] text-xs font-semibold uppercase tracking-wider">Level Up</span>
           </div>
+
+          <h2 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-3">
+            Never Stop <span className="text-[#7A1C24]">Growing.</span>
+          </h2>
+
+          <p className="text-gray-500 text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
+            Pair these interview strategies with curated formal attire designed to help you look sharp and confident from the first impression.
+          </p>
+
+          <Link
+            to="/shopping"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#7A1C24] hover:bg-[#5E1319] text-white font-semibold text-sm transition-colors"
+          >
+            Shop Interview Outfits
+            <ChevronRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
 

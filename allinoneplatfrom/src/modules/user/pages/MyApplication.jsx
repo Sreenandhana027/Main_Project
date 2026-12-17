@@ -116,7 +116,7 @@ export default function MyApplication() {
                 pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
                 dotClass: "bg-emerald-500",
                 note: `Congratulations — ${company} selected your application for the next step`,
-                bars: ["bg-teal-700", "bg-teal-700", "bg-emerald-600", "bg-emerald-600"],
+                bars: ["bg-[#7A1C24]", "bg-[#7A1C24]", "bg-emerald-600", "bg-emerald-600"],
             };
         }
         if (st === "rejected") {
@@ -125,7 +125,7 @@ export default function MyApplication() {
                 pillClass: "bg-rose-50 text-rose-700 border-rose-200",
                 dotClass: "bg-rose-500",
                 note: `Decision finalized by ${company} recruiting team`,
-                bars: ["bg-teal-700", "bg-teal-700", "bg-gray-200", "bg-rose-500"],
+                bars: ["bg-[#7A1C24]", "bg-[#7A1C24]", "bg-gray-200", "bg-rose-500"],
             };
         }
         return {
@@ -133,19 +133,19 @@ export default function MyApplication() {
             pillClass: "bg-amber-50 text-amber-800 border-amber-200",
             dotClass: "bg-amber-500",
             note: "Hiring team is reviewing your application letter and resume",
-            bars: ["bg-teal-700", "bg-amber-600", "bg-gray-200", "bg-gray-200"],
+            bars: ["bg-[#7A1C24]", "bg-amber-600", "bg-gray-200", "bg-gray-200"],
         };
     };
 
     const TopNavbar = () => (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-40 w-full">
+        <header className="bg-[#FFFDF9] border-b border-[#E4DEC9] sticky top-0 z-40 w-full">
             <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
                         onClick={() => navigateBack(navigate, "/jobs")}
                         aria-label="Go back"
-                        className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:border-teal-300 hover:text-teal-700 hover:bg-gray-50 transition-colors"
+                        className="p-2 rounded-lg border border-[#E4DEC9] text-gray-600 hover:border-[#D4B16A] hover:text-[#7A1C24] hover:bg-gray-50 transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4" />
                     </button>
@@ -153,7 +153,7 @@ export default function MyApplication() {
                         <BrandLogo
                             size={30}
                             textClassName="text-lg sm:text-xl font-bold tracking-tight text-gray-900"
-                            accentClassName="text-teal-700"
+                            accentClassName="text-[#7A1C24]"
                         />
                     </Link>
                 </div>
@@ -163,11 +163,11 @@ export default function MyApplication() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#f8fafc] flex flex-col">
+            <div className="min-h-screen bg-[#F5F2EB] flex flex-col">
                 <TopNavbar />
                 <div className="flex-1 flex items-center justify-center">
                     <div className="flex items-center gap-3 text-gray-600">
-                        <AiOutlineLoading3Quarters className="animate-spin text-xl text-teal-700" />
+                        <AiOutlineLoading3Quarters className="animate-spin text-xl text-[#7A1C24]" />
                         <span className="text-sm font-medium">Loading your applications...</span>
                     </div>
                 </div>
@@ -177,10 +177,10 @@ export default function MyApplication() {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-[#f8fafc] flex flex-col">
+            <div className="min-h-screen bg-[#F5F2EB] flex flex-col">
                 <TopNavbar />
                 <div className="flex-1 flex items-center justify-center px-4">
-                    <div className="bg-white border border-red-200 rounded-xl px-8 py-10 text-center max-w-md shadow-xs">
+                    <div className="bg-[#FFFDF9] border border-red-200 rounded-xl px-8 py-10 text-center max-w-md shadow-xs">
                         <div className="w-11 h-11 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600 font-bold">
                             !
                         </div>
@@ -193,11 +193,11 @@ export default function MyApplication() {
 
     if (applications.length === 0) {
         return (
-            <div className="min-h-screen bg-[#f8fafc] flex flex-col">
+            <div className="min-h-screen bg-[#F5F2EB] flex flex-col">
                 <TopNavbar />
                 <div className="flex-1 flex items-center justify-center px-4">
-                    <div className="bg-white border border-gray-200 rounded-xl px-8 py-14 text-center max-w-md shadow-2xs">
-                        <Briefcase size={38} className="mx-auto mb-4 text-teal-700/60" strokeWidth={1.5} />
+                    <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl px-8 py-14 text-center max-w-md shadow-2xs">
+                        <Briefcase size={38} className="mx-auto mb-4 text-[#7A1C24]/70" strokeWidth={1.5} />
                         <h2 className="text-gray-900 font-semibold text-xl">No applied jobs yet</h2>
                         <p className="text-gray-500 text-sm mt-2 mb-6">
                             Explore open roles and submit an application to track your stages here.
@@ -205,7 +205,7 @@ export default function MyApplication() {
                         <button
                             type="button"
                             onClick={() => navigate("/jobs")}
-                            className="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm transition-colors"
+                            className="px-5 py-2.5 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white font-semibold text-sm transition-colors"
                         >
                             Browse vacancies
                         </button>
@@ -218,7 +218,7 @@ export default function MyApplication() {
     const stages = ["Applied", "In review", "Interview", "Decision"];
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col">
+        <div className="min-h-screen bg-[#F5F2EB] text-gray-900 flex flex-col">
             <TopNavbar />
 
             <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
@@ -235,7 +235,7 @@ export default function MyApplication() {
 
                     <Link
                         to="/jobs"
-                        className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs sm:text-sm font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 shadow-2xs transition-colors shrink-0 w-fit"
+                        className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-xs sm:text-sm font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 shadow-2xs transition-colors shrink-0 w-fit"
                     >
                         Browse vacancies
                     </Link>
@@ -243,22 +243,22 @@ export default function MyApplication() {
 
                 {/* 3-Column Metric Stat Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
-                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-2xs">
+                    <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl px-5 py-4 shadow-2xs">
                         <p className="text-2xl font-bold text-gray-900">{applications.length}</p>
                         <p className="text-xs text-gray-500 mt-1">Active applications</p>
                     </div>
-                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-2xs">
+                    <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl px-5 py-4 shadow-2xs">
                         <p className="text-2xl font-bold text-gray-900">{selectedList.length}</p>
                         <p className="text-xs text-gray-500 mt-1">Selected</p>
                     </div>
-                    <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 shadow-2xs">
+                    <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl px-5 py-4 shadow-2xs">
                         <p className="text-2xl font-bold text-gray-900">{reviewList.length}</p>
                         <p className="text-xs text-gray-500 mt-1">Under review</p>
                     </div>
                 </div>
 
                 {/* Filter Underline Tabs */}
-                <div className="flex flex-wrap items-center gap-6 border-b border-gray-200 mb-6 text-xs sm:text-sm">
+                <div className="flex flex-wrap items-center gap-6 border-b border-[#E4DEC9] mb-6 text-xs sm:text-sm">
                     {[
                         { key: "all", label: `All applications (${applications.length})` },
                         { key: "selected", label: `Selected (${selectedList.length})` },
@@ -275,7 +275,7 @@ export default function MyApplication() {
                                 onClick={() => setActiveTab(tab.key)}
                                 className={`pb-3 -mb-px font-medium transition-colors border-b-2 ${
                                     isActive
-                                        ? "border-teal-700 text-gray-900 font-semibold"
+                                        ? "border-[#7A1C24] text-gray-900 font-semibold"
                                         : "border-transparent text-gray-500 hover:text-gray-800"
                                 }`}
                             >
@@ -297,7 +297,7 @@ export default function MyApplication() {
                         return (
                             <div
                                 key={app._id}
-                                className="bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-2xs hover:border-gray-300 transition-colors"
+                                className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl p-5 sm:p-6 shadow-2xs hover:border-gray-300 transition-colors"
                             >
                                 {/* Top Meta Row */}
                                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -347,14 +347,14 @@ export default function MyApplication() {
                                 </div>
 
                                 {/* Bottom Actions Row */}
-                                <div className="mt-5 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="mt-5 pt-4 border-t border-[#EFE9DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <p className="text-xs text-gray-500">{meta.note}</p>
 
                                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                                         <button
                                             type="button"
                                             onClick={() => setLetterModalApp(app)}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
                                         >
                                             <FileText size={13} className="text-gray-500" />
                                             View application letter
@@ -363,7 +363,7 @@ export default function MyApplication() {
                                         {app.jobId?._id && (
                                             <Link
                                                 to={`/jobdetails/${app.jobId._id}`}
-                                                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                                                className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-300 transition-colors"
                                             >
                                                 View role
                                             </Link>
@@ -375,7 +375,7 @@ export default function MyApplication() {
                     })}
 
                     {visibleApplications.length === 0 && (
-                        <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-sm text-gray-500">
+                        <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-xl p-10 text-center text-sm text-gray-500">
                             No applications in this status tab.
                         </div>
                     )}
@@ -405,8 +405,8 @@ export default function MyApplication() {
                     : [];
                 return (
                     <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-                        <div className="bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
-                            <div className="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
+                        <div className="bg-[#FFFDF9] border border-[#E4DEC9] rounded-2xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+                            <div className="px-6 py-4 border-b border-[#E4DEC9] flex items-start justify-between gap-4">
                                 <div>
                                     <p className="text-[11px] font-mono text-gray-400">
                                         APP-{String(letterModalApp._id || "").slice(-4).toUpperCase()}
@@ -429,21 +429,21 @@ export default function MyApplication() {
 
                             <div className="p-6 overflow-y-auto space-y-5 text-sm">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                                    <div className="bg-gray-50 border border-[#E4DEC9] rounded-lg p-3">
                                         <p className="text-gray-400 uppercase font-semibold tracking-wider text-[10px]">
                                             Applicant Email
                                         </p>
                                         <p className="text-gray-800 font-medium mt-1 flex items-center gap-1.5">
-                                            <Mail size={12} className="text-teal-700" />
+                                            <Mail size={12} className="text-[#7A1C24]" />
                                             {letterModalApp.usermail}
                                         </p>
                                     </div>
-                                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                                    <div className="bg-gray-50 border border-[#E4DEC9] rounded-lg p-3">
                                         <p className="text-gray-400 uppercase font-semibold tracking-wider text-[10px]">
                                             Location &amp; Date
                                         </p>
                                         <p className="text-gray-800 font-medium mt-1 flex items-center gap-1.5">
-                                            <MapPin size={12} className="text-teal-700" />
+                                            <MapPin size={12} className="text-[#7A1C24]" />
                                             {letterModalApp.location || letterModalApp.jobId?.location || "Remote"}
                                         </p>
                                         <p className="text-gray-500 mt-0.5 flex items-center gap-1.5">
@@ -457,7 +457,7 @@ export default function MyApplication() {
                                     <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
                                         Application / Cover Letter
                                     </p>
-                                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                                    <div className="bg-gray-50 border border-[#E4DEC9] rounded-xl p-4 text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
                                         {letterModalApp.coverletter?.trim()
                                             ? letterModalApp.coverletter
                                             : "No cover letter message was included with this application."}
@@ -476,7 +476,7 @@ export default function MyApplication() {
                                                     href={`${serverURL}/uploads/resumes/${file}`}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold hover:bg-teal-100 transition-colors"
+                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F8ECEE] border border-[#E8C9CE] text-[#5E1319] text-xs font-semibold hover:bg-[#F8ECEE] transition-colors"
                                                 >
                                                     <FileText size={14} />
                                                     {resumeList.length > 1 ? `Resume ${idx + 1}` : "View Submitted Resume"}
@@ -487,7 +487,7 @@ export default function MyApplication() {
                                                     href={letterModalApp.portfolio}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-colors"
+                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-colors"
                                                 >
                                                     <Link2 size={14} /> Portfolio <ExternalLink size={12} />
                                                 </a>
@@ -497,11 +497,11 @@ export default function MyApplication() {
                                 )}
                             </div>
 
-                            <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-2">
+                            <div className="px-6 py-3.5 bg-gray-50 border-t border-[#E4DEC9] flex items-center justify-end gap-2">
                                 {letterModalApp.jobId?._id && (
                                     <Link
                                         to={`/jobdetails/${letterModalApp.jobId._id}`}
-                                        className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors"
+                                        className="px-4 py-2 rounded-lg bg-[#7A1C24] hover:bg-[#5E1319] text-white text-xs font-semibold transition-colors"
                                     >
                                         View Role Details
                                     </Link>
@@ -509,7 +509,7 @@ export default function MyApplication() {
                                 <button
                                     type="button"
                                     onClick={() => setLetterModalApp(null)}
-                                    className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                                    className="px-4 py-2 rounded-lg bg-[#FFFDF9] border border-[#E4DEC9] text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
                                 >
                                     Close
                                 </button>

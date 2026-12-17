@@ -60,14 +60,18 @@ export const CartProvider = ({ children }) => {
         );
     }, []);
 
+    const clearCart = useCallback(() => {
+        setCart([]);
+    }, []);
+
     const total = useMemo(
         () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
         [cart]
     );
 
     const value = useMemo(
-        () => ({ cart, addToCart, removeFromCart, updateQty, total }),
-        [cart, addToCart, removeFromCart, updateQty, total]
+        () => ({ cart, addToCart, removeFromCart, updateQty, clearCart, total }),
+        [cart, addToCart, removeFromCart, updateQty, clearCart, total]
     );
 
     return (

@@ -110,22 +110,22 @@ const Homeheader = () => {
         navigate("/");
     };
 
-    const textColor = scrolled ? "text-slate-200" : "text-slate-800";
-    const textMuted = scrolled ? "text-slate-400" : "text-slate-600";
-    const hoverText = scrolled ? "hover:text-white" : "hover:text-slate-950";
-    const hoverBg = scrolled ? "hover:bg-white/5" : "hover:bg-slate-100";
+    const textColor = scrolled ? "text-[#F5F2EB]" : "text-[#1F1618]";
+    const textMuted = scrolled ? "text-[#D4C8BA]" : "text-[#5C4F51]";
+    const hoverText = scrolled ? "hover:text-[#FFFDF9]" : "hover:text-[#1F1618]";
+    const hoverBg = scrolled ? "hover:bg-white/10" : "hover:bg-[#EFE9DC]";
     const activeBg = scrolled
-        ? "bg-white/10 text-white border border-white/10 shadow-lg shadow-black/20"
-        : "bg-slate-900/10 text-slate-900 border border-slate-900/15 shadow-lg";
+        ? "bg-[#7A1C24] text-[#FFFDF9] border border-[#C89B3C]/40 shadow-lg shadow-black/20"
+        : "bg-[#F8ECEE] text-[#7A1C24] border border-[#E8C9CE] shadow-xs";
     const iconBg = scrolled
-        ? "bg-white/10 border-white/10 text-slate-200 hover:bg-white/20 hover:text-white"
-        : "bg-slate-800/10 border-slate-800/15 text-slate-700 hover:bg-slate-800/20 hover:text-slate-950";
+        ? "bg-white/10 border-white/15 text-[#F5F2EB] hover:bg-white/20 hover:text-white"
+        : "bg-[#FFFDF9] border-[#E4DEC9] text-[#1F1618] hover:bg-[#F8ECEE] hover:border-[#D9A7AE] hover:text-[#7A1C24]";
     const logoutBtn = scrolled
-        ? "bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500 hover:text-white"
-        : "bg-red-500/10 border-red-500/20 text-red-600 hover:bg-red-500 hover:text-white";
+        ? "bg-red-500/10 border-red-500/20 text-red-300 hover:bg-red-600 hover:text-white"
+        : "bg-[#F8ECEE] border-[#E8C9CE] text-[#7A1C24] hover:bg-[#7A1C24] hover:text-[#FFFDF9]";
     const signInText = scrolled
-        ? "text-slate-400 hover:text-white"
-        : "text-slate-600 hover:text-slate-950";
+        ? "text-[#D4C8BA] hover:text-white"
+        : "text-[#5C4F51] hover:text-[#1F1618]";
 
     const navLinks = [
         { name: "About", path: "/about", icon: <Layers className="w-4 h-4" /> },
@@ -139,8 +139,8 @@ const Homeheader = () => {
     return (
         <header
             className={`fixed top-0 left-0 right-0 z-1000 transition-colors duration-300 ${scrolled
-                ? "py-3 bg-slate-950/90 backdrop-blur-md border-b border-white/5 shadow-xl shadow-black/20"
-                : "py-6 bg-white/85 backdrop-blur-sm border-b border-slate-200/60 shadow-sm"
+                ? "py-3 bg-[#1F1618]/95 backdrop-blur-md border-b border-[#3D2D31] shadow-xl shadow-black/20"
+                : "py-6 bg-[#FFFDF9]/90 backdrop-blur-sm border-b border-[#E4DEC9] shadow-sm"
                 }`}
         >
             <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
@@ -151,8 +151,8 @@ const Homeheader = () => {
                         <BrandLogo
                             size={38}
                             profileUrl={userData?.profile}
-                            textClassName={`text-2xl font-black tracking-tighter transition-colors duration-300 ${scrolled ? "text-white" : "text-slate-900"}`}
-                            accentClassName="text-indigo-500"
+                            textClassName={`text-2xl font-black tracking-tighter transition-colors duration-300 ${scrolled ? "text-[#FFFDF9]" : "text-[#1F1618]"}`}
+                            accentClassName={scrolled ? "text-[#E4B85A]" : "text-[#7A1C24]"}
                         />
                     </Link>
                 </div>
@@ -173,7 +173,7 @@ const Homeheader = () => {
                         </Link>
                     ))}
 
-                    <div className={`w-px h-6 mx-4 ${scrolled ? "bg-white/10" : "bg-slate-300"}`} />
+                    <div className={`w-px h-6 mx-4 ${scrolled ? "bg-white/10" : "bg-[#E4DEC9]"}`} />
 
                     {isLoggedIn ? (
                         <div className="flex items-center gap-4">
@@ -184,7 +184,7 @@ const Homeheader = () => {
                             >
                                 <Bell className="w-5 h-5" />
                                 {unreadNotifs > 0 && (
-                                    <span className="absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">
+                                    <span className="absolute -top-1 -right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-[#7A1C24] text-[#FFFDF9] text-[10px] font-bold flex items-center justify-center">
                                         {unreadNotifs > 9 ? "9+" : unreadNotifs}
                                     </span>
                                 )}
@@ -221,7 +221,7 @@ const Homeheader = () => {
                             </button>
                             <button
                                 onClick={() => navigate("/role")}
-                                className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-sm hover:bg-indigo-700 transition-all hover:scale-105 active:scale-95 shadow-xl shadow-indigo-500/20"
+                                className="px-7 py-2.5 bg-[#7A1C24] text-[#FFFDF9] border border-[#4A1116] rounded-xl font-bold text-sm hover:bg-[#5E1319] transition-all hover:-translate-y-0.5 active:translate-y-0 shadow-[0_2px_0_#4A1116]"
                             >
                                 Get Started
                             </button>
@@ -247,8 +247,8 @@ const Homeheader = () => {
                         exit={{ opacity: 0, y: -20 }}
                         className={`absolute top-full left-0 right-0 border-b p-6 md:hidden shadow-2xl ${
                             scrolled
-                                ? "bg-slate-950 border-white/5"
-                                : "bg-white border-slate-200"
+                                ? "bg-[#1F1618] border-[#3D2D31]"
+                                : "bg-[#FFFDF9] border-[#E4DEC9]"
                         }`}
                     >
                         <div className="flex flex-col gap-4">
@@ -312,7 +312,7 @@ const Homeheader = () => {
                                     </button>
                                     <button
                                         onClick={() => { navigate("/role"); setIsMobileMenuOpen(false); }}
-                                        className="p-4 rounded-2xl bg-indigo-600 text-white font-black hover:bg-indigo-700 transition-all"
+                                        className="p-4 rounded-xl bg-[#7A1C24] text-[#FFFDF9] border border-[#4A1116] font-bold hover:bg-[#5E1319] transition-all shadow-[0_2px_0_#4A1116]"
                                     >
                                         Get Started
                                     </button>

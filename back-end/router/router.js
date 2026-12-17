@@ -53,6 +53,9 @@ route.put(
   controller.updateUserProfile
 );
 
+route.get("/api/shopping-profile", jwtmiddleware, controller.getShoppingProfile);
+route.put("/api/shopping-profile", jwtmiddleware, controller.updateShoppingProfile);
+
 
 
 /* ======================================================

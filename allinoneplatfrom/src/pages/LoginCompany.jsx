@@ -116,10 +116,10 @@ export default function LoginCompany() {
     width: "100%",
     padding: "12px 14px",
     borderRadius: 10,
-    border: "1.5px solid #e5e7eb",
+    border: "1.5px solid #E4DEC9",
     fontSize: 14,
-    background: "#fff",
-    color: "#111",
+    background: "#FFFDF9",
+    color: "#1F1618",
     outline: "none",
     fontFamily: "inherit",
     transition: "border-color 0.2s",
@@ -129,7 +129,7 @@ export default function LoginCompany() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#f4f4f5",
+      background: "#F5F2EB",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -139,23 +139,25 @@ export default function LoginCompany() {
       <div style={{
         width: "100%",
         maxWidth: 420,
-        background: "#fff",
+        background: "#FFFDF9",
+        border: "1px solid #E4DEC9",
         borderRadius: 20,
         padding: "36px 32px",
-        boxShadow: "0 4px 32px rgba(0,0,0,0.08)",
+        boxShadow: "0 10px 38px rgba(31,22,24,0.08)",
       }}>
 
         {/* Logo mark */}
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
           <div style={{
             width: 44, height: 44, borderRadius: 12,
-            background: "#111", display: "flex", alignItems: "center", justifyContent: "center",
+            background: "#1F1618", border: "1px solid #C89B3C",
+            display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <rect x="2" y="2" width="7" height="7" rx="2" fill="white" fillOpacity="0.9"/>
-              <rect x="11" y="2" width="7" height="7" rx="2" fill="white" fillOpacity="0.5"/>
-              <rect x="2" y="11" width="7" height="7" rx="2" fill="white" fillOpacity="0.5"/>
-              <rect x="11" y="11" width="7" height="7" rx="2" fill="white" fillOpacity="0.9"/>
+              <rect x="2" y="2" width="7" height="7" rx="2" fill="#E4B85A" fillOpacity="0.95"/>
+              <rect x="11" y="2" width="7" height="7" rx="2" fill="#FFFDF9" fillOpacity="0.5"/>
+              <rect x="2" y="11" width="7" height="7" rx="2" fill="#FFFDF9" fillOpacity="0.5"/>
+              <rect x="11" y="11" width="7" height="7" rx="2" fill="#E4B85A" fillOpacity="0.95"/>
             </svg>
           </div>
         </div>
@@ -333,11 +335,11 @@ export default function LoginCompany() {
               width: "100%",
               padding: "13px",
               borderRadius: 10,
-              border: "none",
-              background: loading ? "#d1d5db" : "#111",
-              color: "#fff",
+              border: "1px solid #4A1116",
+              background: loading ? "#D9A7AE" : "#7A1C24",
+              color: "#FFFDF9",
               fontSize: 14,
-              fontWeight: 600,
+              fontWeight: 700,
               fontFamily: "inherit",
               cursor: loading ? "not-allowed" : "pointer",
               display: "flex",
@@ -345,10 +347,11 @@ export default function LoginCompany() {
               justifyContent: "center",
               gap: 8,
               marginTop: 4,
+              boxShadow: loading ? "none" : "0 3px 0 #4A1116",
               transition: "background 0.2s",
             }}
-            onMouseOver={e => { if (!loading) e.currentTarget.style.background = "#222"; }}
-            onMouseOut={e => { if (!loading) e.currentTarget.style.background = "#111"; }}
+            onMouseOver={e => { if (!loading) e.currentTarget.style.background = "#5E1319"; }}
+            onMouseOut={e => { if (!loading) e.currentTarget.style.background = "#7A1C24"; }}
           >
             {loading
               ? <><Loader2 size={16} style={{ animation: "spin 0.8s linear infinite" }} />{isLogin ? "Signing in..." : "Registering..."}</>
@@ -362,7 +365,7 @@ export default function LoginCompany() {
           {isLogin ? "New to PrepVault? " : "Already have an account? "}
           <button
             onClick={() => setIsLogin(!isLogin)}
-            style={{ background: "none", border: "none", color: "#111", fontWeight: 600, fontSize: 13, cursor: "pointer", textDecoration: "underline", fontFamily: "inherit" }}
+            style={{ background: "none", border: "none", color: "#7A1C24", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "underline", fontFamily: "inherit" }}
           >
             {isLogin ? "Register" : "Sign in"}
           </button>

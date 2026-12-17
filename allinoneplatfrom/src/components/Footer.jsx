@@ -63,9 +63,9 @@ const Footer = () => {
     ];
 
     return (
-        <footer className="bg-white border-t border-slate-200 text-slate-600 w-full mt-auto">
+        <footer className="bg-[#FFFDF9] border-t border-[#E4DEC9] text-[#5C4F51] w-full mt-auto">
             <div className="w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-12">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8 border-b border-slate-100">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8 border-b border-[#EFE9DC]">
                     {/* Brand & Mission */}
                     <div className="lg:col-span-4 space-y-3 sm:space-y-4">
                         <button
@@ -76,12 +76,12 @@ const Footer = () => {
                             <BrandLogo
                                 size={34}
                                 useUserProfile={false}
-                                textClassName="text-xl font-bold tracking-tight text-slate-900"
-                                accentClassName="text-teal-600"
+                                textClassName="text-xl font-bold tracking-tight text-[#1F1618]"
+                                accentClassName="text-[#7A1C24]"
                             />
                         </button>
 
-                        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                        <p className="text-xs sm:text-sm text-[#6E6063] leading-relaxed max-w-sm">
                             Your unified career ecosystem—prepare for interviews, sharpen aptitude, discover verified jobs, and track every application in one place.
                         </p>
 
@@ -89,13 +89,13 @@ const Footer = () => {
                             <button
                                 type="button"
                                 onClick={() => go("/contact")}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-xs font-medium text-slate-700 hover:text-teal-700 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F5F2EB] hover:bg-[#F8ECEE] border border-[#E4DEC9] hover:border-[#E8C9CE] text-xs font-medium text-[#1F1618] hover:text-[#7A1C24] transition-colors cursor-pointer"
                             >
-                                <Mail className="w-3.5 h-3.5 text-teal-600" />
+                                <Mail className="w-3.5 h-3.5 text-[#7A1C24]" />
                                 support@prepvault.com
                             </button>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[11px] font-semibold text-emerald-700">
-                                <ShieldCheck className="w-3.5 h-3.5" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FBF4E2] border border-[#E9D7AA] text-[11px] font-semibold text-[#8A6518]">
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#C89B3C]" />
                                 Verified Platform
                             </span>
                         </div>
@@ -108,7 +108,7 @@ const Footer = () => {
                             return (
                                 <div
                                     key={section.title}
-                                    className="border border-slate-100 sm:border-none rounded-xl sm:rounded-none px-3.5 py-2.5 sm:p-0 bg-slate-50/50 sm:bg-transparent"
+                                    className="border border-[#EFE9DC] sm:border-none rounded-xl sm:rounded-none px-3.5 py-2.5 sm:p-0 bg-[#F5F2EB]/60 sm:bg-transparent"
                                 >
                                     <button
                                         type="button"
@@ -119,19 +119,19 @@ const Footer = () => {
                                         }
                                         className="w-full flex items-center justify-between sm:pointer-events-none bg-transparent border-none p-0 text-left"
                                     >
-                                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F1618]">
                                             {section.title}
                                         </h4>
                                         <ChevronDown
-                                            className={`w-4 h-4 text-slate-400 sm:hidden transition-transform ${
-                                                isOpen ? "rotate-180 text-teal-600" : ""
+                                            className={`w-4 h-4 text-[#8C7B7E] sm:hidden transition-transform ${
+                                                isOpen ? "rotate-180 text-[#7A1C24]" : ""
                                             }`}
                                         />
                                     </button>
 
                                     <ul
                                         className={`${
-                                            isOpen ? "grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3 pt-2.5 border-t border-slate-200/70" : "hidden"
+                                            isOpen ? "grid grid-cols-2 gap-x-4 gap-y-2.5 mt-3 pt-2.5 border-t border-[#E4DEC9]" : "hidden"
                                         } sm:block sm:space-y-2.5 sm:mt-3.5 sm:pt-0 sm:border-none list-none p-0 m-0`}
                                     >
                                         {section.links.map((link) => (
@@ -139,10 +139,10 @@ const Footer = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => go(link.path)}
-                                                    className="group inline-flex items-center gap-1 bg-transparent border-none p-0 text-xs sm:text-sm text-slate-500 hover:text-teal-700 transition-colors cursor-pointer text-left"
+                                                    className="group inline-flex items-center gap-1 bg-transparent border-none p-0 text-xs sm:text-sm text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer text-left"
                                                 >
                                                     <span>{link.name}</span>
-                                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-teal-600 hidden sm:inline" />
+                                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-[#7A1C24] hidden sm:inline" />
                                                 </button>
                                             </li>
                                         ))}
@@ -154,14 +154,14 @@ const Footer = () => {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-slate-500">
+                <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-[#6E6063]">
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
-                        <p className="font-medium text-slate-600">
+                        <p className="font-medium text-[#1F1618]">
                             © {currentYear} PrepVault. All rights reserved.
                         </p>
-                        <span className="hidden sm:inline text-slate-300">·</span>
-                        <span className="inline-flex items-center gap-1.5 text-slate-500">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span className="hidden sm:inline text-[#D8CEB8]">·</span>
+                        <span className="inline-flex items-center gap-1.5 text-[#5C4F51]">
+                            <span className="w-2 h-2 rounded-full bg-[#C89B3C]" />
                             All systems operational
                         </span>
                     </div>
@@ -170,14 +170,14 @@ const Footer = () => {
                         <button
                             type="button"
                             onClick={() => go("/about")}
-                            className="bg-transparent border-none p-0 text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors cursor-pointer"
+                            className="bg-transparent border-none p-0 text-xs font-medium text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer"
                         >
                             About
                         </button>
                         <button
                             type="button"
                             onClick={() => go("/contact")}
-                            className="bg-transparent border-none p-0 text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors cursor-pointer"
+                            className="bg-transparent border-none p-0 text-xs font-medium text-[#5C4F51] hover:text-[#7A1C24] transition-colors cursor-pointer"
                         >
                             Help & Support
                         </button>
@@ -185,7 +185,7 @@ const Footer = () => {
                             type="button"
                             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                             aria-label="Back to top"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F2EB] hover:bg-[#EFE9DC] border border-[#E4DEC9] text-xs font-medium text-[#1F1618] transition-colors cursor-pointer"
                         >
                             <span>Top</span>
                             <ArrowUp className="w-3 h-3" />

@@ -34,7 +34,7 @@ export function ExpandableText({
     previewChars = 160,
     mobileOnly = true,
     className = "",
-    buttonClassName = "text-teal-700 hover:text-teal-800",
+    buttonClassName = "text-[#7A1C24] hover:text-[#5E1319]",
     readMoreLabel = "Read more",
     showLessLabel = "Show less",
 }) {
@@ -129,7 +129,7 @@ export function MobileListToggle({
                 <button
                     type="button"
                     onClick={onShowMore}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-300 text-slate-700 hover:text-teal-700 text-xs font-semibold shadow-2xs transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DEC9] hover:border-[#D4B16A] text-slate-700 hover:text-[#7A1C24] text-xs font-semibold shadow-2xs transition-colors"
                 >
                     <span>
                         {moreLabel} ({remainingCount} more)
@@ -140,7 +140,7 @@ export function MobileListToggle({
                 <button
                     type="button"
                     onClick={onShowLess}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-xs font-semibold shadow-2xs transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DEC9] hover:border-slate-300 text-slate-600 text-xs font-semibold shadow-2xs transition-colors"
                 >
                     <span>{lessLabel}</span>
                     <ChevronUp className="w-4 h-4" />

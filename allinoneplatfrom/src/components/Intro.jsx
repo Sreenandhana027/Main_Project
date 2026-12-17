@@ -47,7 +47,7 @@ const features = [
         sub: "Track your improvement with score breakdowns and personalized weak-area targeting across every session.",
         desc: "Track your improvement over time with detailed score breakdowns and personalized weak-area targeting across all your sessions.",
         tag: "Progress tracking",
-        color: "from-emerald-500 to-teal-600"
+        color: "from-emerald-500 to-[#5E1319]"
     },
     {
         idx: "04",
@@ -164,14 +164,14 @@ function UserHome() {
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                             <button
                                 onClick={handleStart}
-                                className="group relative px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold text-lg overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl shadow-indigo-500/10"
+                                className="group relative px-8 py-4 bg-[#2C2023] text-white rounded-2xl font-bold text-lg overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl shadow-indigo-500/10"
                             >
                                 <span className="relative z-10 flex items-center gap-2">
                                     Start Your Path <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                                 </span>
                                 <div className="absolute inset-0 bg-linear-to-r from-indigo-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity" />
                             </button>
-                            <button className="px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-2xl font-bold text-lg hover:bg-slate-50 transition-all">
+                            <button className="px-8 py-4 bg-[#FFFDF9] text-slate-700 border border-[#E4DEC9] rounded-2xl font-bold text-lg hover:bg-slate-50 transition-all">
                                 Explore Roles
                             </button>
                         </div>
@@ -190,7 +190,7 @@ function UserHome() {
             </section>
 
             {/* ── STATS SECTION ── */}
-            <section className="py-14 sm:py-24 px-4 sm:px-6 border-y border-slate-200 bg-white relative z-20">
+            <section className="py-14 sm:py-24 px-4 sm:px-6 border-y border-[#E4DEC9] bg-[#FFFDF9] relative z-20">
                 <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-12 text-center">
                     {[
                         { label: "Fail Rate w/o Prep", value: "73%", sub: "High stakes" },
@@ -214,7 +214,7 @@ function UserHome() {
             </section>
 
             {/* ── PARALLAX FEATURES SECTION ── */}
-            <section className="relative py-16 sm:py-32 px-4 sm:px-6 overflow-hidden bg-slate-900">
+            <section className="relative py-16 sm:py-32 px-4 sm:px-6 overflow-hidden bg-[#2C2023]">
                 <div className="max-w-7xl mx-auto relative z-10">
                     <div className="text-center mb-12 sm:mb-24">
                         <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-white mb-4 sm:mb-6">Built for Excellence</h2>
@@ -275,7 +275,7 @@ function UserHome() {
             </section>
 
             {/* ── PLAYBOOK (TIPS) SECTION ── */}
-            <section className="py-16 sm:py-32 px-4 sm:px-6 bg-white relative overflow-hidden">
+            <section className="py-16 sm:py-32 px-4 sm:px-6 bg-[#FFFDF9] relative overflow-hidden">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 sm:mb-16 gap-4 sm:gap-8">
                         <div className="max-w-xl">
@@ -287,12 +287,12 @@ function UserHome() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-px bg-slate-100 rounded-3xl overflow-hidden border border-slate-100">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-px bg-slate-100 rounded-3xl overflow-hidden border border-[#EFE9DC]">
                         {visibleTips.map((tip) => (
                             <motion.div
                                 key={tip.num}
                                 whileHover={{ backgroundColor: "rgba(248, 250, 252, 1)" }}
-                                className="bg-white p-6 sm:p-8 sm:min-h-60 flex flex-col group"
+                                className="bg-[#FFFDF9] p-6 sm:p-8 sm:min-h-60 flex flex-col group"
                             >
                                 <span className="text-xs font-mono text-slate-300 group-hover:text-indigo-400 transition-colors mb-4 sm:mb-6">{tip.num}</span>
                                 <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-2 sm:mb-3">{tip.title}</h4>
@@ -323,7 +323,7 @@ function UserHome() {
                         whileInView={{ scale: 1, opacity: 1 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.5 }}
-                        className="relative p-12 md:p-20 rounded-[3rem] bg-slate-900 overflow-hidden text-center"
+                        className="relative p-12 md:p-20 rounded-[3rem] bg-[#2C2023] overflow-hidden text-center"
                     >
                         {/* Background glow */}
                         <div
@@ -343,7 +343,7 @@ function UserHome() {
                             </p>
                             <button
                                 onClick={handleStart}
-                                className="px-12 py-5 bg-white text-slate-900 rounded-2xl font-bold text-xl hover:bg-slate-100 transition-all hover:scale-105 active:scale-95 shadow-2xl shadow-indigo-500/20"
+                                className="px-12 py-5 bg-[#FFFDF9] text-slate-900 rounded-2xl font-bold text-xl hover:bg-slate-100 transition-all hover:scale-105 active:scale-95 shadow-2xl shadow-indigo-500/20"
                             >
                                 Build Your Career Now
                             </button>
@@ -353,7 +353,7 @@ function UserHome() {
             </section>
 
             {/* ── HOW IT WORKS SECTION ── */}
-            <section className="py-32 px-6 bg-white overflow-hidden">
+            <section className="py-32 px-6 bg-[#FFFDF9] overflow-hidden">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-20">
                         <span className="text-indigo-600 font-bold tracking-widest uppercase text-sm mb-4 block">Process</span>
@@ -373,10 +373,10 @@ function UserHome() {
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: i * 0.15 }}
-                                className="relative p-10 rounded-3xl bg-slate-50 border border-slate-100 hover:border-indigo-200 transition-all group"
+                                className="relative p-10 rounded-3xl bg-slate-50 border border-[#EFE9DC] hover:border-indigo-200 transition-all group"
                             >
                                 <div className="text-5xl font-black text-slate-200 group-hover:text-indigo-100 transition-colors absolute top-6 right-8">{item.step}</div>
-                                <div className="mb-6 inline-flex p-4 rounded-2xl bg-white shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+                                <div className="mb-6 inline-flex p-4 rounded-2xl bg-[#FFFDF9] shadow-sm border border-[#EFE9DC] group-hover:scale-110 transition-transform">
                                     {item.icon}
                                 </div>
                                 <h4 className="text-2xl font-bold text-slate-900 mb-4">{item.title}</h4>
